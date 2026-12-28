@@ -1,0 +1,44 @@
+{
+ "clip": "DJI_20261226114254_0045_D",
+ "name": "DJI_20261226114254_0045_D.MP4",
+ "source_sha256": "5e508ea6ad87abca6b594ad3d59aea260ac96c33def0faf04a55875bdc9a1161",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 1.941,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 4.8,
+ "stats": {
+  "raw": 1,
+  "kept": 0,
+  "dropped_unsupported": 1,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 0,
+  "chars_per_s": 0.0
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [],
+ "dropped": [
+  {
+   "text": "Спасибо.",
+   "start": 0.01,
+   "end": 1.0,
+   "reason": "no-speech-regions",
+   "speech_overlap_s": 0.0
+  }
+ ],
+ "generated_at": "2026-12-27T14:48:00+00:00"
+}

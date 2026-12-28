@@ -1,0 +1,72 @@
+{
+ "enabled": true,
+ "generated_at": "2026-12-27T15:56:45+00:00",
+ "sfx_samples": {
+  "whoosh": {
+   "file": "episodes/test_smoke/export/sfx/whoosh.wav",
+   "ms": 450,
+   "sha256": "a66bfacb91a0"
+  },
+  "pop": {
+   "file": "episodes/test_smoke/export/sfx/pop.wav",
+   "ms": 170,
+   "sha256": "06a44dd599ab"
+  },
+  "ding": {
+   "file": "episodes/test_smoke/export/sfx/ding.wav",
+   "ms": 900,
+   "sha256": "1714196228c6"
+  }
+ },
+ "speech_spans": 6,
+ "speech_s_on_timeline": 14.2,
+ "sfx": {
+  "enabled": true,
+  "cues": [
+   {
+    "t": 0.05,
+    "kind": "pop",
+    "gain_db": -12.0,
+    "why": "start"
+   },
+   {
+    "t": 23.367,
+    "kind": "whoosh",
+    "gain_db": -18.0,
+    "why": "clip change → smoke_02.mp4"
+   }
+  ],
+  "count": 2,
+  "file": "episodes/test_smoke/export/test_smoke_sfx.wav",
+  "duration_s": 29.567,
+  "peak_db": -12.9,
+  "rms_db": -45.9,
+  "sha256": "54bf2e46c893"
+ },
+ "music": {
+  "enabled": true,
+  "file": "episodes/test_smoke/export/test_smoke_music_bed.wav",
+  "track": "media/music/carefree-sunbeams-dope-cat-main-version-46823-02-30.mp3",
+  "track_s": 150.7,
+  "loops": 1,
+  "gain_db": -18.0,
+  "duck": {
+   "enabled": true,
+   "depth_db": 7.0,
+   "attack_s": 0.15,
+   "release_s": 0.45,
+   "observed_db": -7.6
+  },
+  "fade_in_s": 1.5,
+  "fade_out_s": 2.5,
+  "duration_s": 29.567,
+  "peak_db": -18.1,
+  "rms_db": -30.9,
+  "sha256": "f45351c22c1a"
+ },
+ "audio": {
+  "sample_rate": 48000,
+  "timeline_s": 29.567
+ },
+ "problems": []
+}

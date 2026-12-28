@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vovsestoronu.local/skills/video-edit/schema.edit-plan.json",
+  "title": "Edit plan (rough cut) — vlog_keep_air",
+  "description": "Ответ LLM на шаг plan. Координаты — секунды внутри клипа. Точные границы резов всё равно подтягиваются к реальной тишине (10 мс) валидатором.",
+  "type": "object",
+  "required": ["version", "episode", "mode", "cuts"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": "1.0" },
+    "episode": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "mode": { "enum": ["vlog_keep_air", "tight", "podcast"] },
+    "fps": { "type": "number", "exclusiveMinimum": 0, "maximum": 240 },
+    "cuts": {
+      "type": "array",
+      "maxItems": 400,
+      "items": { "$ref": "#/$defs/cut" }
+    },
+    "broll_candidates": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/broll" }
+    },
+    "keep_air": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Подсказки режима (не могут быть мягче конфига tooling/pipeline.config.json)",
+      "properties": {
+        "min_pause_keep_s": { "type": "number", "minimum": 0.0, "maximum": 3.0 },
+        "buffer_ms": { "type": "integer", "minimum": 0, "maximum": 600 }
+      }
+    },
+    "notes": { "type": "string", "maxLength": 2000 }
+  },
+  "$defs": {
+    "cut": {
+      "type": "object",
+      "required": ["id", "clip", "start", "end", "kind", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+        "clip": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "start": { "type": "number", "minimum": 0 },
+        "end": { "type": "number", "exclusiveMinimum": 0 },
+        "kind": {
+          "enum": ["duplicate", "retake", "stumble", "filler", "long_pause", "tech"]
+        },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "evidence": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$" }
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "broll": {
+      "type": "object",
+      "required": ["id", "clip", "start", "end", "note"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+        "clip": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "start": { "type": "number", "minimum": 0 },
+        "end": { "type": "number", "exclusiveMinimum": 0 },
+        "note": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "evidence": {
+          "type": "array",
+          "maxItems": 10,
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,268 @@
+{
+ "ok": true,
+ "episode": "test_smoke",
+ "mode": "vlog_keep_air",
+ "fix_mode": true,
+ "generated_at": "2026-12-26T19:54:28+00:00",
+ "plan_file": "episodes/test_smoke/plan/plan.json",
+ "errors": [],
+ "warnings": [
+  "c01: границы подтянуты к тишине (Δ in=-120 мс, out=+140 мс, порог 45 мс)",
+  "c02: границы подтянуты к тишине (Δ in=+70 мс, out=+0 мс, порог 45 мс)",
+  "c03: рез-пауза [0.05, 1.00] задевает речь (0.49 с) — так нельзя",
+  "c04: после snap окно пустое",
+  "c05: evidence ['smoke_01-004'] не относится к резу [2.45, 4.58] (речевые строки digest далеко от окна) — рез не подтверждён"
+ ],
+ "guards": {
+  "total_duration_s": 34.233,
+  "kept_duration_s": 29.563,
+  "removed_s": 4.67,
+  "removed_ratio": 0.1364,
+  "cuts": 2,
+  "cuts_per_min": 3.51,
+  "speech_s": 15.72,
+  "per_clip": {
+   "smoke_01": {
+    "duration": 28.233,
+    "cuts": 2,
+    "removed_s": 4.67,
+    "removed_ratio": 0.1654,
+    "kept_s": 23.563,
+    "keep_segments": 3
+   },
+   "smoke_02": {
+    "duration": 6.0,
+    "cuts": 0,
+    "removed_s": 0.0,
+    "removed_ratio": 0.0,
+    "kept_s": 6.0,
+    "keep_segments": 1
+   }
+  },
+  "total_words": 30,
+  "removed_words": 5,
+  "removed_words_ratio": 0.1667
+ },
+ "cuts": [
+  {
+   "id": "c01",
+   "clip": "smoke_01",
+   "kind": "duplicate",
+   "reason": "дубль: «Сегодня мы разберём домашнюю тренировку» сказано дважды — оставляем второй вариант (16.24–19.10)",
+   "evidence": [
+    "smoke_01-004",
+    "smoke_01-008"
+   ],
+   "confidence": 0.95,
+   "requested": {
+    "start": 5.82,
+    "end": 8.7
+   },
+   "errors": [],
+   "warnings": [
+    "c01: границы подтянуты к тишине (Δ in=-120 мс, out=+140 мс, порог 45 мс)"
+   ],
+   "snapped": {
+    "start": 5.7,
+    "end": 8.84
+   },
+   "removed_s": 3.14,
+   "delta_ms": {
+    "in": -120.0,
+    "out": 140.0
+   },
+   "quiet_db": {
+    "in": -120.0,
+    "out": -120.0
+   },
+   "quiet_runs": {
+    "in": [
+     4.43,
+     5.8
+    ],
+    "out": [
+     8.69,
+     10.19
+    ]
+   },
+   "speech_overlap_s": 2.89,
+   "evidence_span": [
+    5.82,
+    8.7
+   ],
+   "status": "snapped"
+  },
+  {
+   "id": "c02",
+   "clip": "smoke_01",
+   "kind": "long_pause",
+   "reason": "пауза 2.40 с между фразами — сокращаем на 1.6 с, оставляем воздух 0.8 с",
+   "evidence": [
+    "smoke_01-007"
+   ],
+   "confidence": 0.9,
+   "requested": {
+    "start": 14.0,
+    "end": 15.6
+   },
+   "errors": [],
+   "warnings": [
+    "c02: границы подтянуты к тишине (Δ in=+70 мс, out=+0 мс, порог 45 мс)"
+   ],
+   "snapped": {
+    "start": 14.07,
+    "end": 15.6
+   },
+   "removed_s": 1.53,
+   "delta_ms": {
+    "in": 70.0,
+    "out": 0.0
+   },
+   "quiet_db": {
+    "in": -120.0,
+    "out": -120.0
+   },
+   "quiet_runs": {
+    "in": [
+     13.9,
+     16.23
+    ],
+    "out": [
+     13.9,
+     16.23
+    ]
+   },
+   "speech_overlap_s": 0.0,
+   "status": "snapped"
+  },
+  {
+   "id": "c03",
+   "clip": "smoke_01",
+   "kind": "long_pause",
+   "reason": "ДЕФЕКТ: помечен как пауза, но внутри речь («Привет, друзья!») — должен быть отклонён",
+   "evidence": [],
+   "confidence": 0.1,
+   "requested": {
+    "start": 0.2,
+    "end": 1.2
+   },
+   "errors": [],
+   "warnings": [
+    "c03: рез-пауза [0.05, 1.00] задевает речь (0.49 с) — так нельзя"
+   ],
+   "snapped": {
+    "start": 0.054,
+    "end": 1.0
+   },
+   "removed_s": 0.946,
+   "delta_ms": {
+    "in": -146.0,
+    "out": -200.0
+   },
+   "quiet_db": {
+    "in": -120.0,
+    "out": -120.0
+   },
+   "quiet_runs": {
+    "in": [
+     0.0,
+     0.27
+    ],
+    "out": [
+     0.76,
+     1.1
+    ]
+   },
+   "speech_overlap_s": 0.49,
+   "status": "rejected",
+   "note": "рез-пауза [0.05, 1.00] задевает речь (0.49 с) — так нельзя"
+  },
+  {
+   "id": "c04",
+   "clip": "smoke_01",
+   "kind": "filler",
+   "reason": "ДЕФЕКТ: попытка вырезать «Ну, эээ» в сплошной речи без паузы — тишины для реза нет",
+   "evidence": [
+    "smoke_01-006"
+   ],
+   "confidence": 0.2,
+   "requested": {
+    "start": 10.12,
+    "end": 10.3
+   },
+   "errors": [],
+   "warnings": [
+    "c04: после snap окно пустое"
+   ],
+   "snapped": {
+    "start": 10.09,
+    "end": 10.09
+   },
+   "removed_s": 0.0,
+   "delta_ms": {
+    "in": -30.0,
+    "out": -210.0
+   },
+   "quiet_db": {
+    "in": -120.0,
+    "out": -120.0
+   },
+   "quiet_runs": {
+    "in": [
+     8.69,
+     10.19
+    ],
+    "out": [
+     8.69,
+     10.19
+    ]
+   },
+   "status": "rejected",
+   "note": "после snap окно пустое"
+  },
+  {
+   "id": "c05",
+   "clip": "smoke_01",
+   "kind": "duplicate",
+   "reason": "ДЕФЕКТ: вырезает осмысленную фразу «Это тестовый выпуск влога», а evidence указывает на другую фразу",
+   "evidence": [
+    "smoke_01-004"
+   ],
+   "confidence": 0.3,
+   "requested": {
+    "start": 2.52,
+    "end": 4.52
+   },
+   "errors": [],
+   "warnings": [
+    "c05: evidence ['smoke_01-004'] не относится к резу [2.45, 4.58] (речевые строки digest далеко от окна) — рез не подтверждён"
+   ],
+   "snapped": {
+    "start": 2.45,
+    "end": 4.58
+   },
+   "removed_s": 2.13,
+   "delta_ms": {
+    "in": -70.0,
+    "out": 60.0
+   },
+   "quiet_db": {
+    "in": -120.0,
+    "out": -120.0
+   },
+   "quiet_runs": {
+    "in": [
+     1.66,
+     2.55
+    ],
+    "out": [
+     4.43,
+     5.8
+    ]
+   },
+   "speech_overlap_s": 1.88,
+   "status": "rejected",
+   "note": "evidence ['smoke_01-004'] не относится к резу [2.45, 4.58] (речевые строки digest далеко от окна) — рез не подтверждён"
+  }
+ ]
+}

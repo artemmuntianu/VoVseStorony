@@ -1,0 +1,61 @@
+{
+ "clip": "IMG_9584",
+ "name": "IMG_9584.MOV",
+ "source_sha256": "c750ccedb361630892cb0934a5c5850ab9fe6e9736d09cd99209881afb0f4789",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 60.072,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 11.6,
+ "stats": {
+  "raw": 4,
+  "kept": 0,
+  "dropped_unsupported": 0,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 4,
+  "chars_per_s": 1.0
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [],
+ "dropped": [
+  {
+   "text": "Продолжение",
+   "start": 0.0,
+   "end": 12.41,
+   "reason": "hallucination"
+  },
+  {
+   "text": "следует...",
+   "start": 12.41,
+   "end": 29.98,
+   "reason": "hallucination"
+  },
+  {
+   "text": "Продолжение",
+   "start": 30.0,
+   "end": 42.41,
+   "reason": "hallucination"
+  },
+  {
+   "text": "следует...",
+   "start": 42.41,
+   "end": 59.98,
+   "reason": "hallucination"
+  }
+ ],
+ "generated_at": "2026-12-26T19:48:55+00:00"
+}

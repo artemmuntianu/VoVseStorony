@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "mode": "vlog_keep_air",
+  "language": "ru",
+  "episode_defaults": {
+    "fps": 30
+  },
+  "modes": {
+    "vlog_keep_air": {
+      "min_pause_keep_s": 0.8,
+      "buffer_ms": 300,
+      "min_removal_s": 0.4,
+      "min_keep_segment_s": 0.6,
+      "snap_window_ms": 10,
+      "snap_search_ms": 300,
+      "snap_tolerance_ms": 45,
+      "max_removed_ratio": 0.35,
+      "warn_removed_ratio": 0.25,
+      "max_cuts_per_min": 10,
+      "fade_ms": 4,
+      "lufs_target": -14.0,
+      "keep_air_note": "паузы короче min_pause_keep_s не режем; буфер 250-400 мс вокруг реза"
+    },
+    "tight": {
+      "min_pause_keep_s": 0.35,
+      "buffer_ms": 100,
+      "min_removal_s": 0.25,
+      "min_keep_segment_s": 0.35,
+      "snap_window_ms": 10,
+      "snap_search_ms": 200,
+      "snap_tolerance_ms": 45,
+      "max_removed_ratio": 0.45,
+      "warn_removed_ratio": 0.35,
+      "max_cuts_per_min": 18,
+      "fade_ms": 4,
+      "lufs_target": -14.0
+    },
+    "podcast": {
+      "min_pause_keep_s": 0.6,
+      "buffer_ms": 200,
+      "min_removal_s": 0.6,
+      "min_keep_segment_s": 0.5,
+      "snap_window_ms": 10,
+      "snap_search_ms": 300,
+      "snap_tolerance_ms": 45,
+      "max_removed_ratio": 0.3,
+      "warn_removed_ratio": 0.22,
+      "max_cuts_per_min": 8,
+      "fade_ms": 4,
+      "lufs_target": -16.0
+    }
+  },
+  "prep": {
+    "window_ms": 10,
+    "sample_rate": 16000,
+    "fill_gap_s": 0.12,
+    "min_blip_s": 0.08,
+    "min_quiet_run_s": 0.06,
+    "keep_wav": true,
+    "loudness": true
+  },
+  "transcribe": {
+    "backend": "vibe",
+    "vibe_exe": "",
+    "vibe_model": "",
+    "gpu_device": 0,
+    "threads": 0,
+    "beam_size": 5,
+    "temperature": 0.0,
+    "max_segment_len": 1,
+    "prompt": "",
+    "vad_model": "",
+    "drop_unsupported": true,
+    "support_margin_s": 0.35,
+    "min_speech_overlap_s": 0.02,
+    "min_speech_overlap_ratio": 0.25,
+    "min_speech_s": 0.6,
+    "max_char_rate": 25.0,
+    "collapse_repeat_run": 8,
+    "retime": false,
+    "retime_max_sec_per_char": 0.5,
+    "retime_min_rate": 4.5,
+    "retime_target_rate": 9.0,
+    "faster_whisper_model": "large-v3",
+    "faster_whisper_compute_type": "int8_float16"
+  },
+  "digest": {
+    "max_chars": 24000,
+    "max_row_chars": 160,
+    "phrase_gap_s": 0.35,
+    "max_words_per_row": 12,
+    "min_gap_row_s": 1.0,
+    "broll_min_s": 1.5,
+    "broll_ambient_over_room_db": 3.0,
+    "broll_chunk_s": 20.0
+  },
+  "llm": {
+    "provider": "deepseek",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "max_tokens": 4096,
+    "temperature": 0.0,
+    "timeout_s": 240,
+    "api_key_env": "DEEPSEEK_API_KEY"
+  },
+  "fcpxml": {
+    "version": "1.9",
+    "tc_format": "NDF",
+    "audio_layout": "stereo",
+    "audio_rate": "48k",
+    "emit_srt": true,
+    "srt_max_chars": 42,
+    "srt_max_lines": 2,
+    "srt_max_dur_s": 7.0,
+    "srt_min_dur_s": 1.0,
+    "srt_gap_split_s": 0.8
+  },
+  "fx": {
+    "enabled": true,
+    "video": {
+      "broll_zoom": {
+        "enabled": true,
+        "scale": 1.06,
+        "min_overlap": 0.6,
+        "min_seg_s": 1.0
+      }
+    },
+    "audio": {
+      "sample_rate": 48000,
+      "music": {
+        "enabled": true,
+        "track": "media/music/carefree-sunbeams-dope-cat-main-version-46823-02-30.mp3",
+        "gain_db": -18.0,
+        "fade_in_s": 1.5,
+        "fade_out_s": 2.5,
+        "loop_xfade_s": 0.6,
+        "duck": {
+          "enabled": true,
+          "depth_db": 7.0,
+          "attack_s": 0.15,
+          "release_s": 0.45
+        }
+      },
+      "sfx": {
+        "enabled": true,
+        "whoosh_ms": 450,
+        "pop_ms": 170,
+        "ding_ms": 900,
+        "whoosh_gain_db": -18.0,
+        "pop_gain_db": -12.0,
+        "ding_gain_db": -16.0,
+        "whoosh_lead_s": 0.2,
+        "min_gap_s": 1.5,
+        "max_whooshes": 12,
+        "at_start": true,
+        "at_clip_changes": true
+      }
+    }
+  }
+}

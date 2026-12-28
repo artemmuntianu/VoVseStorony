@@ -1,0 +1,47 @@
+{
+ "clip": "smoke_02",
+ "name": "smoke_02.mp4",
+ "source_sha256": "2d91a1fa540b8ba82d0ea7b5a5ba507e19279144bdbf0ea790411fbe96e16f84",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 6.0,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 5.4,
+ "stats": {
+  "raw": 2,
+  "kept": 0,
+  "dropped_unsupported": 0,
+  "dropped_implausible": 2,
+  "dropped_repeat": 0,
+  "chars_per_s": 43.8
+ },
+ "notes": [
+  "речи в клипе мало (0.48 с < 0.6 с) — слова считаем галлюцинацией"
+ ],
+ "words": [],
+ "dropped": [
+  {
+   "text": "Продолжение",
+   "start": 0.0,
+   "end": 2.25,
+   "reason": "implausible-speech"
+  },
+  {
+   "text": "следует...",
+   "start": 2.25,
+   "end": 6.0,
+   "reason": "implausible-speech"
+  }
+ ],
+ "generated_at": "2026-12-26T19:37:45+00:00"
+}

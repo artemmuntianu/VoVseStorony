@@ -1,0 +1,77 @@
+# CONTEXT — паспорт канала и рабочего пространства
+
+## Канал
+- **Формат:** YouTube-влог о жизни (лайфстайл): съёмка на iPhone в 4K 30 fps (`.MOV`, HEVC), вертикальные и горизонтальные кадры.
+- **Язык:** русский (`language: ru`).
+- **Монтаж:** DaVinci Resolve на этом же ПК (импорт `FCPXML` → таймлайн → докрутка руками).
+- **Темп:** спокойный влог. Воздух и паузы — часть стиля, «пылесосить» тишину нельзя.
+
+## Железо / окружение (проверено 2026-12-26)
+| | |
+|---|---|
+| ОС | Windows 11 |
+| GPU | NVIDIA GeForce GTX 1060 (6 GB), Vulkan0; драйвер 576.80, CUDA 12.9 |
+| Python | 3.14.6 (stdlib + numpy + Pillow) |
+| ffmpeg | 9.1 full_build (libx264, aac, lavfi) |
+| ASR | **Vibe 3.2.2** → `%LOCALAPPDATA%\vibe\vibe-server.exe` v0.6.10 (whisper.cpp/Vulkan), модель `ggml-large-v3-turbo.bin` 1.51 GB в `%LOCALAPPDATA%\github.com.thewh1teagle.vibe\` |
+| VAD | `tooling/models/ggml-silero-vad.bin` (silero v6.2.0, ggml, 885 КБ) — подключается автоматически |
+| LLM | DeepSeek API (`DEEPSEEK_API_KEY`), модель `deepseek-chat`; один вызов на выпуск |
+
+## Карта папок
+```
+skills/video-edit/        контракт (SKILL.md), схема плана, скрипты пайплайна
+tooling/                  pipeline.config.json, requirements.txt, промпт для DeepSeek, шаблон brief
+media/raw/<YYYY-MM-DD_slug>/   сырые клипы (только чтение!)
+media/broll/              отдельные перебивки
+media/music/              музыка (mp3)
+media/resolve/            проекты/экспорты Resolve (.drp)
+episodes/<id>/            артефакты выпуска: brief.md, transcript/, plan/, export/, proxy/ (480p для отсмотра)
+archive/                  готовые экспорты, обложки, брендинг
+```
+
+## Текущие исходники
+| Папка | Что | Файлов | Объём |
+|---|---|---|---|
+| `media/raw/2026-12-15_renovation` | ремонт/квартира (ванная, синяя стена, плитка) | 22 | 15.77 GB |
+| `media/raw/2026-12-16_walk` | прогулка на улице (двор, дети) | 9 | 2.67 GB |
+| `media/raw/2026-12-22_home-workout` | домашняя тренировка (стойка, скамья, штанга + говорящая голова `IMG_9581`) | 7 | 1.52 GB |
+| `media/raw/2026-12-27_3_varianta_razvlecheniy_s_rebenkom` | «Три способа провести время с ребёнком вне дома без больших затрат»: лес/гора + шалаш, мяч и ворота, самокат (DJI, 1080p, 716.6 с, Лейрия/Португалия) | 16 | 2.70 GB |
+| `media/music/` | 3 трека (carefree-sunbeams, new-life-moire, NEFFEX instrumental) | 3 | 17 MB |
+| `archive/exports/` | готовые экспорты Resolve (Uploaded-12-16/12-19/12-23) | 3 | 4.2 GB |
+| `archive/thumbnails/`, `archive/brand/` | обложки, лого, CTA overlay «Воркаут112» | 6 | 2.4 MB |
+
+## Выпуски
+| id | исходники | статус | итог |
+|---|---|---|---|
+| `test_smoke` | синтетика (TTS + b-roll) | ✅ smoke пройден (+FX) | 0:34 → 0:29.6, 2 реза, 3 дефектных отсеяны валидатором; FX: 1 пуш-ин, 2 SFX, музыка-подложка (дакинг −7.6 дБ) |
+| `2026-12-22_home-workout` | 7 клипов 4K (421 с) | ✅ черновик готов (+FX) | **2:10.9**, 8 клипов, 6 резов, 6 b-roll маркеров, SRT 14 реплик; FX: 5 пуш-инов, 7 SFX, подложка (дакинг −4.9 дБ) |
+| `2026-12-27_3_varianta_razvlecheniy_s_rebenkom` | 16 клипов DJI 1080p (716.6 с) | 🟡 согласован вариант A: досъём 3 кадров дома | brief.md с разбором клипов, 480p-прокси + контактные листы, `refs/REFERENCES.md`, `plan/RAZKRUTKA.md` (план варианта A: досъём + звук −16 LUFS + титры, хронометраж ~8.5–9.5 мин), `plan/reshoot.md` (детальная инструкция: хук / вопрос Лео / финал), `plan/vo-script.md` (3 текста), папка `extra/` под новые клипы; prep/transcribe/digest готовы (117 строк); референсы отклонены |
+
+Импорт в Resolve: `episodes/<id>/export/IMPORT_TO_RESOLVE.md` + `<id>.fcpxml`.
+
+## Пайплайн (кратко)
+```
+python skills/video-edit/scripts/run_pipeline.py <episode_id>
+  setup → prep → transcribe → digest → plan → validate → export
+```
+1. `prep` — WAV 16 кГц mono, 10-мс RMS-слайсы, порог тишины измеряется на этом же файле (p10/p90),
+   регионы речи, «тихие окна» (quiet runs), LUFS/true peak.
+2. `transcribe` — локальный Vibe CLI (whisper.cpp) с `--word-timestamps`; слова фильтруются по
+   регионам речи (защита от галлюцинаций в тишине).
+3. `digest` — сжатый TSV (`id, clip, in, out, dur, gap_after, kind, text`) — единственный вход для LLM.
+4. `plan` — один вызов DeepSeek (`response_format=json_object`) по схеме `schema.edit-plan.json`.
+5. `validate` — snap резов к 10-мс тишине, защита от «пылесоса», `plan.resolved.json`, `edit-plan.md`.
+6. `export` — FCPXML 1.9 с абсолютными `file:///` URI (кириллица в percent-encoding), маркеры B-roll,
+   SRT, манифест + **FX-слой**: пуш-ин на b-roll (`adjust-transform`), музыкальная подложка с дакингом
+   (`<id>_music_bed.wav` → A2) и SFX `whoosh/pop/ding` (`<id>_sfx.wav` → A3, синтез «с нуля»).
+   Настройки — `tooling/pipeline.config.json → "fx"`, отчёт — `export/fx.json`.
+
+## Режимы монтажа (`tooling/pipeline.config.json`)
+| Режим | Пауза «не трогать» | Буфер | Удалять макс. |
+|---|---|---|---|
+| `vlog_keep_air` (дефолт) | < 0.8 с | 300 мс (250–400) | 35 % (warn 25 %) |
+| `tight` | < 0.35 с | 100 мс | 45 % |
+| `podcast` | < 0.6 с | 200 мс | 30 % |
+
+## Правила для Cline
+См. `.clinerules` (экономия токенов, read-only `media/raw`, запрет выдумывать таймкоды, дефолтный `vlog_keep_air`).

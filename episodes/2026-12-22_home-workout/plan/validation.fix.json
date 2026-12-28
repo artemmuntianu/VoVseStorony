@@ -1,0 +1,356 @@
+{
+ "ok": true,
+ "episode": "2026-12-22_home-workout",
+ "mode": "vlog_keep_air",
+ "fix_mode": true,
+ "generated_at": "2026-12-26T19:54:08+00:00",
+ "plan_file": "episodes/2026-12-22_home-workout/plan/plan.json",
+ "errors": [],
+ "warnings": [
+  "c01: границы подтянуты к тишине (Δ in=+190 мс, out=+2 мс, порог 45 мс)",
+  "c03: границы подтянуты к тишине (Δ in=-94 мс, out=+2 мс, порог 45 мс)",
+  "c04: границы подтянуты к тишине (Δ in=-308 мс, out=+3 мс, порог 45 мс)",
+  "c05: границы подтянуты к тишине (Δ in=+30 мс, out=-220 мс, порог 45 мс)",
+  "c06: границы подтянуты к тишине (Δ in=+90 мс, out=-5 мс, порог 45 мс)"
+ ],
+ "guards": {
+  "total_duration_s": 420.603,
+  "kept_duration_s": 130.872,
+  "removed_s": 289.731,
+  "removed_ratio": 0.6888,
+  "cuts": 6,
+  "cuts_per_min": 0.86,
+  "speech_s": 253.32,
+  "per_clip": {
+   "IMG_9581": {
+    "duration": 24.802,
+    "cuts": 0,
+    "removed_s": 0.0,
+    "removed_ratio": 0.0,
+    "kept_s": 24.802,
+    "keep_segments": 1
+   },
+   "IMG_9583": {
+    "duration": 16.802,
+    "cuts": 0,
+    "removed_s": 0.0,
+    "removed_ratio": 0.0,
+    "kept_s": 16.802,
+    "keep_segments": 1
+   },
+   "IMG_9584": {
+    "duration": 60.072,
+    "cuts": 1,
+    "removed_s": 49.882,
+    "removed_ratio": 0.8304,
+    "kept_s": 10.19,
+    "keep_segments": 1
+   },
+   "IMG_9585": {
+    "duration": 79.907,
+    "cuts": 1,
+    "removed_s": 69.867,
+    "removed_ratio": 0.8744,
+    "kept_s": 10.04,
+    "keep_segments": 1
+   },
+   "IMG_9586": {
+    "duration": 61.972,
+    "cuts": 1,
+    "removed_s": 42.966,
+    "removed_ratio": 0.6933,
+    "kept_s": 19.006,
+    "keep_segments": 1
+   },
+   "IMG_9587": {
+    "duration": 77.473,
+    "cuts": 1,
+    "removed_s": 67.781,
+    "removed_ratio": 0.8749,
+    "kept_s": 9.692,
+    "keep_segments": 1
+   },
+   "IMG_9590": {
+    "duration": 99.575,
+    "cuts": 2,
+    "removed_s": 59.235,
+    "removed_ratio": 0.5949,
+    "kept_s": 40.34,
+    "keep_segments": 2
+   }
+  },
+  "total_words": 114,
+  "removed_words": 5,
+  "removed_words_ratio": 0.0439
+ },
+ "cuts": [
+  {
+   "id": "c01",
+   "clip": "IMG_9584",
+   "kind": "tech",
+   "reason": "b-roll: оставляем 10 с (общий план зала), остальное — запас",
+   "evidence": [
+    "IMG_9584-001",
+    "IMG_9584-002",
+    "IMG_9584-003"
+   ],
+   "confidence": 0.9,
+   "requested": {
+    "start": 10.0,
+    "end": 60.07
+   },
+   "errors": [],
+   "warnings": [
+    "c01: границы подтянуты к тишине (Δ in=+190 мс, out=+2 мс, порог 45 мс)"
+   ],
+   "snapped": {
+    "start": 10.19,
+    "end": 60.072
+   },
+   "removed_s": 49.882,
+   "delta_ms": {
+    "in": 190.0,
+    "out": 2.0
+   },
+   "quiet_db": {
+    "in": -56.9,
+    "out": -120.0
+   },
+   "quiet_runs": {
+    "in": [
+     10.09,
+     12.53
+    ],
+    "out": [
+     60.072,
+     60.072
+    ]
+   },
+   "speech_overlap_s": 38.33,
+   "status": "snapped"
+  },
+  {
+   "id": "c02",
+   "clip": "IMG_9585",
+   "kind": "tech",
+   "reason": "b-roll: оставляем 10 с (атмосфера тренировки), остальное — запас",
+   "evidence": [
+    "IMG_9585-001",
+    "IMG_9585-002",
+    "IMG_9585-003",
+    "IMG_9585-004"
+   ],
+   "confidence": 0.9,
+   "requested": {
+    "start": 10.0,
+    "end": 79.91
+   },
+   "errors": [],
+   "warnings": [],
+   "snapped": {
+    "start": 10.04,
+    "end": 79.907
+   },
+   "removed_s": 69.867,
+   "delta_ms": {
+    "in": 40.0,
+    "out": -3.0
+   },
+   "quiet_db": {
+    "in": -54.7,
+    "out": -120.0
+   },
+   "quiet_runs": {
+    "in": [
+     8.49,
+     11.43
+    ],
+    "out": [
+     79.907,
+     79.907
+    ]
+   },
+   "speech_overlap_s": 2.08,
+   "status": "ok"
+  },
+  {
+   "id": "c03",
+   "clip": "IMG_9586",
+   "kind": "tech",
+   "reason": "b-roll: оставляем 19 с (проход человека в кадре — живое движение); 10.0 с из плана LLM отклонено — там нет тишины",
+   "evidence": [
+    "IMG_9586-001",
+    "IMG_9586-002",
+    "IMG_9586-003",
+    "IMG_9586-004"
+   ],
+   "confidence": 0.85,
+   "requested": {
+    "start": 19.1,
+    "end": 61.97
+   },
+   "errors": [],
+   "warnings": [
+    "c03: границы подтянуты к тишине (Δ in=-94 мс, out=+2 мс, порог 45 мс)"
+   ],
+   "snapped": {
+    "start": 19.006,
+    "end": 61.972
+   },
+   "removed_s": 42.966,
+   "delta_ms": {
+    "in": -94.0,
+    "out": 2.0
+   },
+   "quiet_db": {
+    "in": -62.4,
+    "out": -120.0
+   },
+   "quiet_runs": {
+    "in": [
+     18.94,
+     19.27
+    ],
+    "out": [
+     61.972,
+     61.972
+    ]
+   },
+   "speech_overlap_s": 23.79,
+   "status": "snapped"
+  },
+  {
+   "id": "c04",
+   "clip": "IMG_9587",
+   "kind": "tech",
+   "reason": "b-roll: оставляем 10 с (скамья, стойка, гантели крупно), остальное — запас",
+   "evidence": [
+    "IMG_9587-001",
+    "IMG_9587-002",
+    "IMG_9587-003",
+    "IMG_9587-004"
+   ],
+   "confidence": 0.9,
+   "requested": {
+    "start": 10.0,
+    "end": 77.47
+   },
+   "errors": [],
+   "warnings": [
+    "c04: границы подтянуты к тишине (Δ in=-308 мс, out=+3 мс, порог 45 мс)"
+   ],
+   "snapped": {
+    "start": 9.692,
+    "end": 77.473
+   },
+   "removed_s": 67.781,
+   "delta_ms": {
+    "in": -308.0,
+    "out": 3.0
+   },
+   "quiet_db": {
+    "in": -61.2,
+    "out": -120.0
+   },
+   "quiet_runs": {
+    "in": [
+     9.54,
+     9.73
+    ],
+    "out": [
+     77.473,
+     77.473
+    ]
+   },
+   "speech_overlap_s": 54.82,
+   "status": "snapped"
+  },
+  {
+   "id": "c05",
+   "clip": "IMG_9590",
+   "kind": "tech",
+   "reason": "аутро: убираем 49 с шума зала между «Тренировка окончена» и финальным текстом — речи там нет",
+   "evidence": [
+    "IMG_9590-002",
+    "IMG_9590-003"
+   ],
+   "confidence": 0.8,
+   "requested": {
+    "start": 19.2,
+    "end": 68.1
+   },
+   "errors": [],
+   "warnings": [
+    "c05: границы подтянуты к тишине (Δ in=+30 мс, out=-220 мс, порог 45 мс)"
+   ],
+   "snapped": {
+    "start": 19.23,
+    "end": 67.88
+   },
+   "removed_s": 48.65,
+   "delta_ms": {
+    "in": 30.0,
+    "out": -220.0
+   },
+   "quiet_db": {
+    "in": -66.9,
+    "out": -58.9
+   },
+   "quiet_runs": {
+    "in": [
+     19.14,
+     19.48
+    ],
+    "out": [
+     67.78,
+     68.38
+    ]
+   },
+   "speech_overlap_s": 37.09,
+   "status": "snapped"
+  },
+  {
+   "id": "c06",
+   "clip": "IMG_9590",
+   "kind": "tech",
+   "reason": "аутро: хвост 10.7 с без речи (тихий эмбиент) — обрезаем на финале",
+   "evidence": [
+    "IMG_9590-008"
+   ],
+   "confidence": 0.8,
+   "requested": {
+    "start": 88.9,
+    "end": 99.58
+   },
+   "errors": [],
+   "warnings": [
+    "c06: границы подтянуты к тишине (Δ in=+90 мс, out=-5 мс, порог 45 мс)"
+   ],
+   "snapped": {
+    "start": 88.99,
+    "end": 99.575
+   },
+   "removed_s": 10.585,
+   "delta_ms": {
+    "in": 90.0,
+    "out": -5.0
+   },
+   "quiet_db": {
+    "in": -46.4,
+    "out": -120.0
+   },
+   "quiet_runs": {
+    "in": [
+     88.32,
+     90.17
+    ],
+    "out": [
+     99.575,
+     99.575
+    ]
+   },
+   "speech_overlap_s": 1.62,
+   "status": "snapped"
+  }
+ ]
+}

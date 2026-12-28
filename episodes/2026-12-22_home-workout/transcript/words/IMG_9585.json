@@ -1,0 +1,78 @@
+{
+ "clip": "IMG_9585",
+ "name": "IMG_9585.MOV",
+ "source_sha256": "368131afe76ec9483734e92c57e8d3ed4303e7bfe63b0a4bb7153fc5db581b9b",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 79.907,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 15.2,
+ "stats": {
+  "raw": 6,
+  "kept": 0,
+  "dropped_unsupported": 5,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 1,
+  "chars_per_s": 3.7
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [],
+ "dropped": [
+  {
+   "text": "следует...",
+   "start": 12.19,
+   "end": 29.98,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 1.61
+  },
+  {
+   "text": "Продолжение",
+   "start": 30.0,
+   "end": 42.19,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "следует...",
+   "start": 42.19,
+   "end": 59.98,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "Продолжение",
+   "start": 60.0,
+   "end": 68.08,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 1.06
+  },
+  {
+   "text": "следует...",
+   "start": 68.08,
+   "end": 79.88,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 1.39
+  },
+  {
+   "text": "Продолжение",
+   "start": 0.0,
+   "end": 12.19,
+   "reason": "hallucination"
+  }
+ ],
+ "generated_at": "2026-12-26T19:49:11+00:00"
+}

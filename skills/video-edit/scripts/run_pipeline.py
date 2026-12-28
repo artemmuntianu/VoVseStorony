@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Оркестратор пайплайна: setup → prep → transcribe → digest → plan → validate → export.
+
+CLI:
+  python skills/video-edit/scripts/run_pipeline.py <episode>
+      [--steps setup,prep,transcribe,digest,plan,validate,export]
+      [--force] [--no-llm] [--clip KEY ...] [--language ru] [--backend vibe]
+      [--no-gpu] [--gpu-device N] [--vad-model PATH] [--import-words FILE]
+
+Шаг plan без plan.json:
+  --llm (или наличие DEEPSEEK_API_KEY) → ОДИН вызов DeepSeek (digest.tsv + промпт) → plan/plan.json
+  --no-llm → пишет plan/prompt.txt и останавливается (ждём plan/plan.json от человека/агента)
+
+Лог: episodes/<id>/run.log (дублируется в stdout).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _common as C  # noqa: E402
+
+STEPS = ["setup", "prep", "transcribe", "digest", "plan", "validate", "export"]
+PROMPT_FILE = C.ROOT / "tooling" / "prompts" / "deepseek_cut_plan.md"
+
+
+def extract_system_prompt() -> str:
+    text = PROMPT_FILE.read_text(encoding="utf-8")
+    m = re.search(r"##\s*СИСТЕМНЫЙ ПРОМПТ\s*\n(.*?)\n---", text, re.S)
+    if not m:
+        raise SystemExit(f"[plan] не найден блок «## СИСТЕМНЫЙ ПРОМПТ» в {PROMPT_FILE}")
+    return m.group(1).strip()
+
+
+def build_user_prompt(episode: str, dirs: dict, cfg: dict) -> str:
+    params = C.mode_params(cfg, cfg.get("mode"))
+    digest = (dirs["transcript"] / "digest.tsv").read_text(encoding="utf-8")
+    meta = C.read_json(dirs["transcript"] / "digest.meta.json", {}) or {}
+    return (
+        f"episode: {episode}\n"
+        f"mode: {params['mode']}\n"
+        f"min_pause_keep_s: {params['min_pause_keep_s']}\n"
+        f"buffer_ms: {params['buffer_ms']}\n"
+        f"min_removal_s: {params['min_removal_s']}\n"
+        f"max_removed_ratio: {params['max_removed_ratio']}\n"
+        f"max_cuts_per_min: {params['max_cuts_per_min']}\n"
+        f"broll_min_s: {cfg['digest']['broll_min_s']}\n"
+        f"fps: {cfg.get('episode_defaults', {}).get('fps', 30)}\n"
+        f"clips: {len(meta.get('clips') or [])}, total_speech_s: {meta.get('speech_s')}, "
+        f"total_duration_s: {meta.get('total_duration_s')}\n\n"
+        f"digest.tsv:\n{digest}\n"
+        f"Верни только JSON-объект плана."
+    )
+
+
+def strip_fences(text: str) -> str:
+    t = (text or "").strip()
+    if t.startswith("```"):
+        t = re.sub(r"^```[a-zA-Z]*\s*", "", t)
+        t = re.sub(r"\s*```$", "", t)
+    i, j = t.find("{"), t.rfind("}")
+    if i >= 0 and j > i:
+        t = t[i:j + 1]
+    return t
+
+
+def call_deepseek(system: str, user: str, cfg: dict) -> tuple[dict, dict]:
+    llm = cfg["llm"]
+    env_name = llm.get("api_key_env", "DEEPSEEK_API_KEY")
+    key = os.environ.get(env_name)
+    if not key:
+        raise SystemExit(f"[plan] не задан {env_name} — используй --no-llm и положи plan.json вручную")
+    url = llm["base_url"].rstrip("/") + "/chat/completions"
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    body = {"model": llm["model"], "messages": messages,
+            "response_format": {"type": "json_object"},
+            "temperature": float(llm.get("temperature", 0.0)),
+            "max_tokens": int(llm.get("max_tokens", 4096)), "stream": False}
+    last_err = None
+    for attempt in (1, 2):
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(url, data=data, method="POST", headers={
+            "Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+        t0 = time.time()
+        try:
+            with urllib.request.urlopen(req, timeout=float(llm.get("timeout_s", 240))) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            raise SystemExit(f"[plan] DeepSeek HTTP {exc.code}: {exc.read().decode('utf-8', 'replace')[:500]}")
+        content = payload["choices"][0]["message"]["content"]
+        usage = payload.get("usage", {})
+        usage["elapsed_s"] = round(time.time() - t0, 1)
+        usage["attempt"] = attempt
+        try:
+            return json.loads(strip_fences(content)), usage
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+            C.log(f"[plan] попытка {attempt}: ответ не JSON ({exc}); просим исправить")
+            body["messages"] = messages + [
+                {"role": "assistant", "content": content},
+                {"role": "user", "content": f"Это не валидный JSON ({exc}). Верни ТОЛЬКО JSON-объект плана без пояснений."},
+            ]
+    raise SystemExit(f"[plan] DeepSeek вернул невалидный JSON дважды: {last_err}")
+
+def run_step(script: str, args: list, log_fh) -> int:
+    cmd = [sys.executable, str(C.SCRIPTS_DIR / script)] + [str(a) for a in args]
+    header = f"\n=== [{script}] {' '.join(str(a) for a in args)}"
+    C.log(header)
+    log_fh.write(header + "\n"); log_fh.flush()
+    env = os.environ.copy()
+    env.setdefault("PYTHONUTF8", "1")
+    t0 = time.time()
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            encoding="utf-8", errors="replace", bufsize=1, env=env)
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        line = line.rstrip("\r\n")
+        C.log(line)
+        log_fh.write(line + "\n")
+        log_fh.flush()
+    code = proc.wait()
+    tail = f"=== [{script}] exit={code} за {time.time() - t0:.1f}s"
+    C.log(tail)
+    log_fh.write(tail + "\n"); log_fh.flush()
+    return code
+
+
+def step_plan(episode: str, dirs: dict, cfg: dict, force: bool, no_llm: bool, log_fh) -> int:
+    plan_path = dirs["plan"] / "plan.json"
+    if plan_path.exists() and not force:
+        C.log("[plan] plan/plan.json уже есть — используем как есть (--force чтобы перегенерировать)")
+        return 0
+    system = extract_system_prompt()
+    user = build_user_prompt(episode, dirs, cfg)
+    C.write_text(dirs["plan"] / "prompt.txt", system + "\n\n---\n\n" + user, backup=False)
+    C.log(f"[plan] промпт: {C.rel(dirs['plan'] / 'prompt.txt')} ({len(system) + len(user)} символов)")
+    if no_llm:
+        msg = (f"[plan] --no-llm: положи plan.json в episodes/{episode}/plan/ и запусти "
+               f"run_pipeline.py {episode} --steps validate,export")
+        C.log(msg)
+        log_fh.write(msg + "\n")
+        return 3
+    plan, usage = call_deepseek(system, user, cfg)
+    C.write_json(dirs["plan"] / "plan.json", plan)
+    C.write_json(dirs["plan"] / "llm_usage.json", usage)
+    msg = (f"[plan] DeepSeek {cfg['llm']['model']}: prompt={usage.get('prompt_tokens')} "
+           f"completion={usage.get('completion_tokens')} токенов, {usage.get('elapsed_s')}s → plan/plan.json "
+           f"(резов {len(plan.get('cuts') or [])}, b-roll {len(plan.get('broll_candidates') or [])})")
+    C.log(msg)
+    log_fh.write(msg + "\n")
+    return 0
+
+def main() -> int:
+    C.setup_stdout()
+    args = sys.argv[1:]
+    if not args or args[0] in ("-h", "--help"):
+        C.log(__doc__)
+        return 0
+    episode = args[0]
+    steps_arg = language = backend = gpu_device = vad_model = import_words = None
+    force = no_llm = no_gpu = False
+    clips: list[str] = []
+    i = 1
+    while i < len(args):
+        a = args[i]
+        if a == "--force":
+            force = True; i += 1; continue
+        if a == "--no-llm":
+            no_llm = True; i += 1; continue
+        if a == "--llm":
+            no_llm = False; i += 1; continue
+        if a == "--no-gpu":
+            no_gpu = True; i += 1; continue
+        if a in ("--steps", "--clip", "--language", "--backend", "--gpu-device", "--vad-model",
+                 "--import-words") and i + 1 < len(args):
+            val = args[i + 1]
+            if a == "--steps":
+                steps_arg = val
+            elif a == "--clip":
+                clips.append(val)
+            elif a == "--language":
+                language = val
+            elif a == "--backend":
+                backend = val
+            elif a == "--gpu-device":
+                gpu_device = val
+            elif a == "--vad-model":
+                vad_model = val
+            elif a == "--import-words":
+                import_words = val
+            i += 2; continue
+        i += 1
+
+    steps = [s.strip() for s in (steps_arg or ",".join(STEPS)).split(",") if s.strip()]
+    bad = [s for s in steps if s not in STEPS]
+    if bad:
+        raise SystemExit(f"неизвестные шаги: {bad}; доступны: {STEPS}")
+
+    cfg = C.load_config()
+    dirs = C.ensure_episode_dirs(episode)
+    log_path = dirs["base"] / "run.log"
+    overall = 0
+    with open(log_path, "a", encoding="utf-8") as log_fh:
+        log_fh.write(f"\n\n########## run_pipeline {episode} @ {C.now_iso()} "
+                     f"steps={','.join(steps)} ##########\n")
+        t_all = time.time()
+        for step in steps:
+            if step == "setup":
+                code = run_step("check_setup.py", [], log_fh)
+            elif step == "prep":
+                a = [episode] + (["--recompute"] if force else [])
+                for c in clips:
+                    a += ["--clip", c]
+                code = run_step("prep_audio.py", a, log_fh)
+            elif step == "transcribe":
+                a = [episode]
+                if force:
+                    a.append("--force")
+                if language:
+                    a += ["--language", language]
+                if backend:
+                    a += ["--backend", backend]
+                if gpu_device is not None:
+                    a += ["--gpu-device", gpu_device]
+                if no_gpu:
+                    a.append("--no-gpu")
+                if vad_model:
+                    a += ["--vad-model", vad_model]
+                if import_words:
+                    a += ["--import-words", import_words]
+                for c in clips:
+                    a += ["--clip", c]
+                code = run_step("transcribe.py", a, log_fh)
+            elif step == "digest":
+                code = run_step("build_digest.py", [episode], log_fh)
+            elif step == "plan":
+                code = step_plan(episode, dirs, cfg, force, no_llm, log_fh)
+            elif step == "validate":
+                code = run_step("validate_plan.py", [episode], log_fh)
+                if code != 0:
+                    warn = "[validate] строгий режим не прошёл → авто-snap (--fix)"
+                    C.log(warn)
+                    log_fh.write(warn + "\n")
+                    code = run_step("validate_plan.py", [episode, "--fix"], log_fh)
+            elif step == "export":
+                code = run_step("to_fcpxml.py", [episode], log_fh)
+            if code != 0:
+                if code == 3:
+                    C.log("[pipeline] шаг plan ждёт plan/plan.json — пайплайн приостановлен")
+                    break
+                overall = code
+                msg = f"[pipeline] шаг {step} вернул {code} — останов"
+                C.log(msg)
+                log_fh.write(msg + "\n")
+                break
+        tail = (f"[pipeline] {episode}: {'OK' if overall == 0 else 'ОШИБКА ' + str(overall)} "
+                f"за {time.time() - t_all:.1f}s (лог: {C.rel(log_path)})")
+        C.log(tail)
+        log_fh.write(tail + "\n")
+    return overall
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+

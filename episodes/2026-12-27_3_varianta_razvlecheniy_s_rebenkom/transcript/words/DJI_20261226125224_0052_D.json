@@ -1,0 +1,342 @@
+{
+ "clip": "DJI_20261226125224_0052_D",
+ "name": "DJI_20261226125224_0052_D.MP4",
+ "source_sha256": "de6c8a1c9e491a4f0b28241548655e85a10cf31632f04b7696ac78403b60c3b0",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 45.412,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 10.2,
+ "stats": {
+  "raw": 50,
+  "kept": 46,
+  "dropped_unsupported": 4,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 0,
+  "chars_per_s": 10.6
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [
+  {
+   "i": 0,
+   "text": "у",
+   "start": 0.0,
+   "end": 0.1
+  },
+  {
+   "i": 1,
+   "text": "нас",
+   "start": 0.1,
+   "end": 0.39
+  },
+  {
+   "i": 2,
+   "text": "не",
+   "start": 0.39,
+   "end": 0.58
+  },
+  {
+   "i": 3,
+   "text": "получилось",
+   "start": 0.58,
+   "end": 1.56
+  },
+  {
+   "i": 4,
+   "text": "купить",
+   "start": 1.56,
+   "end": 2.15
+  },
+  {
+   "i": 5,
+   "text": "вот",
+   "start": 2.15,
+   "end": 2.45
+  },
+  {
+   "i": 6,
+   "text": "они",
+   "start": 2.45,
+   "end": 2.73
+  },
+  {
+   "i": 7,
+   "text": "закончились",
+   "start": 2.73,
+   "end": 3.88
+  },
+  {
+   "i": 8,
+   "text": "поэтому",
+   "start": 3.88,
+   "end": 5.62
+  },
+  {
+   "i": 9,
+   "text": "сделаем",
+   "start": 5.62,
+   "end": 7.0
+  },
+  {
+   "i": 10,
+   "text": "закажем",
+   "start": 7.0,
+   "end": 8.0
+  },
+  {
+   "i": 11,
+   "text": "домой",
+   "start": 8.0,
+   "end": 9.5
+  },
+  {
+   "i": 12,
+   "text": "поэтому",
+   "start": 9.5,
+   "end": 10.24
+  },
+  {
+   "i": 13,
+   "text": "сейчас",
+   "start": 10.24,
+   "end": 10.8
+  },
+  {
+   "i": 14,
+   "text": "сделали",
+   "start": 10.8,
+   "end": 11.76
+  },
+  {
+   "i": 15,
+   "text": "импровизированные",
+   "start": 11.76,
+   "end": 14.06
+  },
+  {
+   "i": 16,
+   "text": "ворота",
+   "start": 14.06,
+   "end": 14.87
+  },
+  {
+   "i": 17,
+   "text": "такого",
+   "start": 14.87,
+   "end": 15.69
+  },
+  {
+   "i": 18,
+   "text": "плана",
+   "start": 15.69,
+   "end": 16.37
+  },
+  {
+   "i": 19,
+   "text": "все",
+   "start": 16.37,
+   "end": 16.93
+  },
+  {
+   "i": 20,
+   "text": "как",
+   "start": 16.93,
+   "end": 17.19
+  },
+  {
+   "i": 21,
+   "text": "дворовые",
+   "start": 18.59,
+   "end": 19.64
+  },
+  {
+   "i": 22,
+   "text": "ворота",
+   "start": 19.64,
+   "end": 20.56
+  },
+  {
+   "i": 23,
+   "text": "а",
+   "start": 20.56,
+   "end": 20.84
+  },
+  {
+   "i": 24,
+   "text": "на",
+   "start": 20.84,
+   "end": 21.28
+  },
+  {
+   "i": 25,
+   "text": "ворота",
+   "start": 21.28,
+   "end": 22.64
+  },
+  {
+   "i": 26,
+   "text": "кто",
+   "start": 22.64,
+   "end": 23.34
+  },
+  {
+   "i": 27,
+   "text": "будет",
+   "start": 23.34,
+   "end": 24.5
+  },
+  {
+   "i": 28,
+   "text": "становиться",
+   "start": 24.5,
+   "end": 27.06
+  },
+  {
+   "i": 29,
+   "text": "на",
+   "start": 27.75,
+   "end": 28.23
+  },
+  {
+   "i": 30,
+   "text": "ворота",
+   "start": 28.23,
+   "end": 29.6
+  },
+  {
+   "i": 31,
+   "text": "давай",
+   "start": 29.6,
+   "end": 30.8
+  },
+  {
+   "i": 32,
+   "text": "папа",
+   "start": 30.8,
+   "end": 31.72
+  },
+  {
+   "i": 33,
+   "text": "на",
+   "start": 31.72,
+   "end": 32.26
+  },
+  {
+   "i": 34,
+   "text": "ворота",
+   "start": 32.26,
+   "end": 32.63
+  },
+  {
+   "i": 35,
+   "text": "станет",
+   "start": 32.63,
+   "end": 33.16
+  },
+  {
+   "i": 36,
+   "text": "до",
+   "start": 33.16,
+   "end": 33.58
+  },
+  {
+   "i": 37,
+   "text": "становимся",
+   "start": 33.58,
+   "end": 35.74
+  },
+  {
+   "i": 38,
+   "text": "на",
+   "start": 35.74,
+   "end": 36.1
+  },
+  {
+   "i": 39,
+   "text": "ворота",
+   "start": 36.1,
+   "end": 37.36
+  },
+  {
+   "i": 40,
+   "text": "лео",
+   "start": 37.36,
+   "end": 38.01
+  },
+  {
+   "i": 41,
+   "text": "иди",
+   "start": 38.01,
+   "end": 38.61
+  },
+  {
+   "i": 42,
+   "text": "сюда",
+   "start": 38.61,
+   "end": 39.46
+  },
+  {
+   "i": 43,
+   "text": "на",
+   "start": 39.46,
+   "end": 39.88
+  },
+  {
+   "i": 44,
+   "text": "бит",
+   "start": 39.88,
+   "end": 40.51
+  },
+  {
+   "i": 45,
+   "text": "нападай",
+   "start": 40.51,
+   "end": 42.04
+  }
+ ],
+ "dropped": [
+  {
+   "text": "обычно",
+   "start": 17.19,
+   "end": 18.0,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "наши",
+   "start": 18.0,
+   "end": 18.59,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.14
+  },
+  {
+   "text": "лео",
+   "start": 27.06,
+   "end": 27.75,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.02
+  },
+  {
+   "text": "а",
+   "start": 42.04,
+   "end": 45.4,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.45
+  }
+ ],
+ "generated_at": "2026-12-27T14:48:53+00:00"
+}

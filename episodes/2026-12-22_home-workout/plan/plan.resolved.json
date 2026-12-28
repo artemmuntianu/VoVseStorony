@@ -1,0 +1,536 @@
+{
+ "version": "1.0",
+ "episode": "2026-12-22_home-workout",
+ "mode": "vlog_keep_air",
+ "fps": 30,
+ "generated_at": "2026-12-26T19:54:08+00:00",
+ "plan_file": "episodes/2026-12-22_home-workout/plan/plan.json",
+ "fix_mode": true,
+ "params": {
+  "min_pause_keep_s": 0.8,
+  "buffer_ms": 300,
+  "min_removal_s": 0.4,
+  "min_keep_segment_s": 0.6,
+  "snap_window_ms": 10,
+  "snap_search_ms": 300,
+  "snap_tolerance_ms": 45,
+  "max_removed_ratio": 0.35,
+  "warn_removed_ratio": 0.25,
+  "max_cuts_per_min": 10,
+  "fade_ms": 4,
+  "lufs_target": -14.0,
+  "keep_air_note": "паузы короче min_pause_keep_s не режем; буфер 250-400 мс вокруг реза",
+  "mode": "vlog_keep_air"
+ },
+ "sources": [
+  {
+   "key": "IMG_9581",
+   "name": "IMG_9581.MOV",
+   "path": "media/raw/2026-12-22_home-workout/IMG_9581.MOV",
+   "abs_path": "D:/Work/ВоВсеСтороны/media/raw/2026-12-22_home-workout/IMG_9581.MOV",
+   "duration": 24.802,
+   "fps_frac": "30/1",
+   "fps_float": 30.0,
+   "width": 3840,
+   "height": 2160,
+   "channels": 2,
+   "has_audio": true,
+   "sha256": "244ffaadda930dffed06c1b15341697e4522d1b9c6037210e7b8368157663c32",
+   "size": 124072070,
+   "loudness": {
+    "lufs_integrated": -32.3,
+    "true_peak_db": -9.8,
+    "lra": 4.3
+   }
+  },
+  {
+   "key": "IMG_9583",
+   "name": "IMG_9583.MOV",
+   "path": "media/raw/2026-12-22_home-workout/IMG_9583.MOV",
+   "abs_path": "D:/Work/ВоВсеСтороны/media/raw/2026-12-22_home-workout/IMG_9583.MOV",
+   "duration": 16.802,
+   "fps_frac": "30/1",
+   "fps_float": 30.0,
+   "width": 3840,
+   "height": 2160,
+   "channels": 1,
+   "has_audio": true,
+   "sha256": "43b424e42a4c78aa8a72a6ee79c2c3f0c66605bd0850b93d66697c0880bf2da4",
+   "size": 52377172,
+   "loudness": {
+    "lufs_integrated": -11.0,
+    "true_peak_db": 0.0,
+    "lra": 3.8
+   }
+  },
+  {
+   "key": "IMG_9584",
+   "name": "IMG_9584.MOV",
+   "path": "media/raw/2026-12-22_home-workout/IMG_9584.MOV",
+   "abs_path": "D:/Work/ВоВсеСтороны/media/raw/2026-12-22_home-workout/IMG_9584.MOV",
+   "duration": 60.072,
+   "fps_frac": "30/1",
+   "fps_float": 30.0,
+   "width": 3840,
+   "height": 2160,
+   "channels": 2,
+   "has_audio": true,
+   "sha256": "c750ccedb361630892cb0934a5c5850ab9fe6e9736d09cd99209881afb0f4789",
+   "size": 214393512,
+   "loudness": {
+    "lufs_integrated": -38.7,
+    "true_peak_db": -11.1,
+    "lra": 17.6
+   }
+  },
+  {
+   "key": "IMG_9585",
+   "name": "IMG_9585.MOV",
+   "path": "media/raw/2026-12-22_home-workout/IMG_9585.MOV",
+   "abs_path": "D:/Work/ВоВсеСтороны/media/raw/2026-12-22_home-workout/IMG_9585.MOV",
+   "duration": 79.907,
+   "fps_frac": "30/1",
+   "fps_float": 30.0,
+   "width": 3840,
+   "height": 2160,
+   "channels": 2,
+   "has_audio": true,
+   "sha256": "368131afe76ec9483734e92c57e8d3ed4303e7bfe63b0a4bb7153fc5db581b9b",
+   "size": 284395759,
+   "loudness": {
+    "lufs_integrated": -44.7,
+    "true_peak_db": -18.6,
+    "lra": 13.0
+   }
+  },
+  {
+   "key": "IMG_9586",
+   "name": "IMG_9586.MOV",
+   "path": "media/raw/2026-12-22_home-workout/IMG_9586.MOV",
+   "abs_path": "D:/Work/ВоВсеСтороны/media/raw/2026-12-22_home-workout/IMG_9586.MOV",
+   "duration": 61.972,
+   "fps_frac": "30/1",
+   "fps_float": 30.0,
+   "width": 3840,
+   "height": 2160,
+   "channels": 2,
+   "has_audio": true,
+   "sha256": "d7e08fca2ff434aae9fd7cf4b04f0a7cda2f7f0303826c1befe7cbc3d75d09cb",
+   "size": 221405645,
+   "loudness": {
+    "lufs_integrated": -42.7,
+    "true_peak_db": -14.5,
+    "lra": 16.7
+   }
+  },
+  {
+   "key": "IMG_9587",
+   "name": "IMG_9587.MOV",
+   "path": "media/raw/2026-12-22_home-workout/IMG_9587.MOV",
+   "abs_path": "D:/Work/ВоВсеСтороны/media/raw/2026-12-22_home-workout/IMG_9587.MOV",
+   "duration": 77.473,
+   "fps_frac": "30/1",
+   "fps_float": 30.0,
+   "width": 3840,
+   "height": 2160,
+   "channels": 2,
+   "has_audio": true,
+   "sha256": "85bc42aff2930d0814a5cca62af6e65862913ad06ec446d6c31e615bd219dcdf",
+   "size": 376209816,
+   "loudness": {
+    "lufs_integrated": -38.9,
+    "true_peak_db": -9.0,
+    "lra": 16.4
+   }
+  },
+  {
+   "key": "IMG_9590",
+   "name": "IMG_9590.MOV",
+   "path": "media/raw/2026-12-22_home-workout/IMG_9590.MOV",
+   "abs_path": "D:/Work/ВоВсеСтороны/media/raw/2026-12-22_home-workout/IMG_9590.MOV",
+   "duration": 99.575,
+   "fps_frac": "30/1",
+   "fps_float": 30.0,
+   "width": 3840,
+   "height": 2160,
+   "channels": 2,
+   "has_audio": true,
+   "sha256": "4fc9fb2ed8280c57a4ddd7ae950ba6f284967c593d4234de97e33846dec07685",
+   "size": 356493133,
+   "loudness": {
+    "lufs_integrated": -31.5,
+    "true_peak_db": -0.3,
+    "lra": 24.8
+   }
+  }
+ ],
+ "cuts": {
+  "IMG_9581": [],
+  "IMG_9583": [],
+  "IMG_9584": [
+   {
+    "id": "c01",
+    "kind": "tech",
+    "reason": "b-roll: оставляем 10 с (общий план зала), остальное — запас",
+    "evidence": [
+     "IMG_9584-001",
+     "IMG_9584-002",
+     "IMG_9584-003"
+    ],
+    "requested": {
+     "start": 10.0,
+     "end": 60.07
+    },
+    "snapped": {
+     "start": 10.19,
+     "end": 60.072
+    },
+    "removed_s": 49.882,
+    "delta_ms": {
+     "in": 190.0,
+     "out": 2.0
+    },
+    "quiet_db": {
+     "in": -56.9,
+     "out": -120.0
+    },
+    "status": "snapped",
+    "merged_ids": []
+   }
+  ],
+  "IMG_9585": [
+   {
+    "id": "c02",
+    "kind": "tech",
+    "reason": "b-roll: оставляем 10 с (атмосфера тренировки), остальное — запас",
+    "evidence": [
+     "IMG_9585-001",
+     "IMG_9585-002",
+     "IMG_9585-003",
+     "IMG_9585-004"
+    ],
+    "requested": {
+     "start": 10.0,
+     "end": 79.91
+    },
+    "snapped": {
+     "start": 10.04,
+     "end": 79.907
+    },
+    "removed_s": 69.867,
+    "delta_ms": {
+     "in": 40.0,
+     "out": -3.0
+    },
+    "quiet_db": {
+     "in": -54.7,
+     "out": -120.0
+    },
+    "status": "ok",
+    "merged_ids": []
+   }
+  ],
+  "IMG_9586": [
+   {
+    "id": "c03",
+    "kind": "tech",
+    "reason": "b-roll: оставляем 19 с (проход человека в кадре — живое движение); 10.0 с из плана LLM отклонено — там нет тишины",
+    "evidence": [
+     "IMG_9586-001",
+     "IMG_9586-002",
+     "IMG_9586-003",
+     "IMG_9586-004"
+    ],
+    "requested": {
+     "start": 19.1,
+     "end": 61.97
+    },
+    "snapped": {
+     "start": 19.006,
+     "end": 61.972
+    },
+    "removed_s": 42.966,
+    "delta_ms": {
+     "in": -94.0,
+     "out": 2.0
+    },
+    "quiet_db": {
+     "in": -62.4,
+     "out": -120.0
+    },
+    "status": "snapped",
+    "merged_ids": []
+   }
+  ],
+  "IMG_9587": [
+   {
+    "id": "c04",
+    "kind": "tech",
+    "reason": "b-roll: оставляем 10 с (скамья, стойка, гантели крупно), остальное — запас",
+    "evidence": [
+     "IMG_9587-001",
+     "IMG_9587-002",
+     "IMG_9587-003",
+     "IMG_9587-004"
+    ],
+    "requested": {
+     "start": 10.0,
+     "end": 77.47
+    },
+    "snapped": {
+     "start": 9.692,
+     "end": 77.473
+    },
+    "removed_s": 67.781,
+    "delta_ms": {
+     "in": -308.0,
+     "out": 3.0
+    },
+    "quiet_db": {
+     "in": -61.2,
+     "out": -120.0
+    },
+    "status": "snapped",
+    "merged_ids": []
+   }
+  ],
+  "IMG_9590": [
+   {
+    "id": "c05",
+    "kind": "tech",
+    "reason": "аутро: убираем 49 с шума зала между «Тренировка окончена» и финальным текстом — речи там нет",
+    "evidence": [
+     "IMG_9590-002",
+     "IMG_9590-003"
+    ],
+    "requested": {
+     "start": 19.2,
+     "end": 68.1
+    },
+    "snapped": {
+     "start": 19.23,
+     "end": 67.88
+    },
+    "removed_s": 48.65,
+    "delta_ms": {
+     "in": 30.0,
+     "out": -220.0
+    },
+    "quiet_db": {
+     "in": -66.9,
+     "out": -58.9
+    },
+    "status": "snapped",
+    "merged_ids": []
+   },
+   {
+    "id": "c06",
+    "kind": "tech",
+    "reason": "аутро: хвост 10.7 с без речи (тихий эмбиент) — обрезаем на финале",
+    "evidence": [
+     "IMG_9590-008"
+    ],
+    "requested": {
+     "start": 88.9,
+     "end": 99.58
+    },
+    "snapped": {
+     "start": 88.99,
+     "end": 99.575
+    },
+    "removed_s": 10.585,
+    "delta_ms": {
+     "in": 90.0,
+     "out": -5.0
+    },
+    "quiet_db": {
+     "in": -46.4,
+     "out": -120.0
+    },
+    "status": "snapped",
+    "merged_ids": []
+   }
+  ]
+ },
+ "keep": {
+  "IMG_9581": [
+   [
+    0.0,
+    24.802
+   ]
+  ],
+  "IMG_9583": [
+   [
+    0.0,
+    16.802
+   ]
+  ],
+  "IMG_9584": [
+   [
+    0.0,
+    10.19
+   ]
+  ],
+  "IMG_9585": [
+   [
+    0.0,
+    10.04
+   ]
+  ],
+  "IMG_9586": [
+   [
+    0.0,
+    19.006
+   ]
+  ],
+  "IMG_9587": [
+   [
+    0.0,
+    9.692
+   ]
+  ],
+  "IMG_9590": [
+   [
+    0.0,
+    19.23
+   ],
+   [
+    67.88,
+    88.99
+   ]
+  ]
+ },
+ "broll": [
+  {
+   "id": "b01",
+   "clip": "IMG_9584",
+   "start": 0.0,
+   "end": 10.0,
+   "note": "общий план зала: стойка, штанга, блины — под закадровый текст",
+   "evidence": [
+    "IMG_9584-001"
+   ]
+  },
+  {
+   "id": "b02",
+   "clip": "IMG_9585",
+   "start": 0.0,
+   "end": 10.0,
+   "note": "атмосфера тренировки: стойка и блины на полу",
+   "evidence": [
+    "IMG_9585-001"
+   ]
+  },
+  {
+   "id": "b03",
+   "clip": "IMG_9586",
+   "start": 0.0,
+   "end": 19.1,
+   "note": "проход в кадре — живое движение",
+   "evidence": [
+    "IMG_9586-001"
+   ]
+  },
+  {
+   "id": "b04",
+   "clip": "IMG_9587",
+   "start": 0.0,
+   "end": 10.0,
+   "note": "скамья, стойка, гантели/блины крупно",
+   "evidence": [
+    "IMG_9587-001"
+   ]
+  },
+  {
+   "id": "b05",
+   "clip": "IMG_9590",
+   "start": 68.1,
+   "end": 88.9,
+   "note": "кадр стойки под финальный текст «Присоединяйтесь… Всем пока»",
+   "evidence": [
+    "IMG_9590-004"
+   ]
+  },
+  {
+   "id": "b06",
+   "clip": "IMG_9581",
+   "start": 23.12,
+   "end": 24.8,
+   "note": "пауза после финала — кадр под титр/музыку",
+   "evidence": [
+    "IMG_9581-011"
+   ]
+  }
+ ],
+ "guards": {
+  "total_duration_s": 420.603,
+  "kept_duration_s": 130.872,
+  "removed_s": 289.731,
+  "removed_ratio": 0.6888,
+  "cuts": 6,
+  "cuts_per_min": 0.86,
+  "speech_s": 253.32,
+  "per_clip": {
+   "IMG_9581": {
+    "duration": 24.802,
+    "cuts": 0,
+    "removed_s": 0.0,
+    "removed_ratio": 0.0,
+    "kept_s": 24.802,
+    "keep_segments": 1
+   },
+   "IMG_9583": {
+    "duration": 16.802,
+    "cuts": 0,
+    "removed_s": 0.0,
+    "removed_ratio": 0.0,
+    "kept_s": 16.802,
+    "keep_segments": 1
+   },
+   "IMG_9584": {
+    "duration": 60.072,
+    "cuts": 1,
+    "removed_s": 49.882,
+    "removed_ratio": 0.8304,
+    "kept_s": 10.19,
+    "keep_segments": 1
+   },
+   "IMG_9585": {
+    "duration": 79.907,
+    "cuts": 1,
+    "removed_s": 69.867,
+    "removed_ratio": 0.8744,
+    "kept_s": 10.04,
+    "keep_segments": 1
+   },
+   "IMG_9586": {
+    "duration": 61.972,
+    "cuts": 1,
+    "removed_s": 42.966,
+    "removed_ratio": 0.6933,
+    "kept_s": 19.006,
+    "keep_segments": 1
+   },
+   "IMG_9587": {
+    "duration": 77.473,
+    "cuts": 1,
+    "removed_s": 67.781,
+    "removed_ratio": 0.8749,
+    "kept_s": 9.692,
+    "keep_segments": 1
+   },
+   "IMG_9590": {
+    "duration": 99.575,
+    "cuts": 2,
+    "removed_s": 59.235,
+    "removed_ratio": 0.5949,
+    "kept_s": 40.34,
+    "keep_segments": 2
+   }
+  },
+  "total_words": 114,
+  "removed_words": 5,
+  "removed_words_ratio": 0.0439
+ },
+ "notes": "План DeepSeek v2 (plan.llm_v2.json) + правки редактора-агента: c03 сдвинут на 19.1 с (на 10.0 с в IMG_9586 нет тишины — рез был отклонён валидатором); отклонённый long_pause в IMG_9590 заменён на c05/c06 (убираем 49 с шума зала между вступлением и финальным текстом и 10.7 с тихого хвоста). Речь в IMG_9581/IMG_9583 не тронута: дублей и паразитов нет, воздух сохраняем."
+}

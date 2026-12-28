@@ -1,0 +1,398 @@
+{
+ "clip": "DJI_20261226112628_0041_D",
+ "name": "DJI_20261226112628_0041_D.MP4",
+ "source_sha256": "179b791f70f8c1246563bca53e8dabbc5eda79ba5b80b1ca1dca00f7da9a4177",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 71.338,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 15.2,
+ "stats": {
+  "raw": 59,
+  "kept": 53,
+  "dropped_unsupported": 6,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 0,
+  "chars_per_s": 8.6
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [
+  {
+   "i": 0,
+   "text": "шалашик.",
+   "start": 1.37,
+   "end": 3.32
+  },
+  {
+   "i": 1,
+   "text": "Лео,",
+   "start": 5.28,
+   "end": 5.34
+  },
+  {
+   "i": 2,
+   "text": "давай",
+   "start": 5.28,
+   "end": 6.33
+  },
+  {
+   "i": 3,
+   "text": "лопату",
+   "start": 6.33,
+   "end": 6.85
+  },
+  {
+   "i": 4,
+   "text": "свою",
+   "start": 6.85,
+   "end": 7.17
+  },
+  {
+   "i": 5,
+   "text": "убери.",
+   "start": 7.17,
+   "end": 7.56
+  },
+  {
+   "i": 6,
+   "text": "Будешь",
+   "start": 7.98,
+   "end": 8.04
+  },
+  {
+   "i": 7,
+   "text": "залазить?",
+   "start": 7.98,
+   "end": 8.66
+  },
+  {
+   "i": 8,
+   "text": "И",
+   "start": 8.68,
+   "end": 8.74
+  },
+  {
+   "i": 9,
+   "text": "копай",
+   "start": 8.74,
+   "end": 9.14
+  },
+  {
+   "i": 10,
+   "text": "там",
+   "start": 9.14,
+   "end": 9.37
+  },
+  {
+   "i": 11,
+   "text": "внутри,",
+   "start": 9.37,
+   "end": 10.25
+  },
+  {
+   "i": 12,
+   "text": "под",
+   "start": 10.25,
+   "end": 10.91
+  },
+  {
+   "i": 13,
+   "text": "костер,",
+   "start": 10.91,
+   "end": 11.92
+  },
+  {
+   "i": 14,
+   "text": "яму.",
+   "start": 11.92,
+   "end": 12.34
+  },
+  {
+   "i": 15,
+   "text": "Вот",
+   "start": 13.42,
+   "end": 13.48
+  },
+  {
+   "i": 16,
+   "text": "тут",
+   "start": 13.42,
+   "end": 13.48
+  },
+  {
+   "i": 17,
+   "text": "вход.",
+   "start": 13.42,
+   "end": 14.32
+  },
+  {
+   "i": 18,
+   "text": "Вот",
+   "start": 14.96,
+   "end": 15.02
+  },
+  {
+   "i": 19,
+   "text": "тут",
+   "start": 14.96,
+   "end": 15.02
+  },
+  {
+   "i": 20,
+   "text": "вход.",
+   "start": 14.96,
+   "end": 15.64
+  },
+  {
+   "i": 21,
+   "text": "Иди",
+   "start": 15.64,
+   "end": 15.83
+  },
+  {
+   "i": 22,
+   "text": "тут",
+   "start": 15.83,
+   "end": 16.03
+  },
+  {
+   "i": 23,
+   "text": "заходи.",
+   "start": 16.03,
+   "end": 16.68
+  },
+  {
+   "i": 24,
+   "text": "Вот",
+   "start": 17.6,
+   "end": 17.66
+  },
+  {
+   "i": 25,
+   "text": "тут",
+   "start": 17.6,
+   "end": 17.66
+  },
+  {
+   "i": 26,
+   "text": "вход,",
+   "start": 17.6,
+   "end": 18.2
+  },
+  {
+   "i": 27,
+   "text": "давай.",
+   "start": 18.2,
+   "end": 19.24
+  },
+  {
+   "i": 28,
+   "text": "Залазь.",
+   "start": 20.84,
+   "end": 21.52
+  },
+  {
+   "i": 29,
+   "text": "Наклоняй",
+   "start": 23.02,
+   "end": 23.08
+  },
+  {
+   "i": 30,
+   "text": "себя.",
+   "start": 23.02,
+   "end": 24.0
+  },
+  {
+   "i": 31,
+   "text": "Залазь.",
+   "start": 25.32,
+   "end": 26.04
+  },
+  {
+   "i": 32,
+   "text": "Все,",
+   "start": 29.44,
+   "end": 30.44
+  },
+  {
+   "i": 33,
+   "text": "чуть-чуть",
+   "start": 30.44,
+   "end": 32.25
+  },
+  {
+   "i": 34,
+   "text": "посидел,",
+   "start": 32.25,
+   "end": 34.1
+  },
+  {
+   "i": 35,
+   "text": "почувствовал",
+   "start": 34.46,
+   "end": 34.97
+  },
+  {
+   "i": 36,
+   "text": "себя",
+   "start": 34.97,
+   "end": 35.3
+  },
+  {
+   "i": 37,
+   "text": "человеком",
+   "start": 35.3,
+   "end": 36.03
+  },
+  {
+   "i": 38,
+   "text": "первобытным.",
+   "start": 36.03,
+   "end": 36.9
+  },
+  {
+   "i": 39,
+   "text": "гориллу?",
+   "start": 39.34,
+   "end": 41.12
+  },
+  {
+   "i": 40,
+   "text": "Макакиня.",
+   "start": 42.5,
+   "end": 43.3
+  },
+  {
+   "i": 41,
+   "text": "Макака,",
+   "start": 43.78,
+   "end": 43.98
+  },
+  {
+   "i": 42,
+   "text": "макакиня.",
+   "start": 43.98,
+   "end": 44.96
+  },
+  {
+   "i": 43,
+   "text": "Горилла,",
+   "start": 45.02,
+   "end": 45.36
+  },
+  {
+   "i": 44,
+   "text": "как",
+   "start": 45.36,
+   "end": 45.49
+  },
+  {
+   "i": 45,
+   "text": "делать?",
+   "start": 45.49,
+   "end": 45.92
+  },
+  {
+   "i": 46,
+   "text": "Заливаем",
+   "start": 58.88,
+   "end": 59.44
+  },
+  {
+   "i": 47,
+   "text": "наши",
+   "start": 59.44,
+   "end": 59.72
+  },
+  {
+   "i": 48,
+   "text": "подъемы.",
+   "start": 59.72,
+   "end": 60.44
+  },
+  {
+   "i": 49,
+   "text": "Идем",
+   "start": 66.08,
+   "end": 66.14
+  },
+  {
+   "i": 50,
+   "text": "к",
+   "start": 66.08,
+   "end": 66.14
+  },
+  {
+   "i": 51,
+   "text": "смотровой",
+   "start": 66.08,
+   "end": 66.14
+  },
+  {
+   "i": 52,
+   "text": "площадке.",
+   "start": 66.08,
+   "end": 67.88
+  }
+ ],
+ "dropped": [
+  {
+   "text": "Нашли",
+   "start": 0.0,
+   "end": 1.37,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.06
+  },
+  {
+   "text": "Ты",
+   "start": 39.16,
+   "end": 39.16,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "умеешь",
+   "start": 39.16,
+   "end": 39.16,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "делать",
+   "start": 39.16,
+   "end": 39.34,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "Вот",
+   "start": 67.88,
+   "end": 69.66,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.09
+  },
+  {
+   "text": "тут.",
+   "start": 69.66,
+   "end": 71.32,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  }
+ ],
+ "generated_at": "2026-12-27T14:46:27+00:00"
+}

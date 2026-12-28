@@ -1,0 +1,102 @@
+{
+ "enabled": true,
+ "generated_at": "2026-12-27T15:56:46+00:00",
+ "sfx_samples": {
+  "whoosh": {
+   "file": "episodes/2026-12-22_home-workout/export/sfx/whoosh.wav",
+   "ms": 450,
+   "sha256": "a66bfacb91a0"
+  },
+  "pop": {
+   "file": "episodes/2026-12-22_home-workout/export/sfx/pop.wav",
+   "ms": 170,
+   "sha256": "06a44dd599ab"
+  },
+  "ding": {
+   "file": "episodes/2026-12-22_home-workout/export/sfx/ding.wav",
+   "ms": 900,
+   "sha256": "1714196228c6"
+  }
+ },
+ "speech_spans": 11,
+ "speech_s_on_timeline": 65.4,
+ "sfx": {
+  "enabled": true,
+  "cues": [
+   {
+    "t": 0.05,
+    "kind": "pop",
+    "gain_db": -12.0,
+    "why": "start"
+   },
+   {
+    "t": 24.6,
+    "kind": "whoosh",
+    "gain_db": -18.0,
+    "why": "clip change → IMG_9583.MOV"
+   },
+   {
+    "t": 41.4,
+    "kind": "whoosh",
+    "gain_db": -18.0,
+    "why": "clip change → IMG_9584.MOV"
+   },
+   {
+    "t": 51.6,
+    "kind": "whoosh",
+    "gain_db": -18.0,
+    "why": "clip change → IMG_9585.MOV"
+   },
+   {
+    "t": 61.633,
+    "kind": "whoosh",
+    "gain_db": -18.0,
+    "why": "clip change → IMG_9586.MOV"
+   },
+   {
+    "t": 80.633,
+    "kind": "whoosh",
+    "gain_db": -18.0,
+    "why": "clip change → IMG_9587.MOV"
+   },
+   {
+    "t": 90.333,
+    "kind": "whoosh",
+    "gain_db": -18.0,
+    "why": "clip change → IMG_9590.MOV"
+   }
+  ],
+  "count": 7,
+  "file": "episodes/2026-12-22_home-workout/export/2026-12-22_home-workout_sfx.wav",
+  "duration_s": 130.9,
+  "peak_db": -12.9,
+  "rms_db": -49.3,
+  "sha256": "4d26843a3004"
+ },
+ "music": {
+  "enabled": true,
+  "file": "episodes/2026-12-22_home-workout/export/2026-12-22_home-workout_music_bed.wav",
+  "track": "media/music/carefree-sunbeams-dope-cat-main-version-46823-02-30.mp3",
+  "track_s": 150.7,
+  "loops": 1,
+  "gain_db": -18.0,
+  "duck": {
+   "enabled": true,
+   "depth_db": 7.0,
+   "attack_s": 0.15,
+   "release_s": 0.45,
+   "observed_db": -4.9
+  },
+  "fade_in_s": 1.5,
+  "fade_out_s": 2.5,
+  "duration_s": 130.9,
+  "peak_db": -18.1,
+  "rms_db": -31.1,
+  "sha256": "a72f045c42ba"
+ },
+ "audio": {
+  "sample_rate": 48000,
+  "timeline_s": 130.9
+ },
+ "problems": []
+}

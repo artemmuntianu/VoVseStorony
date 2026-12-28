@@ -1,0 +1,16 @@
+{
+ "prompt_tokens": 4258,
+ "completion_tokens": 933,
+ "total_tokens": 5191,
+ "prompt_tokens_details": {
+  "cached_tokens": 384
+ },
+ "completion_tokens_details": {
+  "reasoning_tokens": 0,
+  "safety_tokens": 0
+ },
+ "prompt_cache_hit_tokens": 384,
+ "prompt_cache_miss_tokens": 3874,
+ "elapsed_s": 2.6,
+ "attempt": 1
+}

@@ -1,0 +1,183 @@
+{
+ "clip": "DJI_20261226125329_0053_D",
+ "name": "DJI_20261226125329_0053_D.MP4",
+ "source_sha256": "c47ae13206cfa9362ad9e9e04bb4c33f34ea3f10d47ff843526c20c198aebca8",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 24.458,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 6.0,
+ "stats": {
+  "raw": 24,
+  "kept": 23,
+  "dropped_unsupported": 1,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 0,
+  "chars_per_s": 6.8
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [
+  {
+   "i": 0,
+   "text": "пока",
+   "start": 0.01,
+   "end": 0.63
+  },
+  {
+   "i": 1,
+   "text": "лео",
+   "start": 0.63,
+   "end": 1.07
+  },
+  {
+   "i": 2,
+   "text": "думает",
+   "start": 1.07,
+   "end": 2.0
+  },
+  {
+   "i": 3,
+   "text": "мама",
+   "start": 2.0,
+   "end": 2.62
+  },
+  {
+   "i": 4,
+   "text": "уже",
+   "start": 2.62,
+   "end": 3.08
+  },
+  {
+   "i": 5,
+   "text": "будет",
+   "start": 3.08,
+   "end": 4.15
+  },
+  {
+   "i": 6,
+   "text": "сейчас",
+   "start": 4.15,
+   "end": 4.8
+  },
+  {
+   "i": 7,
+   "text": "бить",
+   "start": 4.8,
+   "end": 5.61
+  },
+  {
+   "i": 8,
+   "text": "почти",
+   "start": 5.61,
+   "end": 6.81
+  },
+  {
+   "i": 9,
+   "text": "почти",
+   "start": 6.81,
+   "end": 8.16
+  },
+  {
+   "i": 10,
+   "text": "но",
+   "start": 8.16,
+   "end": 8.69
+  },
+  {
+   "i": 11,
+   "text": "не",
+   "start": 8.69,
+   "end": 9.26
+  },
+  {
+   "i": 12,
+   "text": "все-таки",
+   "start": 9.26,
+   "end": 10.04
+  },
+  {
+   "i": 13,
+   "text": "нет",
+   "start": 10.04,
+   "end": 11.69
+  },
+  {
+   "i": 14,
+   "text": "так",
+   "start": 11.69,
+   "end": 12.34
+  },
+  {
+   "i": 15,
+   "text": "еще",
+   "start": 12.34,
+   "end": 13.7
+  },
+  {
+   "i": 16,
+   "text": "становимся",
+   "start": 14.77,
+   "end": 17.61
+  },
+  {
+   "i": 17,
+   "text": "ждем",
+   "start": 17.61,
+   "end": 18.62
+  },
+  {
+   "i": 18,
+   "text": "какой",
+   "start": 18.62,
+   "end": 19.45
+  },
+  {
+   "i": 19,
+   "text": "гол",
+   "start": 19.45,
+   "end": 20.02
+  },
+  {
+   "i": 20,
+   "text": "это",
+   "start": 20.02,
+   "end": 20.3
+  },
+  {
+   "i": 21,
+   "text": "штангу",
+   "start": 20.3,
+   "end": 21.16
+  },
+  {
+   "i": 22,
+   "text": "было",
+   "start": 21.16,
+   "end": 24.44
+  }
+ ],
+ "dropped": [
+  {
+   "text": "раз",
+   "start": 13.7,
+   "end": 14.77,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  }
+ ],
+ "generated_at": "2026-12-27T14:48:59+00:00"
+}

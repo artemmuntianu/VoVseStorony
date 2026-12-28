@@ -1,0 +1,150 @@
+---
+name: video-edit
+description: >-
+  Локальный детерминированный пайплайн чернового монтажа (rough cut) для YouTube-влога о жизни:
+  русский язык, 4K-исходники iPhone (.MOV), финальный монтаж в DaVinci Resolve.
+  Речь распознаётся локально (Vibe CLI → whisper.cpp/Vulkan), план резов делает DeepSeek API
+  по сжатому digest.tsv (один вызов), резы снaпятся к реальной тишине (10 мс), экспорт — FCPXML 1.9
+  с абсолютными путями и маркерами B-roll. Заменяет чтение тяжёлых медиа в контексте.
+license: MIT (internal)
+compatibility: >-
+  Python 3.10+ (stdlib, numpy опционально), ffmpeg/ffprobe 6+, Vibe 3.x (vibe-server.exe) с
+  ggml-моделью Whisper, DeepSeek API (только шаг plan).
+allowed-tools: Bash(python:*) Bash(ffmpeg:*) Bash(ffprobe:*) Read Write Edit
+---
+
+# video-edit — контракт пайплайна
+
+## Что это
+Один выпуск = папка `episodes/<id>/`. Пайплайн превращает сырые 4K-клипы в **таймлайн для Resolve**:
+
+```
+prep → transcribe → digest → plan(LLM) → validate(snap) → export(FCPXML + SRT + manifest)
+```
+
+Запуск: `python skills/video-edit/scripts/run_pipeline.py <id> [--steps ...] [--force] [--no-llm]`.
+
+## Правила, которые не обсуждаются
+1. **Исходники не меняем.** `media/raw/**` — read-only. Все артефакты — в `episodes/<id>/`.
+2. **Режем только в тишине.** Точка реза — самый тихий 10-мс слайс внутри «тихого окна» (quiet run),
+   найденного по RMS-слайсам самого аудио. Таймкоды слов Whisper — не место реза, а «какие слова».
+3. **Нет плана — нет реза.** Сначала `plan/plan.json` (LLM), потом `validate_plan.py`, потом экспорт.
+4. **Таймкоды не выдумываются.** LLM видит только `digest.tsv` и ссылается на его `id`.
+5. **Один вызов DeepSeek на выпуск.** Вход — `digest.tsv` + системный промпт; выход — JSON по
+   `schema.edit-plan.json` (`response_format=json_object`, `temperature=0`).
+6. **Никаких кадров (vision) в LLM по умолчанию.**
+7. **Воздух сохраняем** (`vlog_keep_air`): паузы < 0.8 с не режем, буфер 250–400 мс, дубли/оговорки — режем.
+8. **Анти-«пылесос».** Удалено ≤ 35 % (warn 25 %), резов ≤ 10/мин, оставляемый кусок ≥ 0.6 с — иначе exit 1.
+9. **FCPXML — только с абсолютными `file:///` URI** (UTF-8 percent-encoding; в пути кириллица).
+10. **Проверять результат числами**: длительности, кадры, пересечения с речью, маркеры — до человека.
+11. **Визуальный отсмотр — только по прокси** (`episodes/<id>/proxy/*_480p.mp4` + `proxy/sheets/*.jpg`).
+    Прокси нет — сначала `make_proxies.py <episode> --sheets`, потом смотреть. Исходники в `media/raw/**`
+    для просмотра не открывать; в план/экспорт идут только они (никогда не прокси).
+
+## Артефакты выпуска
+| Файл | Что |
+|---|---|
+| `brief.md` | паспорт выпуска (front matter: `language`, `mode`, `fps`, `sources:`) |
+| `proxy/<key>_480p.mp4` | 480p-прокси для отсмотра (`make_proxies.py`; **в экспорт не идут**) |
+| `proxy/sheets/<key>.jpg` | контактный лист 3×3 по прокси |
+| `transcript/audio_index.json` | пороги тишины, регионы речи, тихие окна, LUFS, sha256, fps |
+| `transcript/audio/<key>.16k.wav` | 16 кГц mono (для ASR; в `.clineignore`) |
+| `transcript/slices/<key>.db.json.gz` | dB каждого 10-мс окна |
+| `transcript/words/<key>.json` | слова с таймкодами + статистика фильтрации |
+| `transcript/transcript.json/.txt` | склейка по всем клипам |
+| `transcript/digest.tsv` | **вход для LLM** (TSV: id, clip, in, out, dur, gap_after, kind, text) |
+| `plan/plan.json` | ответ LLM (схема) |
+| `plan/plan.resolved.json` | после snap + гардов |
+| `plan/validation.json` | ошибки/предупреждения/статистика |
+| `plan/edit-plan.md` | человекочитаемый план (причина каждого реза, Δ в мс) |
+| `export/<id>.fcpxml` | таймлайн для DaVinci Resolve (FCPXML 1.9) |
+| `export/<id>.srt` | субтитры под YouTube (по оставшейся речи) |
+| `export/<id>_music_bed.wav` | FX: музыкальная подложка (loop, gain, дакинг под речь, fade in/out) → A2 |
+| `export/<id>_sfx.wav` | FX: дорожка SFX по таймкодам (whoosh/pop/ding) → A3 |
+| `export/sfx/*.wav` | FX: синтезированные сэмплы (whoosh / pop / ding) |
+| `export/fx.json` | FX: что и где стоит (таймкоды, уровни, sha256, дакинг) |
+| `export/manifest.json`, `markers.csv`, `timeline.csv`, `IMPORT_TO_RESOLVE.md` | манифест и памятка |
+
+## Скрипты
+| Скрипт | Назначение | Ключевые флаги |
+|---|---|---|
+| `check_setup.py` | проверка окружения (python, ffmpeg, Vibe, модель, GPU, диск) | `--json` |
+| `make_proxies.py` | 480p-прокси выпуска для отсмотра + контактные листы 3×3 (идемпотентно, сверяет длительности) | `--sheets`, `--force`, `--source-dir`, `--height`, `--crf`, `--clip`, `--jobs` |
+| `prep_audio.py` | WAV 16 кГц, 10-мс RMS, порог p10/p90, речь, тихие окна, LUFS | `--clip`, `--recompute`, `--no-wav` |
+| `transcribe.py` | локальный ASR (Vibe CLI / faster-whisper), фильтр галлюцинаций | `--backend`, `--clip`, `--gpu-device`, `--no-gpu`, `--vad-model`, `--import-words`, `--no-drop` |
+| `build_digest.py` | сжатый TSV-индекс для LLM | `--max-chars` |
+| `validate_plan.py` | схема + snap к тишине + анти-«пылесос» | `--fix`, `--mode`, `--plan` |
+| `to_fcpxml.py` | FCPXML 1.9 + SRT + manifest + маркеры + FX-слой | `--resolved`, `--out` |
+| `fx_audio.py` | FX-звук: синтез SFX + музыкальная подложка с дакингом (пересобрать без экспорта) | `<episode>` |
+| `run_pipeline.py` | оркестратор + вызов DeepSeek | `--steps`, `--force`, `--no-llm` |
+
+## Как устроен snap (главное)
+1. `prep_audio.py` считает `db[i]` — RMS каждого 10-мс окна (моно 16 кГц).
+2. Порог тишины измеряется на этом же файле: `floor = p10`, `voice = p90` (по окнам выше −80 dBFS),
+   `th = max(floor + 0.4·(voice − floor), voice − 30)`.
+3. Регионы речи: окна ≥ th, склейка пауз < 120 мс, выброс «блипов» < 80 мс.
+4. `quiet_runs` — дополнение к речи (≥ 60 мс) с `min_db`, `mean_db`, `min_at` (самый тихий слайс).
+5. `validate_plan.py` для каждой границы реза ищет в пределах ±`snap_search_ms` (300 мс) самый тихий
+   10-мс слайс внутри quiet run → это и есть точка реза. Если после snap рез короче `min_removal_s` (0.4 с)
+   или задевает речь — рез отклоняется (в `--fix`) либо это ошибка (в строгом режиме).
+
+## Порог режима `vlog_keep_air`
+`min_pause_keep_s=0.8`, `buffer_ms=300`, `min_removal_s=0.4`, `min_keep_segment_s=0.6`,
+`max_removed_ratio=0.35` (warn 0.25, **по словам речи**), `max_cuts_per_min=10`, `snap_tolerance_ms=45`,
+`fade_ms=4`, `lufs_target=-14`.
+
+## Гарды валидатора
+- `long_pause` — только тишина внутри окна; вырезать ≤ `gap − 0.8 с`.
+- `duplicate|retake|stumble|filler|tech` — границы в тишине, речь внутри ожидаема, покрытие сверяется
+  с `evidence` (речевые строки digest без `[?t]`).
+- Анти-«пылесос» — по удалённым **словам** (≤ 35 %). Хронометраж b-roll можно сокращать свободно:
+  клип без речи (60–100 с) → один рез `tech`, оставляющий 5–10 с (правило есть в промпте DeepSeek).
+- Рез «в край» клипа (start ≤ 0.15 с / end в 0.15 с от конца) тишины не требует.
+- Пересекающиеся резы сливаются (`--fix`), кусок < 0.6 с без речи втягивается в соседний рез.
+
+## ASR: Vibe (по умолчанию)
+`vibe-server.exe transcribe <ggml-модель> <wav> --word-timestamps -l ru --temperature 0 --beam-size 5 --vad-model tooling/models/ggml-silero-vad.bin --gpu-device 0`
+→ stdout: `[hh:mm:ss.mmm --> hh:mm:ss.mmm] слово` (по слову на строку). **`--prompt` не передаётся**: он ломает
+VAD-привязку таймкодов (слова растягиваются на паузах).
+Пост-фильтры (в `transcribe.py`):
+1. поддержка речью: слово должно перекрываться с регионами речи из `prep_audio.py` (маржа ±0.35 с);
+2. правдоподобие: < 0.6 с «речи» или > 25 симв/с → все слова клипа — галлюцинация;
+3. шаблоны галлюцинаций: «Продолжение следует…», «Субтитры сделал …», «Спасибо за просмотр» и т.п.;
+4. серии из ≥ 8 одинаковых слов подряд;
+5. `retime: true` (по умолчанию ВЫКЛ) — пропорциональная раскладка слов по регионам речи, только для
+   клипов с одним компактным речевым блоком.
+
+В `digest.tsv` строка, у которой длина не сходится с объёмом текста, получает метку `[?t]`
+(whisper растянул таймкоды) — по таким строкам резы не планируются.
+
+## Экспорт в Resolve
+`File → Import → Timeline…` (или перетащить `.fcpxml`) → таймлайн `sequence` с `asset-clip` на каждый
+оставленный кусок; исходники линкуются по абсолютным путям `file:///D:/Work/...` (percent-encoded).
+B-roll — `<marker>` внутри `asset-clip` + дубль в `export/markers.csv`.
+Громкость: целевые −14 LUFS / true peak ≤ −1.5 dBTP — доводится в Resolve (в FCPXML не задаётся).
+
+## FX-слой (как в лайфстайл-влогах) — `cfg["fx"]`
+
+Делается на шаге `export` (в `to_fcpxml.py`), настраивается в `tooling/pipeline.config.json → "fx"`.
+Всё выключается одним флагом `fx.enabled=false` (или частями).
+
+| Что | Где | Как |
+|---|---|---|
+| **Пуш-ин на b-roll** | FCPXML | `<adjust-transform scale="1.06"/>` внутри `asset-clip` (после `<marker>`) для сегментов, где b-roll покрывает ≥ `min_overlap` (0.6) и длина ≥ `min_seg_s` (1.0 с). Только статичный scale — без keyframes (надёжнее импорт) |
+| **Музыкальная подложка** | `export/<id>_music_bed.wav` | трек из `media/music`, встык с кроссфейдом 0.6 с, `gain_db` (−18), fade in 1.5 с / out 2.5 с, **дакинг** под речь −7 дБ по словам Whisper (attack 0.15 / release 0.45 с) |
+| **SFX** | `export/<id>_sfx.wav` + `export/sfx/*.wav` | синтез «с нуля» (numpy, без чужих сэмплов): `whoosh` на смене исходника (за 0.2 с до стыка, не чаще `min_gap_s`, максимум `max_whooshes`), `pop` на старте, `ding` — по ручным cue |
+| **Ручные акценты** | `episodes/<id>/fx.json` | `{"sfx_cues": [{"t": 812.0, "kind": "ding", "gain_db": -14}]}` — таймкод в секундах таймлайна |
+
+Почему WAV-дорожками, а не connected-clips в FCPXML: детерминированно, проверяется числами
+(`export/fx.json`: длительность = таймлайн ±0.05 с, peak/rms/наблюдаемый дакинг), не зависит от того, как
+конкретная версия Resolve парсит вложенные элементы. В Resolve: `_music_bed.wav` → A2, `_sfx.wav` → A3, с 0:00.
+
+Самопроверка (`verify_fcpxml`): число `adjust-transform` == числу сегментов с пуш-ином, `scale` в 1.0–1.5.
+FX-ошибки (нет numpy, нет трека, длина WAV не сошлась) не валят экспорт, а пишутся в `manifest.json → fx.audio.problems`
+и в лог (`[fx] ⚠️ …`). Пересобрать только FX без экспорта: `python skills/video-edit/scripts/fx_audio.py <episode>`.
+
+## Чего не делать
+- Не читать `media/` и `archive/` в контекст LLM; не листить их рекурсивно.
+- Не менять `media/raw/**`; не «улучшать» план резами «для плотности».
+- Не вызывать DeepSeek повторно без причины (один вызов на выпуск; повтор только при невалидном JSON).
+- Не добавлять в FCPXML keyframes/transitions/`<title>` вслепую: сначала проверка импортом в Resolve.

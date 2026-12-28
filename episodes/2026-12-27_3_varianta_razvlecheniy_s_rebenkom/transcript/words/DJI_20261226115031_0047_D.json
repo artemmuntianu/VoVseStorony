@@ -1,0 +1,148 @@
+{
+ "clip": "DJI_20261226115031_0047_D",
+ "name": "DJI_20261226115031_0047_D.MP4",
+ "source_sha256": "e4b8422816b26b8bcdb377b22aca4fa0306ee13f5c715b200bf8ee0257e48241",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 15.215,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 5.4,
+ "stats": {
+  "raw": 18,
+  "kept": 16,
+  "dropped_unsupported": 2,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 0,
+  "chars_per_s": 12.4
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [
+  {
+   "i": 0,
+   "text": "мы",
+   "start": 0.55,
+   "end": 0.92
+  },
+  {
+   "i": 1,
+   "text": "с",
+   "start": 0.92,
+   "end": 1.02
+  },
+  {
+   "i": 2,
+   "text": "вами",
+   "start": 1.02,
+   "end": 1.52
+  },
+  {
+   "i": 3,
+   "text": "были",
+   "start": 1.52,
+   "end": 2.1
+  },
+  {
+   "i": 4,
+   "text": "на",
+   "start": 2.1,
+   "end": 2.5
+  },
+  {
+   "i": 5,
+   "text": "международной",
+   "start": 2.5,
+   "end": 3.87
+  },
+  {
+   "i": 6,
+   "text": "трассе",
+   "start": 3.87,
+   "end": 4.62
+  },
+  {
+   "i": 7,
+   "text": "горной.",
+   "start": 4.62,
+   "end": 5.76
+  },
+  {
+   "i": 8,
+   "text": "Так",
+   "start": 9.76,
+   "end": 9.82
+  },
+  {
+   "i": 9,
+   "text": "называется,",
+   "start": 9.76,
+   "end": 9.82
+  },
+  {
+   "i": 10,
+   "text": "пишет",
+   "start": 9.76,
+   "end": 9.82
+  },
+  {
+   "i": 11,
+   "text": "Интернационал.",
+   "start": 9.76,
+   "end": 12.02
+  },
+  {
+   "i": 12,
+   "text": "Экс",
+   "start": 13.08,
+   "end": 13.14
+  },
+  {
+   "i": 13,
+   "text": "Си",
+   "start": 13.08,
+   "end": 13.14
+  },
+  {
+   "i": 14,
+   "text": "О",
+   "start": 13.08,
+   "end": 13.14
+  },
+  {
+   "i": 15,
+   "text": "Маразуш.",
+   "start": 13.08,
+   "end": 14.76
+  }
+ ],
+ "dropped": [
+  {
+   "text": "И",
+   "start": 0.0,
+   "end": 0.14,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "это",
+   "start": 0.14,
+   "end": 0.55,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  }
+ ],
+ "generated_at": "2026-12-27T14:48:11+00:00"
+}

@@ -1,0 +1,23 @@
+# Зависимости пайплайна «ВоВсеСтороны».
+#
+# ОСНОВНОЙ ПУТЬ (бэкенд ASR = Vibe, уже установлен на этом ПК):
+#   ничего из этого файла ставить НЕ нужно.
+#   Нужны только: Python 3.14 (stdlib), ffmpeg 9.x (уже есть), Vibe 3.2.2
+#   (%LOCALAPPDATA%\vibe\vibe-server.exe + ggml-large-v3-turbo.bin).
+#   VAD для whisper.cpp (скачан, не pip): tooling/models/ggml-silero-vad.bin
+#     vibe-server pull https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v6.2.0.bin -o tooling/models/ggml-silero-vad.bin
+#   numpy и Pillow уже установлены и используются опционально (ускорение RMS).
+#
+# ОПЦИОНАЛЬНО (бэкенд B — эталонные word-timestamps через CTranslate2):
+#   python -m venv tooling/.venv
+#   tooling/.venv/Scripts/python -m pip install -r tooling/requirements.txt
+#   Проверено по PyPI: ctranslate2 4.9.5, av 19.1.0, onnxruntime 1.32.0,
+#   tokenizers 1.0.1 имеют колёса cp314 (Windows x64), т.е. ставятся на Python 3.14.
+#   Для CUDA на Windows дополнительно нужны nvidia-cublas-cu12 и nvidia-cudnn-cu12
+#   (положить DLL в PATH) — иначе используйте device=cpu, compute_type=int8.
+
+faster-whisper==1.2.1
+
+# --- опциональные ускорители/утилиты (уже стоят в системном Python) ---
+numpy>=2.0
+Pillow>=11.0
