@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _common as C  # noqa: E402
+from make_proxies import proxy_key  # noqa: E402  (единый ключ прокси: DJI_20261228121339_0034_D → DJI_0034_D)
 
 
 def audio_ok_map(dirs: dict) -> dict:
@@ -120,7 +121,7 @@ def run(episode: str, height: int | None, crf: int, preset: str, out_arg: str | 
         paths = {k: Path(assets[k]["abs_path"]) for k in keys}
     else:
         src_kind = "proxy"
-        paths = {k: proxy_dir / f"{k}_480p.mp4" for k in keys}
+        paths = {k: proxy_dir / f"{proxy_key(assets[k].get('name') or k)}_480p.mp4" for k in keys}
     missing = [k for k, p in paths.items() if not p.exists()]
     if missing:
         hint = "" if from_source else " — сначала make_proxies.py <episode> --sheets (или --from-source)"

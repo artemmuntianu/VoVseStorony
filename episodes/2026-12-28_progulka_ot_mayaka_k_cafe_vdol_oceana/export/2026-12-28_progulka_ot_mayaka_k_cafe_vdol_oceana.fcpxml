@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE fcpxml>
+<fcpxml version="1.9">
+  <resources>
+    <format id="r1" frameDuration="1001/30000s" width="3840" height="2160" />
+    <asset id="a1" name="DJI_20261228121339_0034_D" start="0s" duration="232/25s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228121339_0034_D.MP4" />
+    </asset>
+    <asset id="a2" name="DJI_20261228121604_0035_D" start="0s" duration="5807/200s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228121604_0035_D.MP4" />
+    </asset>
+    <asset id="a3" name="DJI_20261228122314_0036_D" start="0s" duration="49483/1000s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228122314_0036_D.MP4" />
+    </asset>
+    <asset id="a4" name="DJI_20261228122426_0037_D" start="0s" duration="62389/200s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228122426_0037_D.MP4" />
+    </asset>
+    <asset id="a5" name="DJI_20261228123304_0038_D" start="0s" duration="4259/40s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123304_0038_D.MP4" />
+    </asset>
+    <asset id="a6" name="DJI_20261228123707_0039_D" start="0s" duration="1809/200s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123707_0039_D.MP4" />
+    </asset>
+    <asset id="a7" name="DJI_20261228123807_0040_D" start="0s" duration="37571/1000s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123807_0040_D.MP4" />
+    </asset>
+    <asset id="a8" name="DJI_20261228123911_0041_D" start="0s" duration="118969/500s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123911_0041_D.MP4" />
+    </asset>
+    <asset id="a9" name="DJI_20261228124437_0042_D" start="0s" duration="253687/1000s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228124437_0042_D.MP4" />
+    </asset>
+    <asset id="a10" name="DJI_20261228125101_0043_D" start="0s" duration="45679/100s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228125101_0043_D.MP4" />
+    </asset>
+    <asset id="a11" name="DJI_20261228130649_0044_D" start="0s" duration="2973/100s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130649_0044_D.MP4" />
+    </asset>
+    <asset id="a12" name="DJI_20261228130923_0045_D" start="0s" duration="22289/500s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130923_0045_D.MP4" />
+    </asset>
+    <asset id="a13" name="DJI_20261228131307_0046_D" start="0s" duration="13944/125s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228131307_0046_D.MP4" />
+    </asset>
+    <asset id="a14" name="DJI_20261228133653_0047_D" start="0s" duration="901/200s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228133653_0047_D.MP4" />
+    </asset>
+    <asset id="a15" name="DJI_20261228133709_0048_D" start="0s" duration="377/100s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228133709_0048_D.MP4" />
+    </asset>
+    <asset id="a16" name="DJI_20261228133738_0049_D" start="0s" duration="2269/500s" hasVideo="1" hasAudio="1" format="r1" audioSources="1" audioChannels="2">
+      <media-rep kind="original-media" src="file:///D:/Work/%D0%92%D0%BE%D0%92%D1%81%D0%B5%D0%A1%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228133738_0049_D.MP4" />
+    </asset>
+  </resources>
+  <library>
+    <event name="2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana">
+      <project name="2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana — rough cut">
+        <sequence format="r1" duration="14647633/10000s" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
+          <spine>
+            <asset-clip ref="a1" name="DJI_20261228121339_0034_D" offset="0s" start="0s" duration="139139/15000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+              <marker start="0s" duration="139139/15000s" value="B-roll: маяк: красно-белая башня с красной крышей у дороги, синее небо — открывающий кадр" />
+              <adjust-transform scale="1.06" />
+            </asset-clip>
+            <asset-clip ref="a2" name="DJI_20261228121604_0035_D" offset="139139/15000s" start="0s" duration="89089/10000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+              <marker start="0s" duration="89089/10000s" value="B-roll: набережная: океан, волны, бордюр и дорожка, люди вдали" />
+              <adjust-transform scale="1.06" />
+            </asset-clip>
+            <asset-clip ref="a3" name="DJI_20261228122314_0036_D" offset="109109/6000s" start="0s" duration="1484483/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a4" name="DJI_20261228122426_0037_D" offset="169169/2500s" start="0s" duration="4301297/15000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+              <marker start="4004/125s" duration="3003/500s" value="B-roll: атмосфера на мысе: ветер, 6 с без речи" />
+              <marker start="431431/1875s" duration="11011/2000s" value="B-roll: вид с другой стороны, 5.5 с без речи" />
+            </asset-clip>
+            <asset-clip ref="a4" name="DJI_20261228122426_0037_D" offset="5316311/15000s" start="4365361/15000s" duration="209209/10000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a5" name="DJI_20261228123304_0038_D" offset="11260249/30000s" start="0s" duration="1238237/15000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a6" name="DJI_20261228123707_0039_D" offset="13736723/30000s" start="109109/15000s" duration="53053/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a7" name="DJI_20261228123807_0040_D" offset="287287/625s" start="0s" duration="563563/15000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+              <marker start="77077/3000s" duration="43043/10000s" value="B-roll: атмосфера 4.3 с без речи" />
+            </asset-clip>
+            <asset-clip ref="a8" name="DJI_20261228123911_0041_D" offset="7458451/15000s" start="0s" duration="673673/7500s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a9" name="DJI_20261228124437_0042_D" offset="8805797/15000s" start="0s" duration="7610603/30000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+              <marker start="847847/10000s" duration="191191/30000s" value="B-roll: атмосфера 6.4 с без речи" />
+              <marker start="311311/3000s" duration="11011/1000s" value="B-roll: атмосфера 11 с без речи" />
+            </asset-clip>
+            <asset-clip ref="a10" name="DJI_20261228125101_0043_D" offset="8407399/10000s" start="0s" duration="10601591/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a10" name="DJI_20261228125101_0043_D" offset="8955947/7500s" start="10929919/30000s" duration="2773771/30000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+              <marker start="707707/10000s" duration="179179/15000s" value="B-roll: атмосфера 11.9 с без речи — перед подходом к ресторану" />
+            </asset-clip>
+            <asset-clip ref="a11" name="DJI_20261228130649_0044_D" offset="12865853/10000s" start="0s" duration="277277/30000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+              <marker start="0s" duration="9009/1000s" value="B-roll: терраса ресторана у океана: красные стулья, столы, вывеска Restaurante Marisqueira" />
+              <adjust-transform scale="1.06" />
+            </asset-clip>
+            <asset-clip ref="a12" name="DJI_20261228130923_0045_D" offset="9718709/7500s" start="0s" duration="167167/3750s" format="r1" tcFormat="NDF" audioRole="dialogue">
+              <marker start="0s" duration="53053/3750s" value="B-roll: за столиком: ребёнок в кепке и женщина в капюшоне, латте и жёлтая бутылка" />
+              <marker start="44044/1875s" duration="79079/3750s" value="B-roll: пустая терраса с красными стульями на фоне океана" />
+              <adjust-transform scale="1.06" />
+            </asset-clip>
+            <asset-clip ref="a13" name="DJI_20261228131307_0046_D" offset="10053043/7500s" start="0s" duration="3346343/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a14" name="DJI_20261228133653_0047_D" offset="2903901/2000s" start="0s" duration="9009/2000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+              <marker start="0s" duration="9009/2000s" value="B-roll: пляж: песок со следами, волны, скала вдали" />
+              <adjust-transform scale="1.06" />
+            </asset-clip>
+            <asset-clip ref="a15" name="DJI_20261228133709_0048_D" offset="291291/200s" start="0s" duration="113113/30000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+              <marker start="0s" duration="113113/30000s" value="B-roll: площадь у океана: белые домики с красными крышами, набережная" />
+              <adjust-transform scale="1.06" />
+            </asset-clip>
+            <asset-clip ref="a16" name="DJI_20261228133738_0049_D" offset="43806763/30000s" start="0s" duration="17017/3750s" format="r1" tcFormat="NDF" audioRole="dialogue">
+              <marker start="0s" duration="17017/3750s" value="B-roll: улица деревни: белые дома с балконами, солнце" />
+              <adjust-transform scale="1.06" />
+            </asset-clip>
+          </spine>
+        </sequence>
+      </project>
+    </event>
+  </library>
+</fcpxml>
