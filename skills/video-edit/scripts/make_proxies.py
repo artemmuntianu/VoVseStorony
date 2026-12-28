@@ -15,11 +15,19 @@
 CLI:
   python skills/video-edit/scripts/make_proxies.py <episode> [--sheets] [--force]
       [--source-dir DIR] [--height 480] [--crf 26] [--jobs 4] [--clip KEY ...]
+      [--hwdec cuda|d3d11va|none] [--tmp-dir DIR]
+
+Скорость: `--hwdec cuda` (NVDEC) на 4K HEVC 10-bit даёт ~6x против CPU-декода
+(замер: 3.32x realtime против 0.55x). При сбое hwdec — автоматический ретрай на CPU.
+`--tmp-dir` — кодировать на SSD (например `C:/Temp/vovs_proxy`), потом переносить
+в `episodes/<id>/proxy/`: иначе запись конкурирует с чтением исходников на том же HDD.
+`--jobs 4` имеет смысл только с hwdec: CPU-декод упирается в ядра (один поток ~3.6 ядра).
 """
 from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -69,12 +77,37 @@ def collect_sources(episode: str, source_dir: str | None) -> list[dict]:
             for s in srcs]
 
 
-def encode_one(src: Path, out: Path, height: int, crf: int) -> tuple[bool, str]:
-    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-i", str(src),
-           "-vf", f"scale=-2:{height}", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
-           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out)]
-    cp = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    ok = cp.returncode == 0 and out.exists() and out.stat().st_size > MIN_PROXY_BYTES
+def encode_one(src: Path, out: Path, height: int, crf: int,
+               hwdec: str = "none", tmp_dir: Path | None = None) -> tuple[bool, str]:
+    """Один прокси. hwdec: none|cuda|d3d11va (NVDEC даёт ~6x на 4K HEVC 10-bit).
+
+    tmp_dir: писать результат на SSD (C:), потом переносить в proxy/ — иначе запись
+    конкурирует с чтением исходников на том же HDD. При ошибке hwdec — ретрай на CPU.
+    """
+    target = (tmp_dir / out.name) if tmp_dir else out
+    if tmp_dir:
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+
+    def run_cmd(dec: str):
+        cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y"]
+        if dec and dec != "none":
+            cmd += ["-hwaccel", dec]
+        cmd += ["-i", str(src), "-vf", f"scale=-2:{height}", "-c:v", "libx264",
+                "-preset", "veryfast", "-crf", str(crf), "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(target)]
+        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+    cp = run_cmd(hwdec)
+    ok = cp.returncode == 0 and target.exists() and target.stat().st_size > MIN_PROXY_BYTES
+    if (not ok) and hwdec not in ("none", ""):
+        cp = run_cmd("none")  # фолбэк на CPU-декод
+        ok = cp.returncode == 0 and target.exists() and target.stat().st_size > MIN_PROXY_BYTES
+    if ok and tmp_dir:
+        try:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(target), str(out))
+        except Exception as e:  # noqa: BLE001
+            return False, f"не удалось перенести {target} → {out}: {e}"
     return ok, (cp.stderr or "").strip()[-300:]
 
 
@@ -99,6 +132,8 @@ def main() -> int:
     sheets = force = False
     source_dir = None
     height, crf, jobs = 480, 26, 4
+    hwdec = "cuda"          # NVDEC: ~6x быстрее CPU-декода 4K HEVC 10-bit; при сбое — фолбэк на CPU
+    tmp_dir: Path | None = None
     clips_filter: list[str] = []
     i = 1
     while i < len(args):
@@ -107,7 +142,8 @@ def main() -> int:
             sheets = True; i += 1; continue
         if a == "--force":
             force = True; i += 1; continue
-        if a in ("--source-dir", "--height", "--crf", "--jobs", "--clip") and i + 1 < len(args):
+        if a in ("--source-dir", "--height", "--crf", "--jobs", "--clip", "--hwdec", "--tmp-dir") \
+                and i + 1 < len(args):
             val = args[i + 1]
             if a == "--source-dir":
                 source_dir = val
@@ -117,6 +153,10 @@ def main() -> int:
                 crf = int(val)
             elif a == "--jobs":
                 jobs = max(1, int(val))
+            elif a == "--hwdec":
+                hwdec = val
+            elif a == "--tmp-dir":
+                tmp_dir = Path(val)
             else:
                 clips_filter.append(proxy_key(val))
             i += 2; continue
@@ -141,7 +181,8 @@ def main() -> int:
         with open(log_path, "a", encoding="utf-8") as fh:
             fh.write(f"[{C.now_iso()}] {msg}\n")
 
-    log(f"episode={episode} sources={len(sources)} height={height} crf={crf} sheets={sheets} force={force}")
+    log(f"episode={episode} sources={len(sources)} height={height} crf={crf} sheets={sheets} "
+        f"force={force} hwdec={hwdec} tmp={C.rel(tmp_dir) if tmp_dir else '-'}")
 
     tasks, cached = [], []
     for s in sources:
@@ -155,7 +196,7 @@ def main() -> int:
 
     def work(pair):
         s, out = pair
-        ok, err = encode_one(s["path"], out, height, crf)
+        ok, err = encode_one(s["path"], out, height, crf, hwdec, tmp_dir)
         return s["key"], ok, err
 
     if tasks:

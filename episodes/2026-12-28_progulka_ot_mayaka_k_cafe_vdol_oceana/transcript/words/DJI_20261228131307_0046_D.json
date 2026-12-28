@@ -1,0 +1,489 @@
+{
+ "clip": "DJI_20261228131307_0046_D",
+ "name": "DJI_20261228131307_0046_D.MP4",
+ "source_sha256": "1770d59374eca975e9fdc69d1af0ef1efa87b8021cd24a9ca7ab5710cad77b30",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 111.552,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 40.0,
+ "stats": {
+  "raw": 74,
+  "kept": 67,
+  "dropped_unsupported": 7,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 0,
+  "chars_per_s": 4.2
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [
+  {
+   "i": 0,
+   "text": "рядом",
+   "start": 0.01,
+   "end": 3.54
+  },
+  {
+   "i": 1,
+   "text": "картошечку",
+   "start": 3.54,
+   "end": 5.79
+  },
+  {
+   "i": 2,
+   "text": "сами",
+   "start": 5.79,
+   "end": 6.7
+  },
+  {
+   "i": 3,
+   "text": "даже",
+   "start": 6.7,
+   "end": 7.61
+  },
+  {
+   "i": 4,
+   "text": "резали",
+   "start": 7.61,
+   "end": 8.97
+  },
+  {
+   "i": 5,
+   "text": "в",
+   "start": 8.97,
+   "end": 9.2
+  },
+  {
+   "i": 6,
+   "text": "этом",
+   "start": 9.2,
+   "end": 10.11
+  },
+  {
+   "i": 7,
+   "text": "ресторане",
+   "start": 10.11,
+   "end": 12.24
+  },
+  {
+   "i": 8,
+   "text": "скетчуп",
+   "start": 12.24,
+   "end": 17.64
+  },
+  {
+   "i": 9,
+   "text": "ребенок",
+   "start": 17.64,
+   "end": 19.22
+  },
+  {
+   "i": 10,
+   "text": "отчета",
+   "start": 19.22,
+   "end": 20.56
+  },
+  {
+   "i": 11,
+   "text": "недоволен",
+   "start": 20.56,
+   "end": 22.62
+  },
+  {
+   "i": 12,
+   "text": "горячая",
+   "start": 22.62,
+   "end": 25.26
+  },
+  {
+   "i": 13,
+   "text": "и",
+   "start": 25.27,
+   "end": 25.64
+  },
+  {
+   "i": 14,
+   "text": "когда",
+   "start": 25.64,
+   "end": 27.56
+  },
+  {
+   "i": 15,
+   "text": "голодный",
+   "start": 27.56,
+   "end": 30.66
+  },
+  {
+   "i": 16,
+   "text": "какая",
+   "start": 30.66,
+   "end": 31.18
+  },
+  {
+   "i": 17,
+   "text": "разница",
+   "start": 31.18,
+   "end": 31.92
+  },
+  {
+   "i": 18,
+   "text": "до",
+   "start": 31.92,
+   "end": 32.1
+  },
+  {
+   "i": 19,
+   "text": "уклоняется",
+   "start": 32.1,
+   "end": 45.5
+  },
+  {
+   "i": 20,
+   "text": "еще",
+   "start": 45.5,
+   "end": 45.78
+  },
+  {
+   "i": 21,
+   "text": "лео",
+   "start": 52.87,
+   "end": 59.7
+  },
+  {
+   "i": 22,
+   "text": "я",
+   "start": 59.7,
+   "end": 59.78
+  },
+  {
+   "i": 23,
+   "text": "не",
+   "start": 59.78,
+   "end": 59.95
+  },
+  {
+   "i": 24,
+   "text": "знаю",
+   "start": 59.95,
+   "end": 60.29
+  },
+  {
+   "i": 25,
+   "text": "как",
+   "start": 60.29,
+   "end": 60.54
+  },
+  {
+   "i": 26,
+   "text": "это",
+   "start": 60.54,
+   "end": 60.79
+  },
+  {
+   "i": 27,
+   "text": "видео",
+   "start": 60.79,
+   "end": 61.26
+  },
+  {
+   "i": 28,
+   "text": "превратилось",
+   "start": 61.26,
+   "end": 61.98
+  },
+  {
+   "i": 29,
+   "text": "такое",
+   "start": 61.98,
+   "end": 64.14
+  },
+  {
+   "i": 30,
+   "text": "где",
+   "start": 64.14,
+   "end": 64.32
+  },
+  {
+   "i": 31,
+   "text": "ты",
+   "start": 64.32,
+   "end": 64.48
+  },
+  {
+   "i": 32,
+   "text": "главный",
+   "start": 64.48,
+   "end": 64.86
+  },
+  {
+   "i": 33,
+   "text": "герой",
+   "start": 64.86,
+   "end": 64.98
+  },
+  {
+   "i": 34,
+   "text": "смотрим",
+   "start": 64.98,
+   "end": 66.92
+  },
+  {
+   "i": 35,
+   "text": "может",
+   "start": 66.92,
+   "end": 68.31
+  },
+  {
+   "i": 36,
+   "text": "и",
+   "start": 68.31,
+   "end": 68.59
+  },
+  {
+   "i": 37,
+   "text": "какой-то",
+   "start": 68.59,
+   "end": 70.8
+  },
+  {
+   "i": 38,
+   "text": "еще",
+   "start": 70.8,
+   "end": 71.7
+  },
+  {
+   "i": 39,
+   "text": "реинкарнация",
+   "start": 71.7,
+   "end": 73.3
+  },
+  {
+   "i": 40,
+   "text": "гарри",
+   "start": 73.3,
+   "end": 73.5
+  },
+  {
+   "i": 41,
+   "text": "поттера",
+   "start": 73.5,
+   "end": 73.86
+  },
+  {
+   "i": 42,
+   "text": "когда",
+   "start": 73.86,
+   "end": 74.08
+  },
+  {
+   "i": 43,
+   "text": "ты",
+   "start": 74.08,
+   "end": 74.22
+  },
+  {
+   "i": 44,
+   "text": "будешь",
+   "start": 74.22,
+   "end": 74.4
+  },
+  {
+   "i": 45,
+   "text": "сниматься",
+   "start": 74.4,
+   "end": 74.82
+  },
+  {
+   "i": 46,
+   "text": "завершение",
+   "start": 74.83,
+   "end": 77.34
+  },
+  {
+   "i": 47,
+   "text": "хочется",
+   "start": 77.34,
+   "end": 79.11
+  },
+  {
+   "i": 48,
+   "text": "сказать",
+   "start": 79.11,
+   "end": 80.88
+  },
+  {
+   "i": 49,
+   "text": "что",
+   "start": 80.88,
+   "end": 81.66
+  },
+  {
+   "i": 50,
+   "text": "отлично",
+   "start": 81.66,
+   "end": 82.44
+  },
+  {
+   "i": 51,
+   "text": "здесь",
+   "start": 82.44,
+   "end": 83.01
+  },
+  {
+   "i": 52,
+   "text": "проводим",
+   "start": 83.01,
+   "end": 83.94
+  },
+  {
+   "i": 53,
+   "text": "и",
+   "start": 89.34,
+   "end": 89.75
+  },
+  {
+   "i": 54,
+   "text": "погода",
+   "start": 89.75,
+   "end": 92.16
+  },
+  {
+   "i": 55,
+   "text": "всем",
+   "start": 92.16,
+   "end": 93.77
+  },
+  {
+   "i": 56,
+   "text": "пока",
+   "start": 93.77,
+   "end": 95.38
+  },
+  {
+   "i": 57,
+   "text": "до",
+   "start": 95.38,
+   "end": 96.19
+  },
+  {
+   "i": 58,
+   "text": "встречи",
+   "start": 96.19,
+   "end": 99.06
+  },
+  {
+   "i": 59,
+   "text": "сегодняшний",
+   "start": 99.07,
+   "end": 102.29
+  },
+  {
+   "i": 60,
+   "text": "день",
+   "start": 102.29,
+   "end": 103.47
+  },
+  {
+   "i": 61,
+   "text": "это",
+   "start": 103.47,
+   "end": 104.35
+  },
+  {
+   "i": 62,
+   "text": "погода",
+   "start": 104.35,
+   "end": 106.1
+  },
+  {
+   "i": 63,
+   "text": "всем",
+   "start": 106.1,
+   "end": 107.29
+  },
+  {
+   "i": 64,
+   "text": "пока",
+   "start": 107.29,
+   "end": 108.47
+  },
+  {
+   "i": 65,
+   "text": "до",
+   "start": 108.47,
+   "end": 109.06
+  },
+  {
+   "i": 66,
+   "text": "встречи",
+   "start": 109.06,
+   "end": 111.18
+  }
+ ],
+ "dropped": [
+  {
+   "text": "время",
+   "start": 83.94,
+   "end": 85.19,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.3
+  },
+  {
+   "text": "сегодняшний",
+   "start": 85.19,
+   "end": 86.94,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "день",
+   "start": 86.94,
+   "end": 86.94,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "погода",
+   "start": 86.95,
+   "end": 89.34,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "встречи",
+   "start": 111.18,
+   "end": 111.18,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "встречи",
+   "start": 111.18,
+   "end": 111.18,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "встречи",
+   "start": 111.18,
+   "end": 111.3,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  }
+ ],
+ "generated_at": "2026-12-28T18:28:38+00:00"
+}

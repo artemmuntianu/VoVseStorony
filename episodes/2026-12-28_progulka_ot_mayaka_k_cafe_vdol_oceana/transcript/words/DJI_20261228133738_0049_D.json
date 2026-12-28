@@ -1,0 +1,51 @@
+{
+ "clip": "DJI_20261228133738_0049_D",
+ "name": "DJI_20261228133738_0049_D.MP4",
+ "source_sha256": "0ec85bf5512bb76eca6a9b13719b06206041005ebde0fc49cb2dde55566e6f0b",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 4.538,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 7.7,
+ "stats": {
+  "raw": 2,
+  "kept": 0,
+  "dropped_unsupported": 2,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 0,
+  "chars_per_s": 0.0
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [],
+ "dropped": [
+  {
+   "text": "Продолжение",
+   "start": 0.0,
+   "end": 1.81,
+   "reason": "no-speech-regions",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "следует...",
+   "start": 1.81,
+   "end": 4.5,
+   "reason": "no-speech-regions",
+   "speech_overlap_s": 0.0
+  }
+ ],
+ "generated_at": "2026-12-28T18:29:01+00:00"
+}

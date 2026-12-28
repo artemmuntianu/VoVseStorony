@@ -1,0 +1,135 @@
+{
+ "clip": "DJI_20261228130649_0044_D",
+ "name": "DJI_20261228130649_0044_D.MP4",
+ "source_sha256": "a859394e25a4d25dfba01497447afe093da8c2348ac2ccd4be439603455b2c8e",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 29.73,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 6.8,
+ "stats": {
+  "raw": 14,
+  "kept": 0,
+  "dropped_unsupported": 12,
+  "dropped_implausible": 2,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 0,
+  "chars_per_s": 38.2
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [
+  "речи в клипе мало (0.34 с < 0.6 с) — слова считаем галлюцинацией"
+ ],
+ "words": [],
+ "dropped": [
+  {
+   "text": "так",
+   "start": 0.0,
+   "end": 7.0,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "так",
+   "start": 19.0,
+   "end": 19.0,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "мы",
+   "start": 19.0,
+   "end": 19.0,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "сидим",
+   "start": 19.0,
+   "end": 19.0,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "в",
+   "start": 19.0,
+   "end": 19.0,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "ждем",
+   "start": 24.24,
+   "end": 24.6,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "наш",
+   "start": 24.6,
+   "end": 24.88,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "кофе",
+   "start": 24.88,
+   "end": 25.99,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "и",
+   "start": 25.99,
+   "end": 26.06,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "картошку",
+   "start": 26.06,
+   "end": 26.56,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "фрейд",
+   "start": 26.56,
+   "end": 26.84,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "ребеночка",
+   "start": 26.84,
+   "end": 29.72,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "ресторане",
+   "start": 19.0,
+   "end": 21.6,
+   "reason": "implausible-speech"
+  },
+  {
+   "text": "ждем",
+   "start": 21.6,
+   "end": 24.24,
+   "reason": "implausible-speech"
+  }
+ ],
+ "generated_at": "2026-12-28T18:27:46+00:00"
+}

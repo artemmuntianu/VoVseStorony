@@ -1,0 +1,175 @@
+{
+ "clip": "DJI_20261228130923_0045_D",
+ "name": "DJI_20261228130923_0045_D.MP4",
+ "source_sha256": "0929e53d9ee07e8ac0ba533690593d6adafa2b7225c9f7a6dd3f169a97676e6d",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 44.578,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 12.1,
+ "stats": {
+  "raw": 21,
+  "kept": 10,
+  "dropped_unsupported": 11,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 0,
+  "chars_per_s": 21.0
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [
+  {
+   "i": 0,
+   "text": "голау",
+   "start": 14.14,
+   "end": 14.95
+  },
+  {
+   "i": 1,
+   "text": "и",
+   "start": 14.95,
+   "end": 15.06
+  },
+  {
+   "i": 2,
+   "text": "made",
+   "start": 15.06,
+   "end": 15.52
+  },
+  {
+   "i": 3,
+   "text": "late",
+   "start": 15.52,
+   "end": 15.97
+  },
+  {
+   "i": 4,
+   "text": "мы",
+   "start": 15.97,
+   "end": 16.2
+  },
+  {
+   "i": 5,
+   "text": "заказали",
+   "start": 16.2,
+   "end": 16.68
+  },
+  {
+   "i": 6,
+   "text": "полтора",
+   "start": 20.31,
+   "end": 22.01
+  },
+  {
+   "i": 7,
+   "text": "евро",
+   "start": 22.01,
+   "end": 23.0
+  },
+  {
+   "i": 8,
+   "text": "да",
+   "start": 23.0,
+   "end": 23.08
+  },
+  {
+   "i": 9,
+   "text": "наверное",
+   "start": 23.08,
+   "end": 23.5
+  }
+ ],
+ "dropped": [
+  {
+   "text": "принесли",
+   "start": 0.0,
+   "end": 14.14,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.92
+  },
+  {
+   "text": "сколько",
+   "start": 16.68,
+   "end": 18.38,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.41
+  },
+  {
+   "text": "где-то",
+   "start": 18.38,
+   "end": 19.83,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "по",
+   "start": 19.83,
+   "end": 20.31,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "себе",
+   "start": 30.0,
+   "end": 32.82,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "разница",
+   "start": 32.82,
+   "end": 37.76,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "ладно",
+   "start": 37.76,
+   "end": 38.48,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "ждем",
+   "start": 38.48,
+   "end": 39.06,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "портожек",
+   "start": 39.06,
+   "end": 40.12,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "наслаждаемся",
+   "start": 40.12,
+   "end": 41.22,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  },
+  {
+   "text": "днем",
+   "start": 41.22,
+   "end": 44.56,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.0
+  }
+ ],
+ "generated_at": "2026-12-28T18:27:58+00:00"
+}
