@@ -73,5 +73,17 @@ python skills/video-edit/scripts/run_pipeline.py <episode_id>
 | `tight` | < 0.35 с | 100 мс | 45 % |
 | `podcast` | < 0.6 с | 200 мс | 30 % |
 
+## Git / репозиторий
+- **Remote:** `origin → https://github.com/artemmuntianu/VoVseStorony.git`, ветка `main`, репозиторий **private**.
+- **Авторизация:** Git Credential Manager (`credential.helper=manager` задан локально в репо), вход через браузер;
+  токены в файлы не пишем.
+- **В git идут:** `skills/`, `tooling/` (конфиги, промпт, шаблон), `episodes/<id>/` — `brief.md`, `plan/`,
+  текстовые `transcript/*.json|tsv`, `export/*.json|md|srt|fcpxml|markers.csv`, доки (`.clinerules`, `CONTEXT.md`, `README.md`).
+- **Не идут (`.gitignore`):** `media/`, `archive/`, `tooling/{models,.venv}/`, `episodes/*/transcript/{audio,slices}/`,
+  любые `*.mp4/mov/wav/mp3/jpg/png/drp/fcpxmld`, `*.log`, `*.bak`, `.env`.
+- **Исключение:** `episodes/test_smoke/fixtures/**` (~7.7 МБ) — в репо, чтобы smoke-выпуск воспроизводился с чистого клона.
+- Инициализация: 2026-12-28, первый коммит `c3c941c` (121 файл, 11.1 МБ), запушен в `origin/main`.
+
+
 ## Правила для Cline
 См. `.clinerules` (экономия токенов, read-only `media/raw`, запрет выдумывать таймкоды, дефолтный `vlog_keep_air`).

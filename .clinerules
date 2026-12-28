@@ -136,4 +136,8 @@ episodes/<id>/
 - Не переносить/не удалять файлы в `media/raw`, `media/music`, `archive` без явного подтверждения пользователя.
 - Не менять `tooling/pipeline.config.json` в сторону «агрессивного» монтажа без просьбы (режим `vlog_keep_air` — дефолт).
 - Не генерировать прокси/рендеры 4K в `media/` — только в `episodes/` или `media/resolve/`.
-- Не коммитить медиа в git (репозитория сейчас нет; если появится — `media/`, `archive/`, `episodes/*/transcript/audio/` в `.gitignore`).
+- Не коммитить медиа в git. Репозиторий: `https://github.com/artemmuntianu/VoVseStorony` (ветка `main`,
+  private). Правила — в `.gitignore`: `media/`, `archive/`, `episodes/*/transcript/audio|slices/`,
+  `tooling/models/`, `tooling/.venv/`, `*.mp4/mov/wav/mp3/jpg/png/drp/fcpxmld`, `*.log`, `*.bak`, `.env`.
+  Единственное исключение — фикстуры `episodes/test_smoke/fixtures/**` (в репо, ~7.7 МБ).
+  В git идут только код, конфиги, доки и текстовые артефакты выпусков.
