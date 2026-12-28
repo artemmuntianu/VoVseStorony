@@ -63,6 +63,8 @@ episodes/*/transcript/slices/
 *.tmp
 *.log
 *_err.txt
+*_stderr.txt
+*_stdout.txt
 
 # --- локальное окружение и секреты ---
 .env

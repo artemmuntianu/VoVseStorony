@@ -141,3 +141,67 @@ episodes/<id>/
   `tooling/models/`, `tooling/.venv/`, `*.mp4/mov/wav/mp3/jpg/png/drp/fcpxmld`, `*.log`, `*.bak`, `.env`.
   Единственное исключение — фикстуры `episodes/test_smoke/fixtures/**` (в репо, ~7.7 МБ).
   В git идут только код, конфиги, доки и текстовые артефакты выпусков.
+
+
+## 4. Грабли среды и обходные пути (проверено на практике, 2026-12-28)
+
+### 4.1 `run_commands` обрывается на 30 с → всё долгое запускать в фоне
+- Любой шаг дольше ~25 с (прокси, `prep`/`transcribe` на длинных клипах, рендер черновика) снимается
+  таймаутом. Запуск — `Start-Process` с логами в файлы, потом опрос:
+
+```powershell
+$env:PYTHONUTF8='1'
+$p = Start-Process -FilePath 'python' `
+  -ArgumentList 'skills/video-edit/scripts/run_pipeline.py','<episode>','--steps','prep,transcribe,digest,plan,validate,export' `
+  -RedirectStandardOutput 'episodes/<episode>/_pipeline_stdout.log' `
+  -RedirectStandardError  'episodes/<episode>/_pipeline_stderr.log' `
+  -WindowStyle Hidden -PassThru
+$p.Id
+```
+
+- Имена логов: `*_stdout.log` / `*_stderr.log` (`*.log` уже в `.gitignore`). `-RedirectStandardOutput`
+  и `-RedirectStandardError` — обязательно РАЗНЫЕ файлы.
+- Опрос: `Get-Content <log> -Tail 5 -Encoding UTF8` + `Get-Process python | Select Id,CPU`.
+  Ждать между опросами `Start-Sleep -Seconds 10..25` (в пределах 30-с таймаута).
+- **Обрыв по таймауту оставляет битые артефакты.** `make_proxies.py` пишет mp4 потоково, а признак
+  «готово» — размер > 100 КБ + сверка длительности: обрывок на 0.6–1.5 МБ считается «cached» и потом
+  падает в `DIFF`. Поэтому после убитого прогона — удалить `episodes/<id>/proxy/*_480p.mp4`
+  (или гнать `--force`) и только потом перезапускать.
+- Проверять, что процесс не остался висеть (`Get-Process python`), — убитый таймаутом прогон может
+  оставить дочерние `ffmpeg`.
+
+### 4.2 `make_proxies.py --source-dir` пишет в `media/raw` — так нельзя
+- С `--source-dir` скрипт кладёт прокси в `<source-dir>/proxy`, то есть в `media/raw/**` — прямое
+  нарушение §0.2 (запись в исходники).
+- Правильный порядок для нового выпуска:
+  1. `episodes/<id>/brief.md` со списком `sources:` (пути от корня репо, по одному файлу на строку);
+  2. `python skills/video-edit/scripts/make_proxies.py <episode> --sheets --jobs 4` — **без** `--source-dir`.
+- Ключ клипа (и имя прокси/листа) — `proxy_key(name)`: `DJI_20261228121339_0034_D.MP4` → `DJI_0034_D`.
+- Инвентаризация новой папки исходников (без рекурсии!): `Get-ChildItem -File -LiteralPath 'media/raw/<папка>'`
+  + `ffprobe` по каждому файлу за длительностью/разрешением/fps/pix_fmt.
+
+### 4.3 PowerShell 5.1 (оболочка инструмента)
+- **Heredoc нет:** `<<'EOF'` → `Missing file specification after redirection operator`. Многострочный текст
+  (сообщение коммита) писать через `editor` в `.git/COMMIT_MSG_<тема>.txt`, затем
+  `git commit -q -F '.git/COMMIT_MSG_<тема>.txt'` и файл удалить.
+- **`python -c "…"` — двойные кавычки съедаются** (прилетает `SyntaxError: invalid decimal literal`).
+  Варианты: `python -c '…'` с одинарными снаружи (внутри — только двойные), временный `.py`, либо
+  `Select-String` + `read_files` по нужному диапазону строк.
+- **stderr нативных команд = `NativeCommandError` и код возврата 1**, даже когда всё сработало
+  (`git add`/`git commit`/`git push` пишут прогресс в stderr). Не паниковать: сверять факт
+  (`git log -1`, `git ls-remote --heads origin`, `git status -sb`, наличие файлов). В начало цепочки —
+  `$ErrorActionPreference='Continue'`.
+- **`git push/fetch` могут ждать логин** → `$env:GIT_TERMINAL_PROMPT='0'` (GCM всё равно откроет браузер).
+- **Кириллица:** `Get-Content -Encoding UTF8`, `Select-String -Encoding UTF8`, к путям — `-LiteralPath`.
+- **CRLF:** файлы репо в CRLF (`.clinerules`, `CONTEXT.md`, `brief.md`). `editor` с `old_text` не находит
+  фрагмент, если цитата хоть чуть неточна (например «дефолт» вместо «дефолтный») → сначала посмотреть
+  хвост/номера строк (`-split "`r`n"` + вывод с `[ ]`), потом `insert_line` по номеру.
+
+### 4.4 Особенности инструментов агента
+- `search_codebase` **не индексирует dot-файлы** (`.clinerules`, `.clineignore`, `.gitignore`) —
+  искать их `Select-String -LiteralPath`.
+- `run_commands` не поддерживает интерактив и ограничен 30 с; `Start-Process` без `-Wait` — способ
+  отдать долгую работу и вернуться к опросу.
+- Git-авторизация: `credential.helper=manager` (Git Credential Manager), креды в Windows Credential
+  Manager; токены в файлы и команды не пишем.
+
