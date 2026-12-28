@@ -1,0 +1,55 @@
+{
+ "clip": "DJI_20261228121339_0034_D",
+ "name": "DJI_20261228121339_0034_D.MP4",
+ "source_sha256": "f82a0e537a8f0e846c6ef675fe791d20da77c4c161c56a461d6f655084186ea1",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 9.28,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 11.0,
+ "stats": {
+  "raw": 3,
+  "kept": 0,
+  "dropped_unsupported": 0,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 3,
+  "chars_per_s": 2.8
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [],
+ "dropped": [
+  {
+   "text": "Субтитры",
+   "start": 0.0,
+   "end": 3.08,
+   "reason": "hallucination"
+  },
+  {
+   "text": "сделал",
+   "start": 3.08,
+   "end": 5.4,
+   "reason": "hallucination"
+  },
+  {
+   "text": "DimaTorzok",
+   "start": 5.4,
+   "end": 9.28,
+   "reason": "hallucination"
+  }
+ ],
+ "generated_at": "2026-12-28T18:17:23+00:00"
+}

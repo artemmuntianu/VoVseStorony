@@ -62,6 +62,7 @@ skills/video-edit/
     to_fcpxml.py              FCPXML 1.9 + SRT + маркеры + манифест
     fx_audio.py               музыкальная подложка с дакингом + синтез SFX
     make_proxies.py           480p-прокси и контактные листы 3×3
+    render_draft.py           черновик mp4 (480p, с прокси) по manifest.json — быстрый отсмотр до Resolve
     check_setup.py            проверка окружения
     _common.py                общие утилиты
 tooling/
@@ -90,6 +91,8 @@ episodes/<id>/
   export/manifest.json          сегменты, кадры, sha256, маркеры, версии
   export/markers.csv            B-roll маркеры
   export/fx.json                отчёт FX-слоя
+  draft/<id>_draft_480p.mp4     черновик для отсмотра (render_draft.py, с прокси; в Resolve не идёт)
+  draft/draft.json              отчёт рендера: сегменты, длительности, сверка с таймлайном
 ```
 
 ## Что НЕ хранится в git

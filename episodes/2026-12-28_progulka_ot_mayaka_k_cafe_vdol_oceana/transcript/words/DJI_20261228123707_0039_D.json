@@ -1,0 +1,97 @@
+{
+ "clip": "DJI_20261228123707_0039_D",
+ "name": "DJI_20261228123707_0039_D.MP4",
+ "source_sha256": "95f2180a4293419cf384e97804324c02e3f0af7bbb8ea929b4240be509015bff",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 9.045,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 11.8,
+ "stats": {
+  "raw": 10,
+  "kept": 10,
+  "dropped_unsupported": 0,
+  "dropped_implausible": 0,
+  "dropped_repeat": 0,
+  "dropped_hallucination": 0,
+  "chars_per_s": 7.5
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [
+  {
+   "i": 0,
+   "text": "но",
+   "start": 0.0,
+   "end": 0.35
+  },
+  {
+   "i": 1,
+   "text": "мы",
+   "start": 0.35,
+   "end": 0.7
+  },
+  {
+   "i": 2,
+   "text": "тем",
+   "start": 0.7,
+   "end": 1.22
+  },
+  {
+   "i": 3,
+   "text": "временем",
+   "start": 1.22,
+   "end": 2.64
+  },
+  {
+   "i": 4,
+   "text": "направляемся",
+   "start": 2.64,
+   "end": 3.49
+  },
+  {
+   "i": 5,
+   "text": "к",
+   "start": 3.49,
+   "end": 3.68
+  },
+  {
+   "i": 6,
+   "text": "ресторану",
+   "start": 3.68,
+   "end": 4.2
+  },
+  {
+   "i": 7,
+   "text": "маяк",
+   "start": 4.2,
+   "end": 4.69
+  },
+  {
+   "i": 8,
+   "text": "уже",
+   "start": 4.69,
+   "end": 5.07
+  },
+  {
+   "i": 9,
+   "text": "миновали",
+   "start": 5.07,
+   "end": 6.1
+  }
+ ],
+ "dropped": [],
+ "generated_at": "2026-12-28T18:21:20+00:00"
+}

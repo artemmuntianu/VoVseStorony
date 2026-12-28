@@ -1,0 +1,424 @@
+{
+ "clip": "DJI_20261228123304_0038_D",
+ "name": "DJI_20261228123304_0038_D.MP4",
+ "source_sha256": "5a88761b0ca7a0dce0ace9e4a18cb41a0da4f6f2d9e66d77f893fa4ef1acef2b",
+ "backend": "vibe",
+ "engine": "whisper.cpp",
+ "version": "vibe-server v0.6.10 / ggml-large-v3-turbo.bin",
+ "model": "ggml-large-v3-turbo.bin",
+ "language": "ru",
+ "vad": "D:\\Work\\ВоВсеСтороны\\tooling\\models\\ggml-silero-vad.bin",
+ "duration": 106.475,
+ "params": {
+  "temperature": 0.0,
+  "beam_size": 5,
+  "prompt": "",
+  "gpu_device": 0,
+  "threads": 0
+ },
+ "elapsed_s": 68.0,
+ "stats": {
+  "raw": 64,
+  "kept": 54,
+  "dropped_unsupported": 2,
+  "dropped_implausible": 0,
+  "dropped_repeat": 8,
+  "dropped_hallucination": 0,
+  "chars_per_s": 3.0
+ },
+ "retime": {
+  "retimed": false
+ },
+ "notes": [],
+ "words": [
+  {
+   "i": 0,
+   "text": "все",
+   "start": 0.01,
+   "end": 0.82
+  },
+  {
+   "i": 1,
+   "text": "маяк",
+   "start": 0.82,
+   "end": 1.9
+  },
+  {
+   "i": 2,
+   "text": "с",
+   "start": 1.9,
+   "end": 2.17
+  },
+  {
+   "i": 3,
+   "text": "другой",
+   "start": 2.17,
+   "end": 3.81
+  },
+  {
+   "i": 4,
+   "text": "стороны",
+   "start": 3.81,
+   "end": 5.76
+  },
+  {
+   "i": 5,
+   "text": "поближе",
+   "start": 5.76,
+   "end": 6.43
+  },
+  {
+   "i": 6,
+   "text": "покажу",
+   "start": 6.43,
+   "end": 7.02
+  },
+  {
+   "i": 7,
+   "text": "вам",
+   "start": 7.02,
+   "end": 8.64
+  },
+  {
+   "i": 8,
+   "text": "плитка",
+   "start": 8.64,
+   "end": 11.9
+  },
+  {
+   "i": 9,
+   "text": "который",
+   "start": 11.9,
+   "end": 12.41
+  },
+  {
+   "i": 10,
+   "text": "наверное",
+   "start": 12.41,
+   "end": 12.99
+  },
+  {
+   "i": 11,
+   "text": "сотни",
+   "start": 12.99,
+   "end": 13.36
+  },
+  {
+   "i": 12,
+   "text": "лет",
+   "start": 13.36,
+   "end": 13.68
+  },
+  {
+   "i": 13,
+   "text": "ну",
+   "start": 13.69,
+   "end": 14.45
+  },
+  {
+   "i": 14,
+   "text": "точно",
+   "start": 14.45,
+   "end": 16.37
+  },
+  {
+   "i": 15,
+   "text": "современные",
+   "start": 16.37,
+   "end": 20.62
+  },
+  {
+   "i": 16,
+   "text": "у",
+   "start": 25.86,
+   "end": 25.94
+  },
+  {
+   "i": 17,
+   "text": "вообще",
+   "start": 25.94,
+   "end": 27.77
+  },
+  {
+   "i": 18,
+   "text": "отличная",
+   "start": 29.9,
+   "end": 32.33
+  },
+  {
+   "i": 19,
+   "text": "погода",
+   "start": 32.33,
+   "end": 34.18
+  },
+  {
+   "i": 20,
+   "text": "такого",
+   "start": 34.18,
+   "end": 35.45
+  },
+  {
+   "i": 21,
+   "text": "же",
+   "start": 35.45,
+   "end": 35.89
+  },
+  {
+   "i": 22,
+   "text": "пару",
+   "start": 35.89,
+   "end": 36.74
+  },
+  {
+   "i": 23,
+   "text": "дней",
+   "start": 36.74,
+   "end": 37.59
+  },
+  {
+   "i": 24,
+   "text": "не",
+   "start": 37.59,
+   "end": 38.05
+  },
+  {
+   "i": 25,
+   "text": "было",
+   "start": 38.05,
+   "end": 38.9
+  },
+  {
+   "i": 26,
+   "text": "были",
+   "start": 40.77,
+   "end": 41.64
+  },
+  {
+   "i": 27,
+   "text": "дожди",
+   "start": 41.64,
+   "end": 42.76
+  },
+  {
+   "i": 28,
+   "text": "хотелось",
+   "start": 42.76,
+   "end": 43.43
+  },
+  {
+   "i": 29,
+   "text": "здесь",
+   "start": 43.43,
+   "end": 43.85
+  },
+  {
+   "i": 30,
+   "text": "время",
+   "start": 43.85,
+   "end": 44.27
+  },
+  {
+   "i": 31,
+   "text": "дома",
+   "start": 44.27,
+   "end": 44.64
+  },
+  {
+   "i": 32,
+   "text": "что",
+   "start": 44.64,
+   "end": 57.9
+  },
+  {
+   "i": 33,
+   "text": "у",
+   "start": 57.9,
+   "end": 58.03
+  },
+  {
+   "i": 34,
+   "text": "нас",
+   "start": 58.03,
+   "end": 58.43
+  },
+  {
+   "i": 35,
+   "text": "написано",
+   "start": 58.43,
+   "end": 59.02
+  },
+  {
+   "i": 36,
+   "text": "бутри",
+   "start": 59.02,
+   "end": 60.45
+  },
+  {
+   "i": 37,
+   "text": "мони",
+   "start": 60.45,
+   "end": 61.59
+  },
+  {
+   "i": 38,
+   "text": "он",
+   "start": 61.59,
+   "end": 62.17
+  },
+  {
+   "i": 39,
+   "text": "дэштат",
+   "start": 62.17,
+   "end": 63.94
+  },
+  {
+   "i": 40,
+   "text": "без",
+   "start": 63.94,
+   "end": 64.43
+  },
+  {
+   "i": 41,
+   "text": "понятия",
+   "start": 64.43,
+   "end": 65.57
+  },
+  {
+   "i": 42,
+   "text": "что",
+   "start": 65.57,
+   "end": 66.06
+  },
+  {
+   "i": 43,
+   "text": "это",
+   "start": 66.06,
+   "end": 66.55
+  },
+  {
+   "i": 44,
+   "text": "значит",
+   "start": 66.55,
+   "end": 67.58
+  },
+  {
+   "i": 45,
+   "text": "а",
+   "start": 67.58,
+   "end": 67.84
+  },
+  {
+   "i": 46,
+   "text": "это",
+   "start": 68.85,
+   "end": 69.84
+  },
+  {
+   "i": 47,
+   "text": "я",
+   "start": 69.84,
+   "end": 70.2
+  },
+  {
+   "i": 48,
+   "text": "знаю",
+   "start": 70.2,
+   "end": 70.58
+  },
+  {
+   "i": 49,
+   "text": "порол",
+   "start": 70.59,
+   "end": 72.79
+  },
+  {
+   "i": 50,
+   "text": "это",
+   "start": 72.79,
+   "end": 74.12
+  },
+  {
+   "i": 51,
+   "text": "маяк",
+   "start": 74.12,
+   "end": 75.9
+  },
+  {
+   "i": 52,
+   "text": "переводе",
+   "start": 75.9,
+   "end": 76.46
+  },
+  {
+   "i": 53,
+   "text": "переводе",
+   "start": 76.47,
+   "end": 82.34
+  }
+ ],
+ "dropped": [
+  {
+   "text": "сегодня",
+   "start": 27.77,
+   "end": 29.9,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.41
+  },
+  {
+   "text": "вот",
+   "start": 67.84,
+   "end": 68.85,
+   "reason": "no-speech-support",
+   "speech_overlap_s": 0.06
+  },
+  {
+   "text": "и",
+   "start": 82.36,
+   "end": 88.22,
+   "reason": "repeat-run>=8"
+  },
+  {
+   "text": "и",
+   "start": 88.22,
+   "end": 90.22,
+   "reason": "repeat-run>=8"
+  },
+  {
+   "text": "и",
+   "start": 90.22,
+   "end": 92.22,
+   "reason": "repeat-run>=8"
+  },
+  {
+   "text": "и",
+   "start": 92.22,
+   "end": 94.22,
+   "reason": "repeat-run>=8"
+  },
+  {
+   "text": "и",
+   "start": 94.22,
+   "end": 96.22,
+   "reason": "repeat-run>=8"
+  },
+  {
+   "text": "и",
+   "start": 96.22,
+   "end": 102.22,
+   "reason": "repeat-run>=8"
+  },
+  {
+   "text": "и",
+   "start": 102.22,
+   "end": 104.42,
+   "reason": "repeat-run>=8"
+  },
+  {
+   "text": "и",
+   "start": 104.42,
+   "end": 106.48,
+   "reason": "repeat-run>=8"
+  }
+ ],
+ "generated_at": "2026-12-28T18:21:08+00:00"
+}
