@@ -78,7 +78,9 @@ def call_deepseek(system: str, user: str, cfg: dict) -> tuple[dict, dict]:
     env_name = llm.get("api_key_env", "DEEPSEEK_API_KEY")
     key = os.environ.get(env_name)
     if not key:
-        raise SystemExit(f"[plan] не задан {env_name} — используй --no-llm и положи plan.json вручную")
+        raise SystemExit(
+            f"[plan] ПАУЗА: не задан {env_name} — без DeepSeek API не работаем (.clinerules §0.1). "
+            f"Сообщи пользователю и дождись ключа; ручной план — только по его явной команде.")
     url = llm["base_url"].rstrip("/") + "/chat/completions"
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     body = {"model": llm["model"], "messages": messages,
@@ -95,7 +97,11 @@ def call_deepseek(system: str, user: str, cfg: dict) -> tuple[dict, dict]:
             with urllib.request.urlopen(req, timeout=float(llm.get("timeout_s", 240))) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            raise SystemExit(f"[plan] DeepSeek HTTP {exc.code}: {exc.read().decode('utf-8', 'replace')[:500]}")
+            detail = exc.read().decode("utf-8", "replace")[:500]
+            raise SystemExit(
+                f"[plan] ПАУЗА: DeepSeek HTTP {exc.code}: {detail}\n"
+                f"  Без DeepSeek API не работаем (.clinerules §0.1): сообщи пользователю ошибку и дождись "
+                f"валидного ключа. План руками не пишем, validate/export не запускаем.")
         content = payload["choices"][0]["message"]["content"]
         usage = payload.get("usage", {})
         usage["elapsed_s"] = round(time.time() - t0, 1)
@@ -109,7 +115,9 @@ def call_deepseek(system: str, user: str, cfg: dict) -> tuple[dict, dict]:
                 {"role": "assistant", "content": content},
                 {"role": "user", "content": f"Это не валидный JSON ({exc}). Верни ТОЛЬКО JSON-объект плана без пояснений."},
             ]
-    raise SystemExit(f"[plan] DeepSeek вернул невалидный JSON дважды: {last_err}")
+    raise SystemExit(
+        f"[plan] ПАУЗА: DeepSeek вернул невалидный JSON дважды: {last_err}\n"
+        f"  Сообщи пользователю и дождись решения (.clinerules §0.1).")
 
 def run_step(script: str, args: list, log_fh) -> int:
     cmd = [sys.executable, str(C.SCRIPTS_DIR / script)] + [str(a) for a in args]
@@ -144,8 +152,9 @@ def step_plan(episode: str, dirs: dict, cfg: dict, force: bool, no_llm: bool, lo
     C.write_text(dirs["plan"] / "prompt.txt", system + "\n\n---\n\n" + user, backup=False)
     C.log(f"[plan] промпт: {C.rel(dirs['plan'] / 'prompt.txt')} ({len(system) + len(user)} символов)")
     if no_llm:
-        msg = (f"[plan] --no-llm: положи plan.json в episodes/{episode}/plan/ и запусти "
-               f"run_pipeline.py {episode} --steps validate,export")
+        msg = (f"[plan] ПАУЗА: --no-llm — план пишется руками в episodes/{episode}/plan/plan.json, затем "
+               f"run_pipeline.py {episode} --steps validate,export (допустимо только по явной команде "
+               f"пользователя, .clinerules §0.1)")
         C.log(msg)
         log_fh.write(msg + "\n")
         return 3
@@ -255,7 +264,8 @@ def main() -> int:
                 code = run_step("to_fcpxml.py", [episode], log_fh)
             if code != 0:
                 if code == 3:
-                    C.log("[pipeline] шаг plan ждёт plan/plan.json — пайплайн приостановлен")
+                    C.log("[pipeline] ПАУЗА: шаг plan ждёт DeepSeek (без API не работаем, §0.1) — "
+                          "сообщи пользователю, дальше не идём")
                     break
                 overall = code
                 msg = f"[pipeline] шаг {step} вернул {code} — останов"

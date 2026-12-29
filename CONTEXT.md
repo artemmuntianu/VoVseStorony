@@ -15,7 +15,7 @@
 | ffmpeg | 9.1 full_build (libx264, aac, lavfi) |
 | ASR | **Vibe 3.2.2** → `%LOCALAPPDATA%\vibe\vibe-server.exe` v0.6.10 (whisper.cpp/Vulkan), модель `ggml-large-v3-turbo.bin` 1.51 GB в `%LOCALAPPDATA%\github.com.thewh1teagle.vibe\` |
 | VAD | `tooling/models/ggml-silero-vad.bin` (silero v6.2.0, ggml, 885 КБ) — подключается автоматически |
-| LLM | DeepSeek API (`DEEPSEEK_API_KEY`), модель `deepseek-chat`; один вызов на выпуск |
+| LLM | DeepSeek API (`DEEPSEEK_API_KEY`), модель `deepseek-chat`; один вызов на выпуск. **Обязателен:** нет ключа / 401 → шаг `plan` на паузе (`.clinerules` §0.1), план руками не пишем |
 
 ## Карта папок
 ```

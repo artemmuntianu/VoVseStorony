@@ -23,6 +23,7 @@ prep → transcribe → digest → plan(LLM) → validate(snap) → export(FCPXM
 ```
 
 Запуск: `python skills/video-edit/scripts/run_pipeline.py <id> [--steps ...] [--force] [--no-llm]`.
+Без DeepSeek API пайплайн останавливается на шаге `plan` (см. правило 12 ниже).
 
 ## Правила, которые не обсуждаются
 1. **Исходники не меняем.** `media/raw/**` — read-only. Все артефакты — в `episodes/<id>/`.
@@ -40,6 +41,10 @@ prep → transcribe → digest → plan(LLM) → validate(snap) → export(FCPXM
 11. **Визуальный отсмотр — только по прокси** (`episodes/<id>/proxy/*_480p.mp4` + `proxy/sheets/*.jpg`).
     Прокси нет — сначала `make_proxies.py <episode> --sheets`, потом смотреть. Исходники в `media/raw/**`
     для просмотра не открывать; в план/экспорт идут только они (никогда не прокси).
+12. **Без DeepSeek API не работаем.** План резов делает только LLM (шаг `plan`). Нет ключа / HTTP 401 /
+    таймаут / лимит / дважды невалидный JSON → **пауза**: сообщить пользователю ошибку и ждать;
+    не писать `plan.json` руками, не запускать `validate`/`export`/черновик, не использовать `--no-llm`.
+    Ручной план — только по явной команде пользователя. Проверка ключа: `check_setup.py` (GET /models).
 
 ## Артефакты выпуска
 | Файл | Что |

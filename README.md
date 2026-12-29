@@ -38,12 +38,15 @@ python skills/video-edit/scripts/make_proxies.py <episode_id> --sheets
 # 2. Полный пайплайн выпуска
 python skills/video-edit/scripts/run_pipeline.py <episode_id>
 #    setup → prep → transcribe → digest → plan → validate → export
-#    флаги: --steps prep,digest   --force   --no-llm
+#    флаги: --steps prep,digest   --force   --no-llm (только по явной команде пользователя)
 ```
 
-Без ключа DeepSeek: `run_pipeline.py <episode_id> --no-llm --steps prep,transcribe,digest`, затем
-`plan/plan.json` пишется вручную (схема — `skills/video-edit/schema.edit-plan.json`), и запускается
-`--steps validate,export`.
+**DeepSeek API обязателен.** Шаг `plan` делает один вызов LLM; без валидного ключа выпуск не собирается.
+Если ключа нет, он отклонён (HTTP 401/403), таймаут или лимит — пайплайн печатает `[plan] ПАУЗА: …`
+и останавливается; агент обязан сообщить пользователю ошибку и ждать (`.clinerules` §0.1).
+Проверить ключ: `python skills/video-edit/scripts/check_setup.py` (делает GET `/models`).
+Ручной `plan/plan.json` (схема — `skills/video-edit/schema.edit-plan.json`) — только по явной команде
+пользователя, флаг `--no-llm`.
 
 ## Структура репозитория
 
