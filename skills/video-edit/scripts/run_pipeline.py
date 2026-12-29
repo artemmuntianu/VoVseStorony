@@ -29,7 +29,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _common as C  # noqa: E402
 
-STEPS = ["setup", "prep", "transcribe", "digest", "plan", "validate", "cards", "export"]
+STEPS = ["setup", "prep", "transcribe", "digest", "brainstorm", "plan", "validate", "cards", "export",
+         "resolve"]
 VIDEO_EXT = (".mp4", ".mov", ".m4v", ".mkv", ".webm")
 DIGEST_COLS = 8
 PROMPT_FILE = C.ROOT / "tooling" / "prompts" / "deepseek_cut_plan.md"
@@ -41,6 +42,62 @@ def extract_system_prompt() -> str:
     if not m:
         raise SystemExit(f"[plan] не найден блок «## СИСТЕМНЫЙ ПРОМПТ» в {PROMPT_FILE}")
     return m.group(1).strip()
+
+
+def brief_text(dirs: dict) -> str:
+    p = Path(dirs["base"]) / "brief.md"
+    return p.read_text(encoding="utf-8") if p.exists() else ""
+
+
+def director_notes_block(dirs: dict) -> str:
+    """DIRECTOR_NOTES: редакторские указания из brief.md (must-keep / must-cut / заметки режиссёра)."""
+    text = brief_text(dirs)
+    keys = ("что не трогать", "must-keep", "must keep", "что резать", "must-cut", "must cut",
+            "заметки режиссёра", "director")
+    out: list[str] = []
+    take = False
+    for line in text.splitlines():
+        low = line.lower()
+        if line.startswith("## "):
+            take = any(k in low for k in keys)
+            if take:
+                out.append(line.strip())
+            continue
+        if take:
+            out.append(line.rstrip())
+    body = "\n".join(out).strip()
+    if not body:
+        return "DIRECTOR_NOTES: (нет — работай по общим правилам)"
+    return ("DIRECTOR_NOTES (указания режиссёра — выполняй в первую очередь, они важнее общих эвристик):\n"
+            + body)
+
+
+def target_duration_s(dirs: dict) -> float | None:
+    """Целевой хронометраж из brief.md: `target_duration_min: 18` (или `target_duration_s: 1080`)."""
+    for line in brief_text(dirs).splitlines():
+        m = re.match(r"\s*target_duration_min\s*:\s*([0-9.]+)", line)
+        if m:
+            return float(m.group(1)) * 60.0
+        m = re.match(r"\s*target_duration_s\s*:\s*([0-9.]+)", line)
+        if m:
+            return float(m.group(1))
+    return None
+
+
+def broll_catalog_block(dirs: dict) -> str:
+    """BROLL_CATALOG: атмосферные отрезки исходников (digest kind=broll_candidate) для вставок."""
+    rows: list[str] = []
+    for r in digest_rows(dirs):
+        if r["kind"] != "broll_candidate":
+            continue
+        amb = ""
+        m = re.search(r"(-?\d+(?:\.\d+)?)\s*dB", r.get("text") or "")
+        if m:
+            amb = f", эмбиент {m.group(1)} dB"
+        rows.append(f"{r['clip']} {r['in']:.2f}–{r['out']:.2f} ({r['out'] - r['in']:.1f} с{amb})")
+    head = ("BROLL_CATALOG (атмосфера без речи из исходников; ставится вставкой "
+            "broll_inserts{file: <ключ клипа>, in, out, after{clip,t}}):")
+    return head + "\n" + ("\n".join(rows) if rows else "(нет атмосферных отрезков)")
 
 
 def assets_block(cfg: dict) -> str:
@@ -103,6 +160,27 @@ def fact_pack_block(dirs: dict) -> str:
         return "FACT_PACK: (нет — карточки fact_cards не делай)"
     text = p.read_text(encoding="utf-8").strip()
     return "FACT_PACK:\n" + text if text else "FACT_PACK: (нет — карточки fact_cards не делай)"
+
+
+def brainstorm_block(dirs: dict, limit: int = 30) -> str:
+    """BRAINSTORM_IDEAS: идеи 3 раундов брейншторма (plan/brainstorm.json) — что реализовать в плане."""
+    doc = C.read_json(dirs["plan"] / "brainstorm.json", {}) or {}
+    ideas = doc.get("all_ideas") or []
+    if not ideas:
+        return ("BRAINSTORM_IDEAS: (нет — plan/brainstorm.json не найден; работай по общим правилам)")
+    prio = {"high": 0, "medium": 1, "low": 2}
+    ideas = sorted(ideas, key=lambda i: (prio.get(str(i.get("priority")), 1), str(i.get("id"))))[:limit]
+    lines = ["BRAINSTORM_IDEAS (идеи креативного директора — реализуй МАКСИМУМ в плане; поле `plan_fields`",
+             "подсказывает, какие поля менять; если идея противоречит CUTTABLE/лимитам — пропусти её):"]
+    for i in ideas:
+        fields = "/".join(i.get("plan_fields") or [])
+        lines.append(f"- [{i.get('priority')}] {i.get('id')} {i.get('title')}" +
+                     (f" ({fields})" if fields else ""))
+        if i.get("what"):
+            lines.append(f"    что: {i['what']}")
+        if i.get("why"):
+            lines.append(f"    зачем: {i['why']}")
+    return "\n".join(lines)
 
 
 def digest_rows(dirs: dict) -> list[dict]:
@@ -187,6 +265,7 @@ def build_user_prompt(episode: str, dirs: dict, cfg: dict) -> str:
     flags = cuttable_map(dirs, cfg)
     digest = digest_block(dirs, flags)
     meta = C.read_json(dirs["transcript"] / "digest.meta.json", {}) or {}
+    target = target_duration_s(dirs)
     return (
         f"episode: {episode}\n"
         f"mode: {params['mode']}\n"
@@ -199,9 +278,13 @@ def build_user_prompt(episode: str, dirs: dict, cfg: dict) -> str:
         f"fps: {cfg.get('episode_defaults', {}).get('fps', 30)}\n"
         f"clips: {len(meta.get('clips') or [])}, total_speech_s: {meta.get('speech_s')}, "
         f"total_duration_s: {meta.get('total_duration_s')}\n"
+        f"target_duration_s: {f'{target:.0f}' if target else '— (не задан)'}\n"
         f"plan_version: 1.1\n\n"
+        f"{director_notes_block(dirs)}\n\n"
+        f"{brainstorm_block(dirs)}\n\n"
         f"{assets_block(cfg)}\n\n"
         f"{fact_pack_block(dirs)}\n\n"
+        f"{broll_catalog_block(dirs)}\n\n"
         f"{cuttable_block(dirs, cfg, flags)}\n\n"
         f"digest.tsv (столбец cut = где можно резать: BA / B- / -A / --):\n{digest}\n"
         f"Верни только JSON-объект плана версии 1.1."
@@ -409,6 +492,8 @@ def main() -> int:
                 code = run_step("transcribe.py", a, log_fh)
             elif step == "digest":
                 code = run_step("build_digest.py", [episode], log_fh)
+            elif step == "brainstorm":
+                code = run_step("brainstorm.py", [episode] + (["--force"] if force else []), log_fh)
             elif step == "plan":
                 code = step_plan(episode, dirs, cfg, force, no_llm, log_fh)
             elif step == "validate":
@@ -422,6 +507,8 @@ def main() -> int:
                 code = run_step("make_cards.py", [episode], log_fh)
             elif step == "export":
                 code = run_step("to_fcpxml.py", [episode], log_fh)
+            elif step == "resolve":
+                code = run_step("to_resolve.py", [episode], log_fh)
             if code != 0:
                 if code == 3:
                     C.log("[pipeline] ПАУЗА: шаг plan ждёт DeepSeek (без API не работаем, §0.1) — "

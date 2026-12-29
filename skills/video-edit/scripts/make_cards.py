@@ -75,19 +75,59 @@ def _write_text(p: Path, text: str) -> None:
         fh.write(text)
 
 
-def render_card(card: dict, cards_dir: Path, ccfg: dict, log=None) -> Path:
+def bg_frame(card: dict, cards_dir: Path, ccfg: dict, proxies: dict | None,
+             log=None) -> Path | None:
+    """Размытый кадр-фон для карточки: кадр из 480p-прокси клипа-анкора.
+
+    Правило §0.7: картинку берём только с прокси (не с 4K-исходника). Нет прокси —
+    возвращаем None, карточка рисуется на однотонном фоне (как раньше).
+    `proxies` — {ключ клипа: путь к <key>_480p.mp4} (имя прокси — по proxy_key).
+    """
+    log = log or C.log
+    if not proxies:
+        return None
+    clip = str(card.get("after_clip") or "")
+    proxy = Path(proxies.get(clip) or "")
+    if not clip or not str(proxy) or not proxy.exists():
+        return None
+    cid = str(card.get("id") or "card")
+    W, H = int(ccfg["width"]), int(ccfg["height"])
+    t = float(card.get("after_t_snapped") if card.get("after_t_snapped") is not None
+              else card.get("after_t") or 0.0)
+    out = cards_dir / "_text" / f"{cid}_bg.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    blur = int(ccfg.get("bg_blur", 18))
+    bright = float(ccfg.get("bg_brightness", -0.22))
+    vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+          f"boxblur={blur}:2,eq=brightness={bright}:saturation=0.85")
+    cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
+           "-ss", f"{max(0.0, t):.3f}", "-i", str(proxy), "-frames:v", "1", "-update", "1",
+           "-vf", vf, str(out)]
+    cp = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if cp.returncode != 0 or not out.exists():
+        log(f"[cards] ⚠️ {cid}: фон-кадр не сделан ({(cp.stderr or '').strip()[:160]})")
+        return None
+    return out
+
+
+def render_card(card: dict, cards_dir: Path, ccfg: dict, log=None,
+                proxies: dict | None = None) -> Path:
     log = log or C.log
     W, H = int(ccfg["width"]), int(ccfg["height"])
     cid = str(card.get("id") or "card")
+    style = str(card.get("style") or "fact").lower()
     title = str(card.get("title") or "").strip()
-    lines = wrap_text(card.get("text") or "", 46)
+    wrap_w = 30 if style == "place" else 46
+    lines = wrap_text(card.get("text") or "", wrap_w)
     source = str(card.get("source") or "").strip()
     footer = str(ccfg.get("footer") or "").strip()
+    bg_img = bg_frame(card, cards_dir, ccfg, proxies, log) if ccfg.get("bg_from_frame", True) else None
 
     # кегль подбираем так, чтобы блок текста влез над футером
-    title_h = 120 if title else 0
-    body_fs, line_h = 60, 80
-    for fs in (60, 54, 48, 42):
+    title_fs = 112 if style == "place" else 86
+    title_h = int(title_fs * 1.45) if title else 0
+    body_fs, line_h = (46, 64) if style == "place" else (60, 80)
+    for fs in ((46, 42, 38) if style == "place" else (60, 54, 48, 42)):
         body_fs = fs
         line_h = int(body_fs * 1.34)
         if title_h + line_h * len(lines) <= H - 330:
@@ -98,17 +138,25 @@ def render_card(card: dict, cards_dir: Path, ccfg: dict, log=None) -> Path:
     tmp = cards_dir / "_text"
     tmp.mkdir(parents=True, exist_ok=True)
     _write_text(tmp / f"{cid}_body.txt", "\n".join(lines))
-    parts = [
-        f"drawbox=x=0:y=0:w={W}:h={H}:color={ccfg['bg']}:t=fill",
-        f"drawbox=x=0:y=0:w=16:h={H}:color={ccfg['accent']}:t=fill",
-        f"drawbox=x=140:y={y0 + block_h + 60}:w=160:h=6:color={ccfg['accent']}:t=fill",
-    ]
+    if bg_img is not None:
+        # фон-кадр уже затемнён и размыт — кладём полупрозрачную шторку под текст
+        parts = [
+            f"drawbox=x=0:y=0:w={W}:h={H}:color=black@{float(ccfg.get('scrim', 0.30)):.2f}:t=fill",
+            f"drawbox=x=0:y=0:w=16:h={H}:color={ccfg['accent']}:t=fill",
+            f"drawbox=x=140:y={y0 + block_h + 60}:w=160:h=6:color={ccfg['accent']}:t=fill",
+        ]
+    else:
+        parts = [
+            f"drawbox=x=0:y=0:w={W}:h={H}:color={ccfg['bg']}:t=fill",
+            f"drawbox=x=0:y=0:w=16:h={H}:color={ccfg['accent']}:t=fill",
+            f"drawbox=x=140:y={y0 + block_h + 60}:w=160:h=6:color={ccfg['accent']}:t=fill",
+        ]
     fb = _fg(_font(str(ccfg.get("font_bold")), FALLBACK_FONTS_BOLD))
     fr = _fg(_font(str(ccfg.get("font")), FALLBACK_FONTS_REG))
     if title:
         _write_text(tmp / f"{cid}_title.txt", title)
         parts.append(
-            f"drawtext=fontfile='{fb}':textfile=_text/{cid}_title.txt:fontsize=86:"
+            f"drawtext=fontfile='{fb}':textfile=_text/{cid}_title.txt:fontsize={title_fs}:"
             f"fontcolor={ccfg['title_color']}:x=140:y={y0}")
     parts.append(
         f"drawtext=fontfile='{fr}':textfile=_text/{cid}_body.txt:fontsize={body_fs}:"
@@ -125,9 +173,10 @@ def render_card(card: dict, cards_dir: Path, ccfg: dict, log=None) -> Path:
             f"fontcolor={ccfg['muted']}:x=w-tw-140:y={H - 92}")
 
     out = cards_dir / f"{cid}.png"
+    src_in = (["-i", f"_text/{bg_img.name}"] if bg_img is not None
+              else ["-f", "lavfi", "-i", f"color=c={ccfg['bg']}:s={W}x{H}"])
     cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
-           "-f", "lavfi", "-i", f"color=c={ccfg['bg']}:s={W}x{H}",
-           "-vf", ",".join(parts), "-frames:v", "1", "-update", "1", out.name]
+           *src_in, "-vf", ",".join(parts), "-frames:v", "1", "-update", "1", out.name]
     t0 = time.time()
     cp = subprocess.run(cmd, cwd=str(cards_dir), capture_output=True, text=True,
                         encoding="utf-8", errors="replace")
@@ -136,6 +185,21 @@ def render_card(card: dict, cards_dir: Path, ccfg: dict, log=None) -> Path:
     else:
         log(f"[cards] {cid}: {out.name} ({out.stat().st_size // 1024} КБ, "
             f"{time.time() - t0:.1f} с, строк {len(lines)})")
+    # mp4-дубль: DaVinci Resolve не импортирует PNG скриптовым ImportMedia, а видео берёт
+    # (тот же кадр, длительность = duration_s + запас)
+    if out.exists():
+        dur = float(card.get("duration_s") or 3.0)
+        mp4 = cards_dir / f"{cid}.mp4"
+        cmd2 = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
+                "-loop", "1", "-t", f"{dur + 0.2:.3f}", "-i", out.name,
+                "-r", "30000/1001", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                "-pix_fmt", "yuv420p", "-an", mp4.name]
+        cp2 = subprocess.run(cmd2, cwd=str(cards_dir), capture_output=True, text=True,
+                             encoding="utf-8", errors="replace")
+        if cp2.returncode != 0 or not mp4.exists():
+            log(f"[cards] ⚠️ {cid}: mp4 не собран ({cp2.returncode}): {(cp2.stderr or '').strip()[:200]}")
+        else:
+            log(f"[cards] {cid}: {mp4.name} ({mp4.stat().st_size // 1024} КБ, {dur:.1f} с)")
     return out
 
 
@@ -158,15 +222,27 @@ def main() -> int:
     cards_dir.mkdir(parents=True, exist_ok=True)
     ccfg = dict(DEFAULTS)
     ccfg.update(((cfg.get("fx") or {}).get("cards") or {}))
+    proxy_dir = Path(dirs["base"]) / "proxy"
+    proxies: dict[str, Path] = {}
+    try:
+        from make_proxies import proxy_key  # noqa: PLC0415
+    except Exception:  # noqa: BLE001
+        proxy_key = None  # type: ignore[assignment]
+    if proxy_key is not None:
+        for s in (res.get("sources") or []):
+            p = proxy_dir / f"{proxy_key(str(s.get('name') or ''))}_480p.mp4"
+            if p.exists():
+                proxies[str(s.get("key"))] = p
     t0 = time.time()
     done, missing = [], []
     for card in cards:
         cid = str(card.get("id"))
         out = cards_dir / f"{cid}.png"
-        if out.exists() and not force and out.stat().st_size > 5000:
+        mp4 = cards_dir / f"{cid}.mp4"
+        if out.exists() and mp4.exists() and not force and out.stat().st_size > 5000:
             done.append(cid)
             continue
-        render_card(card, cards_dir, ccfg)
+        render_card(card, cards_dir, ccfg, proxies=proxies)
         if out.exists():
             done.append(cid)
         else:

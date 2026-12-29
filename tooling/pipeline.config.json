@@ -168,5 +168,23 @@
       "font": "C:/Windows/Fonts/segoeui.ttf",
       "footer": "Во Все Стороны"
     }
+  },
+  "resolve": {
+    "enabled": true,
+    "exe": "D:/Program Files/Blackmagic Design/DaVinci Resolve/Resolve.exe",
+    "script_api": "C:/ProgramData/Blackmagic Design/DaVinci Resolve/Support/Developer/Scripting",
+    "script_lib": "D:/Program Files/Blackmagic Design/DaVinci Resolve/fusionscript.dll",
+    "project_suffix": " — modern cut",
+    "transition": {
+      "enabled": true,
+      "type": "Cross Dissolve",
+      "category": "simple",
+      "duration_frames": 12,
+      "min_item_frames": 24,
+      "max_count": 16
+    },
+    "markers": true,
+    "auto_launch": true,
+    "timeout_s": 240
   }
 }

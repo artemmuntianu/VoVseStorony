@@ -148,7 +148,10 @@ DeepSeek решает ВЕСЬ монтаж: резы, b-roll, музыку, SFX
 ```
 python skills/video-edit/scripts/run_pipeline.py <episode_id>
 ```
-Шаги: `setup → prep → transcribe → digest → plan → validate → cards → export`.
+Шаги: `setup → prep → transcribe → digest → brainstorm → plan → validate → cards → export → resolve`.
+`brainstorm` — опциональный креативный шаг (3 вызова DeepSeek: структура/визуал/звук, `plan/brainstorm.json`);
+запускать только по явной просьбе пользователя («сделай брейншторм / сделай интереснее»). `resolve` — нативный
+`.drp`: `to_resolve.py --emit-lua` кладёт скрипт в меню Resolve, пользователь жмёт пункт меню (см. SKILL.md).
 Флаг `--steps prep,digest` — выборочно. `--force` — переделать. `--no-llm` — **только по явной команде
 пользователя** (по умолчанию не использовать: без DeepSeek план не пишем, см. §0.1).
 

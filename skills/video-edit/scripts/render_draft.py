@@ -193,7 +193,7 @@ def run(episode: str, height: int | None, crf: int, preset: str, out_arg: str | 
     fx_idx: list[int] = []
     fx_files: dict = {}
     if use_audio_fx:
-        for name in (f"{episode}_music_bed.wav", f"{episode}_sfx.wav"):
+        for name in (f"{episode}_music_bed.wav", f"{episode}_ambience.wav", f"{episode}_sfx.wav"):
             p = dirs["export"] / name
             if p.exists():
                 inputs += ["-i", p.as_posix()]

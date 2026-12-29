@@ -19,7 +19,8 @@ allowed-tools: Bash(python:*) Bash(ffmpeg:*) Bash(ffprobe:*) Read Write Edit
 Один выпуск = папка `episodes/<id>/`. Пайплайн превращает сырые 4K-клипы в **таймлайн для Resolve**:
 
 ```
-prep → transcribe → digest → plan(LLM) → validate(snap) → cards(PNG-титры) → export(FCPXML + SRT + manifest)
+prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) → validate(snap) → cards(PNG-титры)
+     → export(FCPXML + SRT + manifest + FX-звук) → resolve(Lua-сборка .drp внутри Resolve)
 ```
 
 **Роли (с v1.1):** DeepSeek — монтажёр (резы, b-roll, музыка, SFX, пуш-ины, вставки, карточки с фактами,
@@ -84,6 +85,7 @@ prep → transcribe → digest → plan(LLM) → validate(snap) → cards(PNG-т
 | `prep_audio.py` | WAV 16 кГц, 10-мс RMS, порог p10/p90, речь, тихие окна, LUFS | `--clip`, `--recompute`, `--no-wav` |
 | `transcribe.py` | локальный ASR (Vibe CLI / faster-whisper), фильтр галлюцинаций | `--backend`, `--clip`, `--gpu-device`, `--no-gpu`, `--vad-model`, `--import-words`, `--no-drop` |
 | `build_digest.py` | сжатый TSV-индекс для LLM | `--max-chars` |
+| `brainstorm.py` | **3 раунда брейншторма LLM** (структура / визуал / звук) → `plan/brainstorm.json|md`; идеи уходят в промпт `plan` блоком `BRAINSTORM_IDEAS` | `--rounds N`, `--force` |
 | `validate_plan.py` | схема + snap к тишине + анти-«пылесос» | `--fix`, `--mode`, `--plan` |
 | `make_cards.py` | карточки с фактами (`fact_cards`) → PNG 1920x1080 в `cards/` | `--force` |
 | `to_fcpxml.py` | FCPXML 1.9 + SRT + manifest + маркеры + FX-слой | `--resolved`, `--out` |
@@ -113,7 +115,14 @@ prep → transcribe → digest → plan(LLM) → validate(snap) → cards(PNG-т
 - Анти-«пылесос» — по удалённым **словам** (≤ 35 %). Хронометраж b-roll можно сокращать свободно:
   клип без речи (60–100 с) → один рез `tech`, оставляющий 5–10 с (правило есть в промпте DeepSeek).
 - Рез «в край» клипа (start ≤ 0.15 с / end в 0.15 с от конца) тишины не требует.
+- **Фолбэк границ, когда тишины нет** (шумные клипы): (1) пауза между словами Whisper (`word_gap_snap`,
+  ±`snap_search_ms`); (2) для речи в сплошном шуме — граница слова (`word_edge_snap`); (3) `kind: tech`
+  по окну, где **нет речевых строк digest** (ветер/шум/запас b-roll/целый дубль-клип) — границы берутся как
+  есть, без требования тишины. Всё это пишется в `warnings`, статус остаётся `ok`/`snapped`.
+- `tech`-рез не проверяется на покрытие `evidence` (это техбрак: хвост ветра, лишний клип, запас b-roll).
 - Пересекающиеся резы сливаются (`--fix`), кусок < 0.6 с без речи втягивается в соседний рез.
+- Анкор вставки/карточки подтягивается к ближайшему тихому окну в радиусе 4 с (`after_t_snapped`),
+  чтобы разрез куска не пришёлся на середину слова.
 
 ## План монтажа v1.1 (LLM — монтажёр)
 
@@ -122,12 +131,13 @@ prep → transcribe → digest → plan(LLM) → validate(snap) → cards(PNG-т
 
 | Поле | Что | Проверки |
 |---|---|---|
-| `hook` | крючок (cold open): кусок речи 1.5–12 с в начало таймлайна, материал остаётся и на месте | клип из audio_index, окно внутри клипа, длина 1.5–12 с |
+| `hook` | крючок (cold open): кусок речи 1.5–15 с в начало таймлайна, материал остаётся и на месте | клип из audio_index, окно внутри клипа, длина 1.5–15 с |
 | `music` | `track` из `tooling/assets.json → music`, `gain_db` −36…−8, `duck_depth_db` 0…18, `fade_in/out_s` 0…8 | файл существует, трек в списке, диапазоны |
+| `ambience` | `{clip, start, end, gain_db, duck_depth_db, fade_in/out_s}` — эмбиент-подложка из атмосферного отрезка исходника (`BROLL_CATALOG`); `gain_db` = **целевой RMS** подложки в dBFS (−44…−16) | клип из audio_index, отрезок 2–60 с внутри клипа, диапазоны |
 | `sfx_cues` | `{clip, t(clip-time), kind: whoosh\|pop\|ding, gain_db}` | клип/t в пределах клипа, kind из списка, ≤ 40 шт. |
 | `zoom` | `{clip, start, end, scale 1.0–1.25}` — окно пуш-ина | окно внутри клипа, ≤ 30 шт. |
-| `broll_inserts` | `{id, file (media/broll), in, out, after{clip,t}}` — внешние вставки | файл есть и видео, отрезок 0.4–15 с в границах файла |
-| `fact_cards` | `{id, title, text ≤ 220, duration_s 1.5–6, after{clip,t}, source}` — титры на весь кадр | id уникальны, текст/длительность, anchor внутри клипа |
+| `broll_inserts` | `{id, file, in, out, after{clip,t}}` — `file` = файл `media/broll` **или ключ клипа выпуска** (`BROLL_CATALOG`) — вставка из исходника | файл существует и видео, отрезок 0.4–15 с в границах файла, anchor внутри клипа |
+| `fact_cards` | `{id, style: fact\|place, title, text ≤ 220, duration_s 1.5–6, after{clip,t}, source}` — титры на весь кадр (фон — размытый кадр из прокси клипа-анкора) | id уникальны, текст/длительность, anchor внутри клипа |
 | `brand.end_card` | `{asset (media/brand), duration_s}` — финальная картинка | только файлы из `assets.json → brand` (CTA-оверлей shorts — нельзя) |
 
 Поведение:
@@ -165,6 +175,38 @@ VAD-привязку таймкодов (слова растягиваются �
 B-roll — `<marker>` внутри `asset-clip` + дубль в `export/markers.csv`.
 Громкость: целевые −14 LUFS / true peak ≤ −1.5 dBTP — доводится в Resolve (в FCPXML не задаётся).
 
+## Нативный проект Resolve (`.drp`) — `to_resolve.py`
+
+Внешний скриптовый API в **бесплатной** Resolve закрыт (`scriptapp` → nil из системного Python,
+`ResolvePython.exe`/`fuscript.exe` тоже), поэтому проект собирается **скриптом внутри Resolve**:
+
+1. `python skills/video-edit/scripts/to_resolve.py <episode> --emit-lua` — генерирует
+   `export/resolve_build.lua` и кладёт копию в меню `Workspace → Scripts → Utility → vovs_build_<episode>`
+   (положить в `%APPDATA%/Blackmagic Design/DaVinci Resolve/Support/Fusion/Scripts/Utility`).
+2. В Resolve: **перезапустить Resolve** (меню читается на старте) → нажать пункт меню. Скрипт создаёт
+   проект/таймлайн, импортирует медиа, ставит 42 сегмента на V1 (видео+звук клипа на A1), подложки на
+   A2 (музыка) / A3 (SFX/эмбиент) с `recordFrame=0`, растворения `Cross Dissolve` на входе/выходе карточек
+   и маркеры b-roll, затем `SaveProject` + `ExportProject` → `media/resolve/<episode>.drp`.
+3. Телеметрия — файлы-«крошки» в `C:/Temp/vovs_build/bc_*.drp` (`bc_05_clips_32_of_32_v1_32_miss0`,
+   `bc_06_beds_2_a2_1_st0_0`, `bc_08_tr6_mk13_mem13`, `bc_09_reopen_mk13`): по имени видно, до какого шага
+   дошёл скрипт и с какими числами (`print` из Lua до Console в этой сборке не доходит, `io`/`dofile` в
+   песочнице нет).
+
+Грабли, проверенные на Resolve 21.2.1 (free):
+- **`AppendToTimeline` без `recordFrame`** дописывает клип в конец таймлайна → подложки надо ставить с
+  `recordFrame=0`, иначе музыка/SFX уезжают «после видео».
+- **Клипы без `mediaType`** тянут и видео (V1), и звук клипа (A1); `mediaType=1` — только видео (звук теряется).
+- **Картинки (PNG/JPEG)**: `ImportMedia` не берёт PNG, а JPEG даёт «стандартную длительность проекта» (5 с)
+  вместо нашей. Поэтому все стоп-кадры идут mp4-дублями (`cards/<id>_resolve.mp4`, `cards/logo-2_resolve.mp4`)
+  длины «кадров куска + 2×15 кадров хендлов»; кусок берётся с `src_in=15`.
+- **`AddTransition`** требует запаса исходника с обеих сторон склейки — поэтому растворения ставятся только
+  на карточках (у них есть хендлы) и на склейках, где хендлы посчитаны (`transition_candidates`).
+- **Маркеры**: `Timeline:AddMarker` работает и переживает `SaveProject` + `LoadProject` (после переоткрытия
+  `GetMarkers()` отдаёт 13), но в экспортированный `.drp` они **не попадают** (проверено разбором zip:
+  в `SeqContainer/*.xml` нет ни текста, ни zlib-блобов с именами). Поэтому: b-roll-сегменты дополнительно
+  красятся синим (`SetClipColor("Blue")`, 6 клипов), а дубль маркеров лежит в `export/markers.csv`.
+- `GetMediaFilePath()` после импорта возвращает пусто → поиск медиа идёт по имени (`GetClipList()`).
+
 ## FX-слой (как в лайфстайл-влогах) — `cfg["fx"]`
 
 Делается на шаге `export` (в `to_fcpxml.py`), настраивается в `tooling/pipeline.config.json → "fx"`.
@@ -174,6 +216,7 @@ B-roll — `<marker>` внутри `asset-clip` + дубль в `export/markers.
 |---|---|---|
 | **Пуш-ин на b-roll** | FCPXML | `<adjust-transform scale="1.06"/>` внутри `asset-clip` (после `<marker>`) для сегментов, где b-roll покрывает ≥ `min_overlap` (0.6) и длина ≥ `min_seg_s` (1.0 с). Только статичный scale — без keyframes (надёжнее импорт) |
 | **Музыкальная подложка** | `export/<id>_music_bed.wav` | трек из `media/music`, встык с кроссфейдом 0.6 с, `gain_db` (−18), fade in 1.5 с / out 2.5 с, **дакинг** под речь −7 дБ по словам Whisper (attack 0.15 / release 0.45 с) |
+| **Эмбиент-подложка** | `export/<id>_ambience.wav` | отрезок реального шума из исходника (`plan.ambience`: клип + `start`–`end`), нормируется по RMS к `gain_db` (целевой RMS подложки, дБFS), зацикливается с кроссфейдом 1.2 с, дакинг под речь `duck_depth_db`, фейды 1.5/2.5 с |
 | **SFX** | `export/<id>_sfx.wav` + `export/sfx/*.wav` | синтез «с нуля» (numpy, без чужих сэмплов): `whoosh` на смене исходника (за 0.2 с до стыка, не чаще `min_gap_s`, максимум `max_whooshes`), `pop` на старте, `ding` — по ручным cue |
 | **Ручные акценты** | `episodes/<id>/fx.json` | `{"sfx_cues": [{"t": 812.0, "kind": "ding", "gain_db": -14}]}` — таймкод в секундах таймлайна |
 

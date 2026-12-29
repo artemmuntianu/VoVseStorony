@@ -1,16 +1,16 @@
 {
  "episode": "2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana",
- "generated_at": "2026-12-29T16:13:02+00:00",
+ "generated_at": "2026-12-29T18:05:05+00:00",
  "count": 3,
  "rendered": [
   "f01",
-  "f02",
-  "f03"
+  "p01",
+  "f02"
  ],
  "failed": [],
  "size": [
   1920,
   1080
  ],
- "elapsed_s": 0.4
+ "elapsed_s": 3.3
 }

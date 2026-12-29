@@ -538,7 +538,7 @@ def main() -> int:
                                "scale": next(iter(zooms.values()), None),
                                "segments": [{"clip": k[0], "a": k[1], "b": k[2], "scale": v}
                                             for k, v in zooms.items()]}}
-    plan_extras = {k: res.get(k) for k in ("hook", "music", "sfx_cues", "zoom",
+    plan_extras = {k: res.get(k) for k in ("hook", "music", "ambience", "sfx_cues", "zoom",
                                            "broll_inserts", "fact_cards", "brand") if res.get(k)}
 
     C.write_json(dirs["export"] / "manifest.json", {
@@ -554,6 +554,8 @@ def main() -> int:
                                             "tl_start_frames", "tl_start_s", "dur_s")} for s in timeline["segments"]],
         "assets": [{"key": s["key"], "name": s["name"], "path": s["path"], "abs_path": s["abs_path"],
                     "kind": s.get("kind") or "source",
+                    "mp4_abs_path": s.get("mp4_abs_path"),
+                    "duration": s.get("duration"),
                     "uri": Path(s["abs_path"]).as_uri(), "sha256": s.get("sha256"), "size": s.get("size")}
                    for s in (list(res["sources"]) + [e for e in (res.get("external") or []) if e.get("key")])],
         "markers": markers, "srt": srt_rel, "srt_cues": len(cues),

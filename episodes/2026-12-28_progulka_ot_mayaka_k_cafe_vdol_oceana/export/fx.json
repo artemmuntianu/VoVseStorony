@@ -1,6 +1,6 @@
 {
  "enabled": true,
- "generated_at": "2026-12-29T16:23:14+00:00",
+ "generated_at": "2026-12-29T18:06:57+00:00",
  "sfx_samples": {
   "whoosh": {
    "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/sfx/whoosh.wav",
@@ -18,84 +18,144 @@
    "sha256": "1714196228c6"
   }
  },
- "speech_spans": 66,
- "speech_s_on_timeline": 1060.2,
+ "speech_spans": 65,
+ "speech_s_on_timeline": 1073.5,
  "sfx": {
   "enabled": true,
   "cues": [
    {
     "t": 0.0,
     "kind": "ding",
-    "gain_db": -16.0,
-    "why": "plan: акцент на яркой фразе-крючке"
+    "gain_db": -14.0,
+    "why": "plan: факт «с 1912 года»"
    },
    {
-    "t": 209.025,
+    "t": 156.87,
     "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "plan: переход к табличке"
+    "gain_db": -12.0,
+    "why": "plan: смена сцены — рыбак"
    },
    {
-    "t": 460.706,
-    "kind": "ding",
-    "gain_db": -16.0,
-    "why": "plan: акцент на переводе слова «маяк»"
-   },
-   {
-    "t": 856.898,
+    "t": 360.216,
     "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "plan: смена сцены на набережную"
+    "gain_db": -13.0,
+    "why": "plan: переход «мыс → маяк»"
    },
    {
-    "t": 1256.06,
-    "kind": "ding",
-    "gain_db": -16.0,
-    "why": "plan: акцент на «Лузиадуш»"
+    "t": 420.143,
+    "kind": "whoosh",
+    "gain_db": -12.0,
+    "why": "plan: маяк крупно"
    },
    {
-    "t": 1624.601,
+    "t": 472.272,
+    "kind": "whoosh",
+    "gain_db": -12.0,
+    "why": "plan: к ресторану"
+   },
+   {
+    "t": 506.585,
     "kind": "ding",
     "gain_db": -16.0,
-    "why": "plan: финальный акцент"
+    "why": "plan: эмоциональный маркер «Ура!»"
+   },
+   {
+    "t": 514.147,
+    "kind": "whoosh",
+    "gain_db": -12.0,
+    "why": "plan: городок"
+   },
+   {
+    "t": 544.509,
+    "kind": "ding",
+    "gain_db": -14.0,
+    "why": "plan: факт о Лейрии"
+   },
+   {
+    "t": 605.558,
+    "kind": "whoosh",
+    "gain_db": -13.0,
+    "why": "plan: карта маршрута"
+   },
+   {
+    "t": 863.529,
+    "kind": "whoosh",
+    "gain_db": -12.0,
+    "why": "plan: камни/отлив"
+   },
+   {
+    "t": 1086.549,
+    "kind": "ding",
+    "gain_db": -14.0,
+    "why": "plan: факт «самая известная португальская книга»"
+   },
+   {
+    "t": 1343.835,
+    "kind": "whoosh",
+    "gain_db": -12.0,
+    "why": "plan: заказ еды"
+   },
+   {
+    "t": 1392.067,
+    "kind": "whoosh",
+    "gain_db": -12.0,
+    "why": "plan: финал"
    }
   ],
-  "count": 6,
-  "plan_cues": 6,
-  "plan_dropped": 0,
+  "count": 13,
+  "plan_cues": 15,
+  "plan_dropped": 1,
   "mode": "plan",
   "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_sfx.wav",
-  "duration_s": 1658.79,
-  "peak_db": -16.9,
-  "rms_db": -55.9,
-  "sha256": "7577fce25604"
+  "duration_s": 1528.66,
+  "peak_db": -12.9,
+  "rms_db": -51.4,
+  "sha256": "0efb357e677c"
  },
  "music": {
   "enabled": true,
   "source": "plan",
-  "reason": "спокойная созерцательная прогулка вдоль океана",
+  "reason": "спокойная созерцательная прогулка — размеренный светлый трек, фейды на старте и финале",
   "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_music_bed.wav",
   "track": "media/music/new-life-moire-main-version-26985-02-01.mp3",
   "track_s": 121.26,
-  "loops": 14,
+  "loops": 13,
   "gain_db": -18.0,
   "duck": {
    "enabled": true,
    "depth_db": 7.0,
    "attack_s": 0.15,
    "release_s": 0.45,
-   "observed_db": -6.7
+   "observed_db": -6.3
   },
-  "fade_in_s": 1.5,
-  "fade_out_s": 2.5,
-  "duration_s": 1658.79,
+  "fade_in_s": 2.0,
+  "fade_out_s": 3.0,
+  "duration_s": 1528.66,
   "peak_db": -18.0,
-  "rms_db": -30.4,
-  "sha256": "4368a6cbf848"
+  "rms_db": -31.1,
+  "sha256": "433d39b2b1e4"
+ },
+ "ambience": {
+  "enabled": true,
+  "source": "plan",
+  "clip": "DJI_20261228122426_0037_D",
+  "start": 32.04,
+  "end": 38.04,
+  "reason": "волны и ветер как циклическая подложка под всю прогулку, дакинг сохраняет разборчивость речи",
+  "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_ambience.wav",
+  "gain_db": -32.0,
+  "gain_semantics": "target_rms_dbfs",
+  "duck_depth_db": 6.0,
+  "segment_s": 6.0,
+  "loops": 255,
+  "duration_s": 1528.66,
+  "peak_db": -19.4,
+  "rms_db": -35.9,
+  "sha256": "9ef81308e91c"
  },
  "audio": {
   "sample_rate": 48000,
-  "timeline_s": 1658.79
+  "timeline_s": 1528.66
  },
  "problems": []
 }

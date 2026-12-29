@@ -67,12 +67,14 @@ skills/video-edit/
     prep_audio.py             WAV 16 кГц mono, 10-мс RMS-слайсы, порог тишины, регионы речи, LUFS
     transcribe.py             Vibe CLI + VAD + фильтры галлюцинаций
     build_digest.py           digest.tsv — единственный вход для LLM
+    brainstorm.py             3 раунда брейншторма LLM (структура/визуал/звук) → plan/brainstorm.json|md
     validate_plan.py          snap резов к тишине, анти-«пылесос», plan.resolved.json, edit-plan.md
     to_fcpxml.py              FCPXML 1.9 + SRT + маркеры + манифест
-    fx_audio.py               музыкальная подложка с дакингом + синтез SFX (трек/дакинг — из плана)
-    make_cards.py             карточки с фактами → PNG 1920x1080 (титры-стопкадры)
+    fx_audio.py               музыкальная подложка с дакингом, эмбиент из исходника, синтез SFX
+    make_cards.py             карточки-титры 1920x1080 (фон — размытый кадр из прокси; стили fact/place)
     make_proxies.py           480p-прокси и контактные листы 3×3
     render_draft.py           черновик mp4 (480p, с прокси) по manifest.json — быстрый отсмотр до Resolve
+    to_resolve.py             нативный .drp: генерирует Lua-сборку для запуска внутри Resolve
     check_setup.py            проверка окружения
     _common.py                общие утилиты
 tooling/
@@ -94,7 +96,8 @@ episodes/<id>/
   transcript/audio_index.json   пороги тишины, регионы речи, тихие окна, LUFS
   transcript/digest.tsv         сжатый индекс речи для LLM
   facts.md                      проверенные факты для карточек (FACT_PACK, с источниками)
-  cards/<id>.png                карточки с фактами 1920x1080 (титры-стопкадры таймлайна)
+  cards/<id>.png                карточки-титры 1920x1080 (+ <id>.mp4 — дубль для Resolve)
+  plan/brainstorm.json|md       3 раунда брейншторма LLM (идеи → промпт шага plan)
   plan/plan.json                план монтажа (ответ LLM, v1.1)
   plan/plan.resolved.json       после snap к тишине и анти-«пылесоса»
   plan/validation.json          ошибки/предупреждения/гарды
@@ -104,6 +107,8 @@ episodes/<id>/
   export/manifest.json          сегменты, кадры, sha256, маркеры, версии
   export/markers.csv            B-roll маркеры
   export/fx.json                отчёт FX-слоя
+  export/resolve_build.lua      Lua-сборка проекта внутри Resolve (to_resolve.py --emit-lua)
+  media/resolve/<id>.drp        нативный проект Resolve (после запуска Lua из меню Scripts)
   draft/<id>_draft_480p.mp4     черновик для отсмотра (render_draft.py, с прокси; в Resolve не идёт)
   draft/draft.json              отчёт рендера: сегменты, длительности, сверка с таймлайном
 ```

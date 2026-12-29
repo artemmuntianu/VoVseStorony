@@ -118,6 +118,21 @@ def wav_duration(path: str | Path) -> float:
         return w.getnframes() / float(w.getframerate())
 
 
+def decode_audio_segment(path: str | Path, start: float, end: float, sr: int = SR):
+    """Кусок аудио из файла (секунды) → стерео float32 через ffmpeg (без декода всего файла)."""
+    dur = max(0.1, float(end) - float(start))
+    cmd = ["ffmpeg", "-v", "error", "-ss", f"{max(0.0, float(start)):.3f}", "-t", f"{dur:.3f}",
+           "-i", str(path), "-vn", "-f", "s16le", "-ac", "2", "-ar", str(sr), "-"]
+    cp = subprocess.run(cmd, capture_output=True)
+    if cp.returncode != 0:
+        raise RuntimeError((cp.stderr or b"")[-400:].decode("utf-8", "replace"))
+    pcm = np.frombuffer(cp.stdout, dtype="<i2")
+    if pcm.size < 16:
+        raise RuntimeError(f"ffmpeg вернул пустой PCM для {path} [{start:.2f}–{end:.2f}]")
+    pcm = pcm[: (pcm.size // 2) * 2].reshape(-1, 2).astype(np.float32) / 32768.0
+    return pcm
+
+
 def decode_audio(path: str | Path, sr: int = SR):
     """Любой аудиофайл (mp3/m4a/…) → стерео float32 через ffmpeg (без внешних зависимостей)."""
     cmd = ["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-f", "s16le",
@@ -458,6 +473,57 @@ def build(episode: str, res: dict, timeline: dict, dirs: dict, cfg: dict, log=No
                 minfo["error"] = f"{type(exc).__name__}: {exc}"
                 problems.append(f"music: {minfo['error']}")
     info["music"] = minfo
+
+    # --- 4b. Эмбиент-подложка: реальный шум (волны/ветер) из атмосферного отрезка исходника ---
+    amb = res.get("ambience") or {}
+    ainfo: dict = {"enabled": bool(amb), "source": ("plan" if amb else "none")}
+    if amb:
+        srcs = {s["key"]: s for s in (res.get("sources") or [])}
+        ci = srcs.get(str(amb.get("clip") or "")) or {}
+        spath = Path(str(ci.get("abs_path") or ""))
+        ainfo.update({"clip": amb.get("clip"), "start": amb.get("start"), "end": amb.get("end"),
+                      "reason": amb.get("reason") or ""})
+        if not spath.exists():
+            ainfo["error"] = f"нет файла клипа {amb.get('clip')}"
+            problems.append(f"ambience: {ainfo['error']}")
+        else:
+            try:
+                raw = decode_audio_segment(spath, float(amb.get("start", 0.0)),
+                                           float(amb.get("end", 0.0)), sr)
+                # gain_db у эмбиента трактуем как ЦЕЛЕВОЙ RMS подложки (дБFS): иначе «−32 дБ»
+                # от пика даёт неслышимые −53 dBFS rms. Нормируем отрезок по RMS и дакингуем.
+                gain = float(amb.get("gain_db") if amb.get("gain_db") is not None else -30.0)
+                raw_rms = float(np.sqrt(np.mean(np.square(raw, dtype=np.float32)))) or 1e-9
+                raw = raw * (_db(gain) / raw_rms)
+                tiled = tile_with_crossfade(raw, n, sr, float(acfg.get("ambience_xfade_s", 1.2)))
+                depth = float(amb.get("duck_depth_db") if amb.get("duck_depth_db") is not None else 6.0)
+                env = (duck_envelope(n, sr, spans, depth, 0.25, 0.6)
+                       if depth > 0 else np.ones(n, np.float32))
+                bed = tiled * env[:, None]
+                fi = int(float(amb.get("fade_in_s") if amb.get("fade_in_s") is not None else 1.5) * sr)
+                fo = int(float(amb.get("fade_out_s") if amb.get("fade_out_s") is not None else 2.5) * sr)
+                if 0 < fi <= n:
+                    bed[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)[:, None]
+                if 0 < fo <= n:
+                    bed[n - fo:] *= np.linspace(1.0, 0.0, fo, dtype=np.float32)[:, None]
+                p = write_wav(out_dir / f"{episode}_ambience.wav", bed, sr)
+                peak, rms = _stats(bed)
+                dur = wav_duration(p)
+                ainfo.update({"file": C.rel(p), "gain_db": gain, "gain_semantics": "target_rms_dbfs",
+                              "duck_depth_db": depth,
+                              "segment_s": round(len(raw) / sr, 2),
+                              "loops": int(math.ceil(total_s / max(1e-6, len(raw) / sr))),
+                              "duration_s": round(dur, 3), "peak_db": peak, "rms_db": rms,
+                              "sha256": C.sha256_file(p)[:12]})
+                if abs(dur - total_s) > 0.05:
+                    problems.append(f"ambience: длительность {dur:.2f} с != таймлайн {total_s:.2f} с")
+                log(f"[fx] эмбиент: {C.rel(p)} — {dur:.1f} с, отрезок {amb.get('clip')} "
+                    f"{amb.get('start')}–{amb.get('end')} с, {ainfo['loops']} петл(и), "
+                    f"peak {peak} dBFS, rms {rms} dBFS, дакинг {depth} дБ")
+            except Exception as exc:  # noqa: BLE001
+                ainfo["error"] = f"{type(exc).__name__}: {exc}"
+                problems.append(f"ambience: {ainfo['error']}")
+    info["ambience"] = ainfo
 
     info["audio"] = {"sample_rate": sr, "timeline_s": round(total_s, 3)}
     info["problems"] = problems

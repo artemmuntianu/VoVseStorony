@@ -1,17 +1,17 @@
 {
- "prompt_tokens": 16182,
- "completion_tokens": 4305,
- "total_tokens": 20487,
+ "prompt_tokens": 23637,
+ "completion_tokens": 4438,
+ "total_tokens": 28075,
  "prompt_tokens_details": {
-  "cached_tokens": 0
+  "cached_tokens": 512
  },
  "completion_tokens_details": {
   "reasoning_tokens": 0,
   "safety_tokens": 0
  },
- "prompt_cache_hit_tokens": 0,
- "prompt_cache_miss_tokens": 16182,
- "elapsed_s": 10.0,
+ "prompt_cache_hit_tokens": 512,
+ "prompt_cache_miss_tokens": 23125,
+ "elapsed_s": 9.2,
  "attempt": 1,
  "finish_reason": "stop"
 }

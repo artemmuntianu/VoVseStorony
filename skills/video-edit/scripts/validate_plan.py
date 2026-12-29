@@ -82,6 +82,31 @@ def validate_fx_fields(plan: dict, keys: list[str], index: dict | None, assets: 
                 if v is not None and (not num(v) or not (lo <= float(v) <= hi)):
                     errs.append(f"music.{f} вне диапазона {lo}..{hi}: {v!r}")
 
+    # --- ambience (эмбиент-подложка из атмосферного отрезка исходника)
+    amb = plan.get("ambience")
+    if amb is not None:
+        if not isinstance(amb, dict):
+            errs.append("ambience должен быть объектом")
+        else:
+            if amb.get("clip") not in keys:
+                errs.append(f"ambience: клип {amb.get('clip')!r} отсутствует в audio_index")
+            if not (num(amb.get("start")) and num(amb.get("end"))):
+                errs.append("ambience: start/end должны быть числами (секунды внутри клипа)")
+            else:
+                a, e = float(amb["start"]), float(amb["end"])
+                d = clip_dur(index, str(amb.get("clip")))
+                if amb.get("clip") in keys and e > d + 0.05:
+                    errs.append(f"ambience: отрезок [{a:.2f}, {e:.2f}] за пределами клипа 0..{d:.2f}")
+                elif not (0 <= a < e):
+                    errs.append(f"ambience: отрезок [{a:.2f}, {e:.2f}] некорректен")
+                elif not (2.0 <= e - a <= 60.0):
+                    errs.append(f"ambience: длина {e - a:.1f} с вне 2–60 с")
+            for f, lo, hi in (("gain_db", -44, -16), ("duck_depth_db", 0, 18),
+                              ("fade_in_s", 0, 8), ("fade_out_s", 0, 8)):
+                v = amb.get(f)
+                if v is not None and (not num(v) or not (lo <= float(v) <= hi)):
+                    errs.append(f"ambience.{f} вне диапазона {lo}..{hi}: {v!r}")
+
     # --- sfx_cues (clip-time)
     sfx = plan.get("sfx_cues")
     if sfx is not None:
@@ -147,8 +172,8 @@ def validate_fx_fields(plan: dict, keys: list[str], index: dict | None, assets: 
                 s, e, dur = float(hk["start"]), float(hk["end"]), clip_dur(index, hk["clip"])
                 if not (0 <= s < e <= dur + 0.05):
                     errs.append(f"hook: окно [{s:.2f}, {e:.2f}] вне клипа 0..{dur:.2f}")
-                elif not (1.5 <= e - s <= 12.0):
-                    errs.append(f"hook: длина {e - s:.2f} с вне 1.5–12 с")
+                elif not (1.5 <= e - s <= 15.0):
+                    errs.append(f"hook: длина {e - s:.2f} с вне 1.5–15 с")
 
     # --- broll_inserts (внешний b-roll из media/broll)
     ins = plan.get("broll_inserts")
@@ -166,9 +191,16 @@ def validate_fx_fields(plan: dict, keys: list[str], index: dict | None, assets: 
                 if not bid or bid in seen:
                     errs.append(f"{tag}: пустой или повторяющийся id {bid!r}")
                 seen.add(bid)
-                fp = C.ROOT / "media" / "broll" / str(b.get("file") or "")
-                if not b.get("file") or fp.suffix.lower() not in VIDEO_EXT or not fp.exists():
-                    errs.append(f"{tag}: файла media/broll/{b.get('file')} нет (или это не видео)")
+                fname = str(b.get("file") or "")
+                if fname in (keys or []):
+                    # ключ клипа выпуска (BROLL_CATALOG): вставка берёт отрезок исходника
+                    ci = ((index or {}).get("clips") or {}).get(fname) or {}
+                    fp = Path(str(ci.get("abs_path") or ""))
+                else:
+                    fp = C.ROOT / "media" / "broll" / fname
+                if not fname or not str(fp) or fp.suffix.lower() not in VIDEO_EXT or not fp.exists():
+                    errs.append(f"{tag}: файла {fname!r} нет ни в media/broll, ни среди клипов выпуска "
+                                f"(или это не видео)")
                     continue
                 if not (num(b.get("in")) and num(b.get("out"))):
                     errs.append(f"{tag}: in/out должны быть числами")
@@ -298,6 +330,89 @@ def overlap_len(a: float, b: float, regions: list[list[float]]) -> float:
     return tot
 
 
+def clip_words(dirs: dict, key: str) -> list[tuple[float, float]]:
+    """Слова Whisper клипа как (start, end) — для фолбэка «рез по паузе между словами»."""
+    blob = C.read_json(Path(dirs["words"]) / f"{key}.json", {}) or {}
+    out: list[tuple[float, float]] = []
+    for w in (blob.get("words") or []):
+        s = w.get("start", w.get("t"))
+        e = w.get("end", w.get("t2"))
+        if s is None or e is None:
+            continue
+        out.append((float(s), float(e)))
+    out.sort()
+    return out
+
+
+def words_speech_s(rows: dict | None, clip: str, s: float, e: float, margin: float = 0.25) -> float:
+    """Сколько секунд речевых строк digest клипа попадает в окно [s, e] (с запасом margin)."""
+    tot = 0.0
+    for r in (rows or {}).values():
+        if r.get("clip") != clip or r.get("kind") != "speech":
+            continue
+        a, b = max(s - margin, r["in"]), min(e + margin, r["out"])
+        if b > a:
+            tot += b - a
+    return tot
+
+
+def word_gap_snap(words: list[tuple[float, float]] | None, t: float, search: float,
+                  min_gap: float = 0.06) -> tuple[float, float] | None:
+    """Точка реза в паузе между словами: край паузы (или её середина), ближайшая к t."""
+    if not words:
+        return None
+    best = None
+    prev_end = 0.0
+    for ws, we in list(words) + [(1e9, 1e9)]:
+        gap_s, gap_e = prev_end, ws
+        prev_end = max(prev_end, we)
+        width = gap_e - gap_s
+        if width < min_gap:
+            continue
+        for cand in (gap_s, gap_e, (gap_s + gap_e) / 2.0):
+            d = abs(cand - t)
+            if d > search:
+                continue
+            score = d - min(width, 0.6) * 0.5  # ближе к t и шире пауза — лучше
+            if best is None or score < best[0]:
+                best = (score, round(cand, 3), width)
+    return (best[1], best[2]) if best else None
+
+
+def word_edge_snap(words: list[tuple[float, float]] | None, t: float,
+                   search: float) -> float | None:
+    """Ближайшая граница слова (start/end) в пределах ±search — когда пауз нет вообще."""
+    if not words:
+        return None
+    best = None
+    for ws, we in words:
+        for cand in (ws, we):
+            d = abs(cand - t)
+            if d <= search and (best is None or d < best[0]):
+                best = (d, round(cand, 3))
+    return best[1] if best else None
+
+
+def boundary_clean(rows: dict | None, clip: str, t: float, pad: float = 0.02) -> bool:
+    """Точка не лежит внутри речевой строки digest (её можно использовать как границу реза)."""
+    for r in (rows or {}).values():
+        if r.get("clip") != clip or r.get("kind") != "speech":
+            continue
+        if r["in"] + pad < t < r["out"] - pad:
+            return False
+    return True
+
+
+def local_min_db(db: list[float], win_s: float, t: float, search: float) -> float:
+    """Минимум dB в окне ±search по 10-мс слайсам (для журнала и отчёта)."""
+    if not db or win_s <= 0:
+        return -120.0
+    i0 = max(0, int(round((t - search) / win_s)))
+    i1 = min(len(db), int(round((t + search) / win_s)) + 1)
+    seg = db[i0:i1]
+    return round(float(min(seg)), 1) if seg else -120.0
+
+
 def load_slices(ci: dict) -> list[float]:
     blob = C.read_gz_json(C.ROOT / (ci.get("slices") or ""), None) or {}
     return [v / 10.0 for v in blob.get("db10", [])]
@@ -355,7 +470,7 @@ def extras_assets(plan: dict, out: dict, ext: list[dict], dirs: dict, cfg: dict,
             d = abs(t - edge)
             if best is None or d < best[0]:
                 best = (d, edge)
-        if best and best[0] <= 2.5:
+        if best and best[0] <= 4.0:
             return round(best[1], 3)
         return None
 
@@ -370,30 +485,52 @@ def extras_assets(plan: dict, out: dict, ext: list[dict], dirs: dict, cfg: dict,
         return t, sn
 
     ins: list[dict] = []
+    clips_index = (index or {}).get("clips") or {}
     for b in (plan.get("broll_inserts") or []):
         if not isinstance(b, dict) or not b.get("file"):
             continue
-        fp = C.ROOT / "media" / "broll" / str(b["file"])
-        if not fp.exists():
-            continue  # ошибка уже записана в validate_fx_fields
-        try:
-            info = C.ffprobe(fp)
-        except Exception as exc:  # noqa: BLE001
-            errors.append(f"broll_inserts {b.get('id')}: ffprobe не прочитал {fp.name}: {exc}")
-            continue
-        key = safe_key("broll", fp.name)
-        if any(e["key"] == key for e in ext):
-            key = f"{key}_{b.get('id')}"
-        ext.append({"key": key, "name": fp.name, "path": C.rel(fp), "abs_path": str(fp), "kind": "video",
-                    "duration": info["duration"], "width": info["width"], "height": info["height"],
-                    "fps_frac": info["fps_frac"], "fps_float": info["fps_float"],
-                    "has_audio": bool(info.get("has_audio")), "channels": info.get("channels") or 2,
-                    "sha256": C.sha256_file(fp), "size": info.get("size")})
+        fname = str(b["file"])
+        src_ci = clips_index.get(fname)
+        if src_ci:  # вставка из исходника выпуска (ключ клипа, BROLL_CATALOG)
+            fp = Path(str(src_ci.get("abs_path") or ""))
+            if not fp.exists():
+                continue
+            key = f"ins:{fname}"
+            if any(e["key"] == key for e in ext):
+                key = f"{key}_{b.get('id')}"
+            ext.append({"key": key, "name": fp.name, "path": src_ci.get("path") or C.rel(fp),
+                        "abs_path": str(fp), "kind": "video",
+                        "duration": float(src_ci["duration"]), "width": src_ci.get("width"),
+                        "height": src_ci.get("height"),
+                        "fps_frac": src_ci.get("fps_frac") or "30000/1001",
+                        "fps_float": float(src_ci.get("fps_float") or 29.97),
+                        "has_audio": bool(src_ci.get("has_audio")),
+                        "channels": src_ci.get("channels") or 2,
+                        "sha256": src_ci.get("sha256"), "size": src_ci.get("size")})
+        else:
+            fp = C.ROOT / "media" / "broll" / fname
+            if not fp.exists():
+                continue  # ошибка уже записана в validate_fx_fields
+            try:
+                info = C.ffprobe(fp)
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"broll_inserts {b.get('id')}: ffprobe не прочитал {fp.name}: {exc}")
+                continue
+            key = safe_key("broll", fp.name)
+            if any(e["key"] == key for e in ext):
+                key = f"{key}_{b.get('id')}"
+            ext.append({"key": key, "name": fp.name, "path": C.rel(fp), "abs_path": str(fp),
+                        "kind": "video",
+                        "duration": info["duration"], "width": info["width"], "height": info["height"],
+                        "fps_frac": info["fps_frac"], "fps_float": info["fps_float"],
+                        "has_audio": bool(info.get("has_audio")), "channels": info.get("channels") or 2,
+                        "sha256": C.sha256_file(fp), "size": info.get("size")})
         a_t, a_sn = anchor_of(b["after"], f"broll_inserts {b.get('id')}")
         ins.append({"id": str(b.get("id")), "key": key, "file": fp.name,
+                    "source": ("episode" if src_ci else "broll"),
                     "in": round(float(b["in"]), 3), "out": round(float(b["out"]), 3),
                     "after_clip": b["after"]["clip"], "after_t": a_t, "after_t_snapped": a_sn,
-                    "note": str(b.get("note") or "")})
+                    "note": str(b.get("note") or ""), "reason": str(b.get("reason") or "")})
     if ins:
         out["broll_inserts"] = ins
 
@@ -411,10 +548,13 @@ def extras_assets(plan: dict, out: dict, ext: list[dict], dirs: dict, cfg: dict,
         a_t, a_sn = anchor_of(c["after"], f"fact_cards {cid}")
         cards.append({"id": cid, "key": key, "text": str(c.get("text") or ""),
                       "title": str(c.get("title") or ""), "duration_s": dur,
+                      "style": ("place" if str(c.get("style") or "").lower() == "place" else "fact"),
                       "after_clip": c["after"]["clip"], "after_t": a_t, "after_t_snapped": a_sn,
                       "source": str(c.get("source") or ""), "reason": str(c.get("reason") or ""),
-                      "abs_path": str(png), "width": cw, "height": chh})
+                      "abs_path": str(png), "mp4_abs_path": str(png.with_suffix(".mp4")),
+                      "width": cw, "height": chh})
         ext.append({"key": key, "name": png.name, "path": C.rel(png), "abs_path": str(png),
+                    "mp4_abs_path": str(png.with_suffix(".mp4")),
                     "kind": "still", "duration": dur, "width": cw, "height": chh,
                     "fps_frac": "30/1", "fps_float": 30.0, "has_audio": False, "channels": 0,
                     "sha256": None, "size": None})
@@ -457,6 +597,20 @@ def resolve_extras(plan: dict, index: dict, dirs: dict, cfg: dict, errors: list[
         out["music"] = {k: mus.get(k) for k in ("track", "gain_db", "duck_depth_db",
                                                 "fade_in_s", "fade_out_s", "reason")
                         if mus.get(k) is not None}
+
+    amb = plan.get("ambience")
+    if isinstance(amb, dict) and amb.get("clip"):
+        out["ambience"] = {
+            "clip": str(amb["clip"]),
+            "start": round(float(amb.get("start", 0.0)), 3),
+            "end": round(float(amb.get("end", 0.0)), 3),
+            "gain_db": (round(float(amb["gain_db"]), 1) if amb.get("gain_db") is not None else None),
+            "duck_depth_db": (round(float(amb["duck_depth_db"]), 1)
+                              if amb.get("duck_depth_db") is not None else None),
+            "fade_in_s": (round(float(amb["fade_in_s"]), 2) if amb.get("fade_in_s") is not None else None),
+            "fade_out_s": (round(float(amb["fade_out_s"]), 2) if amb.get("fade_out_s") is not None else None),
+            "reason": str(amb.get("reason") or ""),
+        }
 
     sfx = plan.get("sfx_cues")
     if isinstance(sfx, list) and sfx:
@@ -549,7 +703,8 @@ def validate_schema(plan: dict, episode: str, keys: list[str], digest_ids: set[s
     return errs
 
 def resolve_cut(cut: dict, ci: dict, db: list[float], params: dict, win_s: float,
-                key: str, fix_mode: bool, rows: dict | None = None) -> dict:
+                key: str, fix_mode: bool, rows: dict | None = None,
+                words: list[tuple[float, float]] | None = None) -> dict:
     """snap одной границы реза + проверки. Возвращает запись с status и списками errors/warnings."""
     s, e = float(cut["start"]), float(cut["end"])
     dur = float(ci["duration"])
@@ -584,9 +739,51 @@ def resolve_cut(cut: dict, ci: dict, db: list[float], params: dict, win_s: float
     else:
         b = snap_boundary(ci, db, e, search, win_s)
     if not a or not b:
-        side = "start" if not a else "end"
-        return fail(f"нет тишины в ±{search * 1000:.0f} мс от границы {side} "
-                    f"({s if not a else e:.2f} с) — рез невозможен")
+        # Фолбэк 1: граница внутри паузы между словами (речь в шуме, тихих 10-мс слайсов нет).
+        def word_snap(t: float) -> tuple[float, float, str] | None:
+            g = word_gap_snap(words, t, search)
+            if g:
+                return g[0], g[1], f"пауза {min(g[1], 60.0) * 1000:.0f} мс"
+            if kind in PAUSE_KINDS:
+                return None
+            edge = word_edge_snap(words, t, search)
+            if edge is not None:
+                return edge, 0.0, "граница слова"
+            return None
+
+        for side, t_bad in (("start", s), ("end", e)):
+            if (a if side == "start" else b) is not None:
+                continue
+            gs = word_snap(t_bad)
+            if not gs:
+                continue
+            point, gap_w, how = gs
+            node = {"t": point, "db": local_min_db(db, win_s, point, search),
+                    "run": {"start": point, "end": point},
+                    "delta_ms": round((point - t_bad) * 1000, 1), "word_gap": round(gap_w, 3)}
+            if side == "start":
+                a = node
+            else:
+                b = node
+            rec["warnings"].append(f"{cut['id']}: граница {side} — по словам ({how}) "
+                                   f"{point:.2f} (Δ {node['delta_ms']:+.0f} мс), тишины не было")
+        # Фолбэк 2: окно вообще без слов (ветер/шум/атмосфера) — тишина не требуется,
+        # для kind=tech режем «как просили» (хвосты ветра, запасы b-roll, лишние клипы).
+        if ((not a or not b) and kind == "tech"
+                and words_speech_s(rows, key, s, e, margin=0.0) <= 0.05
+                and boundary_clean(rows, key, s) and boundary_clean(rows, key, e)):
+            if not a:
+                a = {"t": round(s, 3), "db": local_min_db(db, win_s, s, search),
+                     "run": {"start": s, "end": s}, "delta_ms": 0.0, "no_words": True}
+            if not b:
+                b = {"t": round(e, 3), "db": local_min_db(db, win_s, e, search),
+                     "run": {"start": e, "end": e}, "delta_ms": 0.0, "no_words": True}
+            rec["warnings"].append(f"{cut['id']}: окно без слов — границы взяты как есть "
+                                   f"(ветер/шум, kind=tech)")
+        if not a or not b:
+            side = "start" if not a else "end"
+            return fail(f"нет тишины в ±{search * 1000:.0f} мс от границы {side} "
+                        f"({s if not a else e:.2f} с) — рез невозможен")
 
     A, B = a["t"], b["t"]
     removed = round(B - A, 3)
@@ -610,7 +807,7 @@ def resolve_cut(cut: dict, ci: dict, db: list[float], params: dict, win_s: float
         # рез речи (дубль / оговорка / паразит / техбрак): речь внутри ожидаема,
         # но границы обязаны лежать в тишине (это уже обеспечено snap), а покрытие
         # сверяется с evidence из digest — чтобы не «съесть» лишние фразы.
-        if ov <= GUARD_TOL_S:
+        if ov <= GUARD_TOL_S and words_speech_s(rows, key, A, B) <= 0.05:
             rec["warnings"].append(f"{cut['id']}: рез не задевает речь — возможно, лишний рез (kind={kind})")
         ev = rec.get("evidence") or []
         spans_near: list[tuple[float, float]] = []
@@ -627,7 +824,12 @@ def resolve_cut(cut: dict, ci: dict, db: list[float], params: dict, win_s: float
                 far_rows += 1
                 continue
             spans_near.append((r["in"], r["out"]))
-        if spans_near:
+        no_voice = kind == "tech" and words_speech_s(rows, key, A, B, margin=0.0) <= 0.05
+        skip_cover = no_voice or kind == "tech"  # техбрак (хвосты/дубль-клип/запас b-roll) — evidence лишь контекст
+        if kind == "tech" and spans_near and not no_voice:
+            rec["warnings"].append(f"{cut['id']}: tech-рез — покрытие evidence не проверяется "
+                                   f"(удаляется техбрак/хвост/лишний клип)")
+        if spans_near and not skip_cover:
             s0, e0 = min(s for s, _ in spans_near), max(e for _, e in spans_near)
             rec["evidence_span"] = [round(s0, 2), round(e0, 2)]
             if A > s0 + EVIDENCE_COVER_TOL_S or B < e0 - EVIDENCE_COVER_TOL_S:
@@ -635,7 +837,7 @@ def resolve_cut(cut: dict, ci: dict, db: list[float], params: dict, win_s: float
             if A < s0 - EVIDENCE_OVER_TOL_S or B > e0 + EVIDENCE_OVER_TOL_S:
                 return fail(f"рез [{A:.2f}, {B:.2f}] выходит за evidence [{s0:.2f}, {e0:.2f}] "
                             f"больше чем на {EVIDENCE_OVER_TOL_S} с")
-        elif far_rows:
+        elif far_rows and not skip_cover:
             return fail(f"evidence {ev} не относится к резу [{A:.2f}, {B:.2f}] "
                         f"(речевые строки digest далеко от окна) — рез не подтверждён")
         elif not ev:
@@ -907,6 +1109,7 @@ def main() -> int:
         params["max_cuts_per_min"] = max_cuts
 
     slice_cache: dict[str, list[float]] = {}
+    words_cache: dict[str, list[tuple[float, float]]] = {}
     all_recs: dict[str, list[dict]] = {}
     for cut in (plan.get("cuts") or []):
         if not isinstance(cut, dict):
@@ -916,7 +1119,10 @@ def main() -> int:
             continue
         if key not in slice_cache:
             slice_cache[key] = load_slices(index["clips"][key])
-        rec = resolve_cut(cut, index["clips"][key], slice_cache[key], params, win_s, key, fix, digest_rows)
+        if key not in words_cache:
+            words_cache[key] = clip_words(dirs, key)
+        rec = resolve_cut(cut, index["clips"][key], slice_cache[key], params, win_s, key, fix,
+                          digest_rows, words_cache[key])
         all_recs.setdefault(key, []).append(rec)
         errors += rec["errors"]
         warnings += rec["warnings"]
