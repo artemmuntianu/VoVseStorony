@@ -1,6 +1,6 @@
 {
  "enabled": true,
- "generated_at": "2026-12-29T18:06:57+00:00",
+ "generated_at": "2026-12-29T22:01:45+00:00",
  "sfx_samples": {
   "whoosh": {
    "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/sfx/whoosh.wav",
@@ -18,7 +18,7 @@
    "sha256": "1714196228c6"
   }
  },
- "speech_spans": 65,
+ "speech_spans": 62,
  "speech_s_on_timeline": 1073.5,
  "sfx": {
   "enabled": true,
@@ -42,61 +42,61 @@
     "why": "plan: переход «мыс → маяк»"
    },
    {
-    "t": 420.143,
+    "t": 416.653,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: маяк крупно"
    },
    {
-    "t": 472.272,
+    "t": 468.768,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: к ресторану"
    },
    {
-    "t": 506.585,
+    "t": 503.081,
     "kind": "ding",
     "gain_db": -16.0,
     "why": "plan: эмоциональный маркер «Ура!»"
    },
    {
-    "t": 514.147,
+    "t": 510.643,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: городок"
    },
    {
-    "t": 544.509,
+    "t": 538.213,
     "kind": "ding",
     "gain_db": -14.0,
     "why": "plan: факт о Лейрии"
    },
    {
-    "t": 605.558,
+    "t": 596.049,
     "kind": "whoosh",
     "gain_db": -13.0,
     "why": "plan: карта маршрута"
    },
    {
-    "t": 863.529,
+    "t": 854.02,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: камни/отлив"
    },
    {
-    "t": 1086.549,
+    "t": 1077.04,
     "kind": "ding",
     "gain_db": -14.0,
     "why": "plan: факт «самая известная португальская книга»"
    },
    {
-    "t": 1343.835,
+    "t": 1334.326,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: заказ еды"
    },
    {
-    "t": 1392.067,
+    "t": 1382.558,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: финал"
@@ -107,10 +107,10 @@
   "plan_dropped": 1,
   "mode": "plan",
   "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_sfx.wav",
-  "duration_s": 1528.66,
+  "duration_s": 1519.151,
   "peak_db": -12.9,
   "rms_db": -51.4,
-  "sha256": "0efb357e677c"
+  "sha256": "1ec8cfd94f6f"
  },
  "music": {
   "enabled": true,
@@ -126,14 +126,14 @@
    "depth_db": 7.0,
    "attack_s": 0.15,
    "release_s": 0.45,
-   "observed_db": -6.3
+   "observed_db": -6.6
   },
   "fade_in_s": 2.0,
   "fade_out_s": 3.0,
-  "duration_s": 1528.66,
+  "duration_s": 1519.151,
   "peak_db": -18.0,
-  "rms_db": -31.1,
-  "sha256": "433d39b2b1e4"
+  "rms_db": -31.0,
+  "sha256": "7b1d1dc96095"
  },
  "ambience": {
   "enabled": true,
@@ -147,15 +147,15 @@
   "gain_semantics": "target_rms_dbfs",
   "duck_depth_db": 6.0,
   "segment_s": 6.0,
-  "loops": 255,
-  "duration_s": 1528.66,
+  "loops": 254,
+  "duration_s": 1519.151,
   "peak_db": -19.4,
-  "rms_db": -35.9,
-  "sha256": "9ef81308e91c"
+  "rms_db": -36.0,
+  "sha256": "3e0073a01444"
  },
  "audio": {
   "sample_rate": 48000,
-  "timeline_s": 1528.66
+  "timeline_s": 1519.151
  },
  "problems": []
 }

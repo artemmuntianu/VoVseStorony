@@ -527,6 +527,19 @@ def emit_lua(episode: str, manifest: dict, dirs: dict, rcfg: dict) -> Path:
     tr_lua = ['  {index=%d, duration=%d},' % (t["index"], t["duration"])
               for t in transition_candidates(manifest, rcfg)]
 
+    ov_lua = []
+    for ov in (manifest.get("overlays") or []):
+        a = assets.get(ov.get("key") or "") or {}
+        png = Path(str(a.get("abs_path") or ""))
+        mov = png.with_name(png.stem + "_alpha.mov")
+        if not mov.exists():
+            C.log(f"[resolve] ⚠️ оверлей {ov.get('id')}: нет {mov.name} — пропуск "
+                  f"(перезапусти make_cards.py)")
+            continue
+        ov_lua.append('  {item="%s", rec=%d, frames=%d},' % (
+            _lua(mov), int(ov.get("start_frames") or 0), max(1, int(ov.get("frames") or 1))))
+    video_tracks = 1 if ov_lua else 0
+
     head = (
         f"-- vovs build: {episode}\n"
         f"-- Автосгенерировано skills/video-edit/scripts/to_resolve.py ({C.now_iso()})\n"
@@ -540,8 +553,10 @@ def emit_lua(episode: str, manifest: dict, dirs: dict, rcfg: dict) -> Path:
         f'local BC = "{_lua(Path("C:/Temp/vovs_build"))}"\n'
         f'local LOG = "{_lua(log_path)}"\n'
         f'local AUDIO_TRACKS = {audio_tracks}\n'
+        f'local VIDEO_TRACKS = {video_tracks}\n'
         "local SEGMENTS = {\n" + "\n".join(seg_lua) + "\n}\n"
         "local BEDS = {\n" + "\n".join(beds_lua) + "\n}\n"
+        "local OVERLAYS = {\n" + "\n".join(ov_lua) + "\n}\n"
         "local MARKERS = {\n" + "\n".join(mk_lua) + "\n}\n"
         "local TRANSITIONS = {\n" + "\n".join(tr_lua) + "\n}\n"
     )

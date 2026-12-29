@@ -2,15 +2,15 @@
  "version": 1,
  "episode": "2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana",
  "mode": "vlog_keep_air",
- "generated_at": "2026-12-29T18:07:27+00:00",
+ "generated_at": "2026-12-29T22:02:15+00:00",
  "fcpxml": {
   "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana.fcpxml",
   "version": "1.9",
   "tc_format": "NDF",
   "fps": 29.97002997002997,
   "fps_frac": "30000/1001",
-  "duration_s": 1528.66,
-  "duration_frames": 45814
+  "duration_s": 1519.151,
+  "duration_frames": 45529
  },
  "source_duration_s": 1699.922,
  "removed_s": 280.956,
@@ -166,37 +166,13 @@
    "key": "DJI_20261228123304_0038_D",
    "name": "DJI_20261228123304_0038_D.MP4",
    "a": 0.0,
-   "b": 13.36,
-   "kind": "src",
-   "src_in_frames": 0,
-   "frames": 400,
-   "tl_start_frames": 11591,
-   "tl_start_s": 386.753,
-   "dur_s": 13.347
-  },
-  {
-   "key": "card:f01",
-   "name": "f01.png",
-   "a": 0.0,
-   "b": 3.5,
-   "kind": "still",
-   "src_in_frames": 0,
-   "frames": 105,
-   "tl_start_frames": 11991,
-   "tl_start_s": 400.1,
-   "dur_s": 3.504
-  },
-  {
-   "key": "DJI_20261228123304_0038_D",
-   "name": "DJI_20261228123304_0038_D.MP4",
-   "a": 13.36,
    "b": 82.03,
    "kind": "src",
-   "src_in_frames": 400,
-   "frames": 2058,
-   "tl_start_frames": 12096,
-   "tl_start_s": 403.603,
-   "dur_s": 68.669
+   "src_in_frames": 0,
+   "frames": 2458,
+   "tl_start_frames": 11591,
+   "tl_start_s": 386.753,
+   "dur_s": 82.015
   },
   {
    "key": "DJI_20261228123807_0040_D",
@@ -206,8 +182,8 @@
    "kind": "src",
    "src_in_frames": 0,
    "frames": 463,
-   "tl_start_frames": 14154,
-   "tl_start_s": 472.272,
+   "tl_start_frames": 14049,
+   "tl_start_s": 468.768,
    "dur_s": 15.449
   },
   {
@@ -218,8 +194,8 @@
    "kind": "insert",
    "src_in_frames": 770,
    "frames": 129,
-   "tl_start_frames": 14617,
-   "tl_start_s": 487.721,
+   "tl_start_frames": 14512,
+   "tl_start_s": 484.217,
    "dur_s": 4.304
   },
   {
@@ -230,69 +206,21 @@
    "kind": "src",
    "src_in_frames": 463,
    "frames": 663,
-   "tl_start_frames": 14746,
-   "tl_start_s": 492.025,
+   "tl_start_frames": 14641,
+   "tl_start_s": 488.521,
    "dur_s": 22.122
   },
   {
    "key": "DJI_20261228123911_0041_D",
    "name": "DJI_20261228123911_0041_D.MP4",
    "a": 0.0,
-   "b": 12.19,
-   "kind": "src",
-   "src_in_frames": 0,
-   "frames": 365,
-   "tl_start_frames": 15409,
-   "tl_start_s": 514.147,
-   "dur_s": 12.179
-  },
-  {
-   "key": "card:p01",
-   "name": "p01.png",
-   "a": 0.0,
-   "b": 2.8,
-   "kind": "still",
-   "src_in_frames": 0,
-   "frames": 84,
-   "tl_start_frames": 15774,
-   "tl_start_s": 526.326,
-   "dur_s": 2.803
-  },
-  {
-   "key": "DJI_20261228123911_0041_D",
-   "name": "DJI_20261228123911_0041_D.MP4",
-   "a": 12.19,
-   "b": 37.68,
-   "kind": "src",
-   "src_in_frames": 365,
-   "frames": 764,
-   "tl_start_frames": 15858,
-   "tl_start_s": 529.129,
-   "dur_s": 25.492
-  },
-  {
-   "key": "card:f02",
-   "name": "f02.png",
-   "a": 0.0,
-   "b": 3.2,
-   "kind": "still",
-   "src_in_frames": 0,
-   "frames": 96,
-   "tl_start_frames": 16622,
-   "tl_start_s": 554.621,
-   "dur_s": 3.203
-  },
-  {
-   "key": "DJI_20261228123911_0041_D",
-   "name": "DJI_20261228123911_0041_D.MP4",
-   "a": 37.68,
    "b": 85.38,
    "kind": "src",
-   "src_in_frames": 1129,
-   "frames": 1430,
-   "tl_start_frames": 16718,
-   "tl_start_s": 557.824,
-   "dur_s": 47.714
+   "src_in_frames": 0,
+   "frames": 2559,
+   "tl_start_frames": 15304,
+   "tl_start_s": 510.643,
+   "dur_s": 85.385
   },
   {
    "key": "DJI_20261228124437_0042_D",
@@ -302,8 +230,8 @@
    "kind": "src",
    "src_in_frames": 0,
    "frames": 1966,
-   "tl_start_frames": 18148,
-   "tl_start_s": 605.538,
+   "tl_start_frames": 17863,
+   "tl_start_s": 596.029,
    "dur_s": 65.599
   },
   {
@@ -314,8 +242,8 @@
    "kind": "insert",
    "src_in_frames": 1955,
    "frames": 129,
-   "tl_start_frames": 20114,
-   "tl_start_s": 671.137,
+   "tl_start_frames": 19829,
+   "tl_start_s": 661.628,
    "dur_s": 4.304
   },
   {
@@ -326,8 +254,8 @@
    "kind": "src",
    "src_in_frames": 1966,
    "frames": 5637,
-   "tl_start_frames": 20243,
-   "tl_start_s": 675.441,
+   "tl_start_frames": 19958,
+   "tl_start_s": 665.932,
    "dur_s": 188.088
   },
   {
@@ -338,8 +266,8 @@
    "kind": "src",
    "src_in_frames": 0,
    "frames": 10193,
-   "tl_start_frames": 25880,
-   "tl_start_s": 863.529,
+   "tl_start_frames": 25595,
+   "tl_start_s": 854.02,
    "dur_s": 340.106
   },
   {
@@ -350,8 +278,8 @@
    "kind": "src",
    "src_in_frames": 10919,
    "frames": 1999,
-   "tl_start_frames": 36073,
-   "tl_start_s": 1203.636,
+   "tl_start_frames": 35788,
+   "tl_start_s": 1194.126,
    "dur_s": 66.7
   },
   {
@@ -362,8 +290,8 @@
    "kind": "insert",
    "src_in_frames": 13039,
    "frames": 358,
-   "tl_start_frames": 38072,
-   "tl_start_s": 1270.336,
+   "tl_start_frames": 37787,
+   "tl_start_s": 1260.826,
    "dur_s": 11.945
   },
   {
@@ -374,8 +302,8 @@
    "kind": "src",
    "src_in_frames": 12918,
    "frames": 772,
-   "tl_start_frames": 38430,
-   "tl_start_s": 1282.281,
+   "tl_start_frames": 38145,
+   "tl_start_s": 1272.772,
    "dur_s": 25.759
   },
   {
@@ -386,8 +314,8 @@
    "kind": "insert",
    "src_in_frames": 13039,
    "frames": 358,
-   "tl_start_frames": 39202,
-   "tl_start_s": 1308.04,
+   "tl_start_frames": 38917,
+   "tl_start_s": 1298.531,
    "dur_s": 11.945
   },
   {
@@ -398,8 +326,8 @@
    "kind": "src",
    "src_in_frames": 600,
    "frames": 291,
-   "tl_start_frames": 39560,
-   "tl_start_s": 1319.985,
+   "tl_start_frames": 39275,
+   "tl_start_s": 1310.476,
    "dur_s": 9.71
   },
   {
@@ -410,8 +338,8 @@
    "kind": "src",
    "src_in_frames": 0,
    "frames": 502,
-   "tl_start_frames": 39851,
-   "tl_start_s": 1329.695,
+   "tl_start_frames": 39566,
+   "tl_start_s": 1320.186,
    "dur_s": 16.75
   },
   {
@@ -422,8 +350,8 @@
    "kind": "insert",
    "src_in_frames": 0,
    "frames": 424,
-   "tl_start_frames": 40353,
-   "tl_start_s": 1346.445,
+   "tl_start_frames": 40068,
+   "tl_start_s": 1336.936,
    "dur_s": 14.147
   },
   {
@@ -434,8 +362,8 @@
    "kind": "insert",
    "src_in_frames": 500,
    "frames": 109,
-   "tl_start_frames": 40777,
-   "tl_start_s": 1360.593,
+   "tl_start_frames": 40492,
+   "tl_start_s": 1351.083,
    "dur_s": 3.637
   },
   {
@@ -446,8 +374,8 @@
    "kind": "src",
    "src_in_frames": 502,
    "frames": 834,
-   "tl_start_frames": 40886,
-   "tl_start_s": 1364.23,
+   "tl_start_frames": 40601,
+   "tl_start_s": 1354.72,
    "dur_s": 27.828
   },
   {
@@ -458,8 +386,8 @@
    "kind": "src",
    "src_in_frames": 0,
    "frames": 3343,
-   "tl_start_frames": 41720,
-   "tl_start_s": 1392.057,
+   "tl_start_frames": 41435,
+   "tl_start_s": 1382.548,
    "dur_s": 111.545
   },
   {
@@ -470,8 +398,8 @@
    "kind": "insert",
    "src_in_frames": 599,
    "frames": 292,
-   "tl_start_frames": 45063,
-   "tl_start_s": 1503.602,
+   "tl_start_frames": 44778,
+   "tl_start_s": 1494.093,
    "dur_s": 9.743
   },
   {
@@ -482,8 +410,8 @@
    "kind": "src",
    "src_in_frames": 0,
    "frames": 135,
-   "tl_start_frames": 45355,
-   "tl_start_s": 1513.345,
+   "tl_start_frames": 45070,
+   "tl_start_s": 1503.836,
    "dur_s": 4.505
   },
   {
@@ -494,8 +422,8 @@
    "kind": "src",
    "src_in_frames": 0,
    "frames": 113,
-   "tl_start_frames": 45490,
-   "tl_start_s": 1517.85,
+   "tl_start_frames": 45205,
+   "tl_start_s": 1508.34,
    "dur_s": 3.77
   },
   {
@@ -506,8 +434,8 @@
    "kind": "src",
    "src_in_frames": 0,
    "frames": 136,
-   "tl_start_frames": 45603,
-   "tl_start_s": 1521.62,
+   "tl_start_frames": 45318,
+   "tl_start_s": 1512.111,
    "dur_s": 4.538
   },
   {
@@ -518,8 +446,8 @@
    "kind": "still",
    "src_in_frames": 0,
    "frames": 75,
-   "tl_start_frames": 45739,
-   "tl_start_s": 1526.158,
+   "tl_start_frames": 45454,
+   "tl_start_s": 1516.648,
    "dur_s": 2.502
   }
  ],
@@ -931,8 +859,8 @@
    "name": "DJI_20261228123807_0040_D.MP4",
    "source_in_s": 25.68,
    "source_out_s": 30.0,
-   "timeline_frames": 15053,
-   "timeline_s": 502.268,
+   "timeline_frames": 14948,
+   "timeline_s": 498.765,
    "local_frames": 307,
    "duration_frames": 129,
    "duration_s": 4.304,
@@ -944,8 +872,8 @@
    "name": "DJI_20261228124437_0042_D.MP4",
    "source_in_s": 65.22,
    "source_out_s": 65.61,
-   "timeline_frames": 20103,
-   "timeline_s": 670.77,
+   "timeline_frames": 19818,
+   "timeline_s": 661.261,
    "local_frames": 1955,
    "duration_frames": 12,
    "duration_s": 0.4,
@@ -957,8 +885,8 @@
    "name": "DJI_20261228125101_0043_D.MP4",
    "source_in_s": 435.08,
    "source_out_s": 447.02,
-   "timeline_frames": 38552,
-   "timeline_s": 1286.352,
+   "timeline_frames": 38267,
+   "timeline_s": 1276.842,
    "local_frames": 122,
    "duration_frames": 358,
    "duration_s": 11.945,
@@ -970,8 +898,8 @@
    "name": "DJI_20261228130649_0044_D.MP4",
    "source_in_s": 20.03,
    "source_out_s": 29.73,
-   "timeline_frames": 39560,
-   "timeline_s": 1319.985,
+   "timeline_frames": 39275,
+   "timeline_s": 1310.476,
    "local_frames": 0,
    "duration_frames": 291,
    "duration_s": 9.71,
@@ -983,8 +911,8 @@
    "name": "DJI_20261228130923_0045_D.MP4",
    "source_in_s": 0.0,
    "source_out_s": 14.14,
-   "timeline_frames": 39851,
-   "timeline_s": 1329.695,
+   "timeline_frames": 39566,
+   "timeline_s": 1320.186,
    "local_frames": 0,
    "duration_frames": 424,
    "duration_s": 14.147,
@@ -996,8 +924,8 @@
    "name": "DJI_20261228130923_0045_D.MP4",
    "source_in_s": 16.68,
    "source_out_s": 16.74,
-   "timeline_frames": 40351,
-   "timeline_s": 1346.378,
+   "timeline_frames": 40066,
+   "timeline_s": 1336.869,
    "local_frames": 500,
    "duration_frames": 2,
    "duration_s": 0.067,
@@ -1009,8 +937,8 @@
    "name": "DJI_20261228130923_0045_D.MP4",
    "source_in_s": 23.5,
    "source_out_s": 44.578,
-   "timeline_frames": 41089,
-   "timeline_s": 1371.003,
+   "timeline_frames": 40804,
+   "timeline_s": 1361.493,
    "local_frames": 203,
    "duration_frames": 632,
    "duration_s": 21.088,
@@ -1019,6 +947,44 @@
  ],
  "srt": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana.srt",
  "srt_cues": 201,
+ "overlays": [
+  {
+   "id": "f01",
+   "key": "card:f01",
+   "name": "f01.png",
+   "style": "fact",
+   "start_frames": 400,
+   "frames": 105,
+   "start_s": 13.347,
+   "dur_s": 3.5,
+   "after_clip": "DJI_20261228123304_0038_D",
+   "after_t": 13.36
+  },
+  {
+   "id": "p01",
+   "key": "card:p01",
+   "name": "p01.png",
+   "style": "place",
+   "start_frames": 15669,
+   "frames": 84,
+   "start_s": 522.822,
+   "dur_s": 2.8,
+   "after_clip": "DJI_20261228123911_0041_D",
+   "after_t": 12.19
+  },
+  {
+   "id": "f02",
+   "key": "card:f02",
+   "name": "f02.png",
+   "style": "fact",
+   "start_frames": 16433,
+   "frames": 96,
+   "start_s": 548.314,
+   "dur_s": 3.2,
+   "after_clip": "DJI_20261228123911_0041_D",
+   "after_t": 37.68
+  }
+ ],
  "fx": {
   "video": {
    "broll_zoom": {
@@ -1035,13 +1001,13 @@
      {
       "clip": "DJI_20261228123304_0038_D",
       "a": 0.0,
-      "b": 13.36,
+      "b": 82.03,
       "scale": 1.06
      },
      {
       "clip": "DJI_20261228123911_0041_D",
       "a": 0.0,
-      "b": 12.19,
+      "b": 85.38,
       "scale": 1.06
      },
      {
@@ -1085,7 +1051,7 @@
   },
   "audio": {
    "enabled": true,
-   "generated_at": "2026-12-29T18:06:57+00:00",
+   "generated_at": "2026-12-29T22:01:45+00:00",
    "sfx_samples": {
     "whoosh": {
      "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/sfx/whoosh.wav",
@@ -1103,7 +1069,7 @@
      "sha256": "1714196228c6"
     }
    },
-   "speech_spans": 65,
+   "speech_spans": 62,
    "speech_s_on_timeline": 1073.5,
    "sfx": {
     "enabled": true,
@@ -1127,61 +1093,61 @@
       "why": "plan: переход «мыс → маяк»"
      },
      {
-      "t": 420.143,
+      "t": 416.653,
       "kind": "whoosh",
       "gain_db": -12.0,
       "why": "plan: маяк крупно"
      },
      {
-      "t": 472.272,
+      "t": 468.768,
       "kind": "whoosh",
       "gain_db": -12.0,
       "why": "plan: к ресторану"
      },
      {
-      "t": 506.585,
+      "t": 503.081,
       "kind": "ding",
       "gain_db": -16.0,
       "why": "plan: эмоциональный маркер «Ура!»"
      },
      {
-      "t": 514.147,
+      "t": 510.643,
       "kind": "whoosh",
       "gain_db": -12.0,
       "why": "plan: городок"
      },
      {
-      "t": 544.509,
+      "t": 538.213,
       "kind": "ding",
       "gain_db": -14.0,
       "why": "plan: факт о Лейрии"
      },
      {
-      "t": 605.558,
+      "t": 596.049,
       "kind": "whoosh",
       "gain_db": -13.0,
       "why": "plan: карта маршрута"
      },
      {
-      "t": 863.529,
+      "t": 854.02,
       "kind": "whoosh",
       "gain_db": -12.0,
       "why": "plan: камни/отлив"
      },
      {
-      "t": 1086.549,
+      "t": 1077.04,
       "kind": "ding",
       "gain_db": -14.0,
       "why": "plan: факт «самая известная португальская книга»"
      },
      {
-      "t": 1343.835,
+      "t": 1334.326,
       "kind": "whoosh",
       "gain_db": -12.0,
       "why": "plan: заказ еды"
      },
      {
-      "t": 1392.067,
+      "t": 1382.558,
       "kind": "whoosh",
       "gain_db": -12.0,
       "why": "plan: финал"
@@ -1192,10 +1158,10 @@
     "plan_dropped": 1,
     "mode": "plan",
     "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_sfx.wav",
-    "duration_s": 1528.66,
+    "duration_s": 1519.151,
     "peak_db": -12.9,
     "rms_db": -51.4,
-    "sha256": "0efb357e677c"
+    "sha256": "1ec8cfd94f6f"
    },
    "music": {
     "enabled": true,
@@ -1211,14 +1177,14 @@
      "depth_db": 7.0,
      "attack_s": 0.15,
      "release_s": 0.45,
-     "observed_db": -6.3
+     "observed_db": -6.6
     },
     "fade_in_s": 2.0,
     "fade_out_s": 3.0,
-    "duration_s": 1528.66,
+    "duration_s": 1519.151,
     "peak_db": -18.0,
-    "rms_db": -31.1,
-    "sha256": "433d39b2b1e4"
+    "rms_db": -31.0,
+    "sha256": "7b1d1dc96095"
    },
    "ambience": {
     "enabled": true,
@@ -1232,15 +1198,15 @@
     "gain_semantics": "target_rms_dbfs",
     "duck_depth_db": 6.0,
     "segment_s": 6.0,
-    "loops": 255,
-    "duration_s": 1528.66,
+    "loops": 254,
+    "duration_s": 1519.151,
     "peak_db": -19.4,
-    "rms_db": -35.9,
-    "sha256": "9ef81308e91c"
+    "rms_db": -36.0,
+    "sha256": "3e0073a01444"
    },
    "audio": {
     "sample_rate": 48000,
-    "timeline_s": 1528.66
+    "timeline_s": 1519.151
    },
    "problems": []
   }

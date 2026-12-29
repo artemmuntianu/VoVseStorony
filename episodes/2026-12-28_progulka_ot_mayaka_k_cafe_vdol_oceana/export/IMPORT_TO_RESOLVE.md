@@ -3,7 +3,7 @@
 1. Resolve → **File → Import → Timeline…** (или перетащи `2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana.fcpxml` в Media Pool).
    Если Resolve спросит версию FCPXML — выбирай **1.9**.
 2. Появится проект **2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana — rough cut**: таймлайн 29.970 fps,
-   42 клип(ов), длительность **25:28.66**
+   36 клип(ов), длительность **25:19.15**
    (исходно 28:19.92, удалено 280.96 с /
    16.5 %).
 3. Исходники линкуются по абсолютным путям `media/raw/...` (URI percent-encoded, кириллица поддержана).
@@ -13,7 +13,7 @@
 5. **Звук**: цель −14 LUFS, true peak ≤ −1.5 dBTP; на склейках Resolve сам ставит
    1-кадровый аудиокроссфейд (в плане заложены микрофейды 4 мс).
 6. **Субтитры**: `2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana.srt` (201 реплик) — загрузить в YouTube Studio.
-7. Проверка после импорта: длительность таймлайна должна быть **25:28.66**;
+7. Проверка после импорта: длительность таймлайна должна быть **25:19.15**;
    если отличается — смотри `manifest.json → verify.problems`.
 
 8. **Пуш-ин на b-roll**: 9 сегмент(ов) с `adjust-transform scale="1.06"` — уже внутри FCPXML (если Resolve не понял — FX → Transform вручную или `fx.video.broll_zoom.enabled=false`).

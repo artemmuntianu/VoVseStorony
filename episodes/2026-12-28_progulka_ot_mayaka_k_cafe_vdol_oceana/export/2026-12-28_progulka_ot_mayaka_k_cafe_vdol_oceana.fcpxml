@@ -96,7 +96,7 @@
   <library>
     <event name="2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana">
       <project name="2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana — rough cut">
-        <sequence format="r1" duration="22929907/15000s" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
+        <sequence format="r1" duration="45574529/30000s" tcStart="0s" tcFormat="NDF" audioLayout="stereo" audioRate="48k">
           <spine>
             <asset-clip ref="a5" name="DJI_20261228123304_0038_D" offset="0s" start="0s" duration="1001/75s" format="r1" tcFormat="NDF" audioRole="dialogue">
               <adjust-transform scale="1.06" />
@@ -120,57 +120,54 @@
             <asset-clip ref="a4" name="DJI_20261228122426_0037_D" offset="413413/1200s" start="8241233/30000s" duration="361361/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
             <asset-clip ref="a4" name="DJI_20261228122426_0037_D" offset="1782781/5000s" start="4365361/15000s" duration="209209/10000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
             <asset-clip ref="a18" name="DJI_20261228121339_0034_D" offset="3774771/10000s" start="0s" duration="139139/15000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a5" name="DJI_20261228123304_0038_D" offset="11602591/30000s" start="0s" duration="1001/75s" format="r1" tcFormat="NDF" audioRole="dialogue">
+            <asset-clip ref="a5" name="DJI_20261228123304_0038_D" offset="11602591/30000s" start="0s" duration="1230229/15000s" format="r1" tcFormat="NDF" audioRole="dialogue">
               <adjust-transform scale="1.06" />
             </asset-clip>
-            <asset-clip ref="a26" name="f01" offset="4000997/10000s" start="0s" duration="7007/2000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a5" name="DJI_20261228123304_0038_D" offset="252252/625s" start="1001/75s" duration="343343/5000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a6" name="DJI_20261228123807_0040_D" offset="2361359/5000s" start="0s" duration="463463/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a19" name="DJI_20261228123807_0040_D" offset="14631617/30000s" start="77077/3000s" duration="43043/10000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a6" name="DJI_20261228123807_0040_D" offset="7380373/15000s" start="463463/30000s" duration="221221/10000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+            <asset-clip ref="a6" name="DJI_20261228123807_0040_D" offset="4687683/10000s" start="0s" duration="463463/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a19" name="DJI_20261228123807_0040_D" offset="907907/1875s" start="77077/3000s" duration="43043/10000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a6" name="DJI_20261228123807_0040_D" offset="14655641/30000s" start="463463/30000s" duration="221221/10000s" format="r1" tcFormat="NDF" audioRole="dialogue">
               <marker start="307307/30000s" duration="43043/10000s" value="B-roll: подход к городку" />
             </asset-clip>
-            <asset-clip ref="a7" name="DJI_20261228123911_0041_D" offset="15424409/30000s" start="0s" duration="73073/6000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+            <asset-clip ref="a7" name="DJI_20261228123911_0041_D" offset="1914913/3750s" start="0s" duration="853853/10000s" format="r1" tcFormat="NDF" audioRole="dialogue">
               <adjust-transform scale="1.06" />
             </asset-clip>
-            <asset-clip ref="a27" name="p01" offset="2631629/5000s" start="0s" duration="7007/2500s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a7" name="DJI_20261228123911_0041_D" offset="2645643/5000s" start="73073/6000s" duration="191191/7500s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a28" name="f02" offset="8319311/15000s" start="0s" duration="2002/625s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a7" name="DJI_20261228123911_0041_D" offset="8367359/15000s" start="1130129/30000s" duration="143143/3000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a8" name="DJI_20261228124437_0042_D" offset="4541537/7500s" start="0s" duration="983983/15000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+            <asset-clip ref="a8" name="DJI_20261228124437_0042_D" offset="17880863/30000s" start="0s" duration="983983/15000s" format="r1" tcFormat="NDF" audioRole="dialogue">
               <marker start="391391/6000s" duration="1001/2500s" value="B-roll: набережная/гвардия" />
               <adjust-transform scale="1.06" />
             </asset-clip>
-            <asset-clip ref="a20" name="DJI_20261228124437_0042_D" offset="10067057/15000s" start="391391/6000s" duration="43043/10000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a8" name="DJI_20261228124437_0042_D" offset="20263243/30000s" start="983983/15000s" duration="1880879/10000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a9" name="DJI_20261228125101_0043_D" offset="647647/750s" start="0s" duration="10203193/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a9" name="DJI_20261228125101_0043_D" offset="36109073/30000s" start="10929919/30000s" duration="2000999/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a21" name="DJI_20261228125101_0043_D" offset="4763759/3750s" start="13052039/30000s" duration="179179/15000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a9" name="DJI_20261228125101_0043_D" offset="1282281/1000s" start="2155153/5000s" duration="193193/7500s" format="r1" tcFormat="NDF" audioRole="dialogue">
+            <asset-clip ref="a20" name="DJI_20261228124437_0042_D" offset="19848829/30000s" start="391391/6000s" duration="43043/10000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a8" name="DJI_20261228124437_0042_D" offset="9988979/15000s" start="983983/15000s" duration="1880879/10000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a9" name="DJI_20261228125101_0043_D" offset="5124119/6000s" start="0s" duration="10203193/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a9" name="DJI_20261228125101_0043_D" offset="8955947/7500s" start="10929919/30000s" duration="2000999/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a21" name="DJI_20261228125101_0043_D" offset="37824787/30000s" start="13052039/30000s" duration="179179/15000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a9" name="DJI_20261228125101_0043_D" offset="2545543/2000s" start="2155153/5000s" duration="193193/7500s" format="r1" tcFormat="NDF" audioRole="dialogue">
               <marker start="61061/15000s" duration="179179/15000s" value="B-roll: площадь городка" />
             </asset-clip>
-            <asset-clip ref="a22" name="DJI_20261228125101_0043_D" offset="19620601/15000s" start="13052039/30000s" duration="179179/15000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a10" name="DJI_20261228130649_0044_D" offset="989989/750s" start="1001/50s" duration="97097/10000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+            <asset-clip ref="a22" name="DJI_20261228125101_0043_D" offset="38955917/30000s" start="13052039/30000s" duration="179179/15000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a10" name="DJI_20261228130649_0044_D" offset="1572571/1200s" start="1001/50s" duration="97097/10000s" format="r1" tcFormat="NDF" audioRole="dialogue">
               <marker start="0s" duration="97097/10000s" value="B-roll: запас b-roll у ресторана" />
               <adjust-transform scale="1.06" />
             </asset-clip>
-            <asset-clip ref="a11" name="DJI_20261228130923_0045_D" offset="39890851/30000s" start="0s" duration="251251/15000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+            <asset-clip ref="a11" name="DJI_20261228130923_0045_D" offset="19802783/15000s" start="0s" duration="251251/15000s" format="r1" tcFormat="NDF" audioRole="dialogue">
               <marker start="0s" duration="53053/3750s" value="B-roll: терраса/ресторан" />
               <marker start="1001/60s" duration="1001/15000s" value="B-roll: еда/заказ" />
               <adjust-transform scale="1.06" />
             </asset-clip>
-            <asset-clip ref="a24" name="DJI_20261228130923_0045_D" offset="13464451/10000s" start="0s" duration="53053/3750s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a23" name="DJI_20261228130923_0045_D" offset="40817777/30000s" start="1001/60s" duration="109109/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a11" name="DJI_20261228130923_0045_D" offset="20463443/15000s" start="251251/15000s" duration="139139/5000s" format="r1" tcFormat="NDF" audioRole="dialogue">
+            <asset-clip ref="a24" name="DJI_20261228130923_0045_D" offset="3342339/2500s" start="0s" duration="53053/3750s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a23" name="DJI_20261228130923_0045_D" offset="10133123/7500s" start="1001/60s" duration="109109/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a11" name="DJI_20261228130923_0045_D" offset="40641601/30000s" start="251251/15000s" duration="139139/5000s" format="r1" tcFormat="NDF" audioRole="dialogue">
               <marker start="203203/30000s" duration="79079/3750s" value="B-roll: финальная сцена в ресторане" />
               <adjust-transform scale="1.06" />
             </asset-clip>
-            <asset-clip ref="a12" name="DJI_20261228131307_0046_D" offset="1044043/750s" start="0s" duration="3346343/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a25" name="DJI_20261228130649_0044_D" offset="15036021/10000s" start="599599/30000s" duration="73073/7500s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a13" name="DJI_20261228133653_0047_D" offset="9080071/6000s" start="0s" duration="9009/2000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a14" name="DJI_20261228133709_0048_D" offset="4553549/3000s" start="0s" duration="113113/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a15" name="DJI_20261228133738_0049_D" offset="15216201/10000s" start="0s" duration="17017/3750s" format="r1" tcFormat="NDF" audioRole="dialogue" />
-            <asset-clip ref="a29" name="logo-2" offset="45784739/30000s" start="0s" duration="1001/400s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a12" name="DJI_20261228131307_0046_D" offset="8295287/6000s" start="0s" duration="3346343/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a25" name="DJI_20261228130649_0044_D" offset="7470463/5000s" start="599599/30000s" duration="73073/7500s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a13" name="DJI_20261228133653_0047_D" offset="4511507/3000s" start="0s" duration="9009/2000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a14" name="DJI_20261228133709_0048_D" offset="9050041/6000s" start="0s" duration="113113/30000s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a15" name="DJI_20261228133738_0049_D" offset="7560553/5000s" start="0s" duration="17017/3750s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a29" name="logo-2" offset="22749727/15000s" start="0s" duration="1001/400s" format="r1" tcFormat="NDF" audioRole="dialogue" />
+            <asset-clip ref="a26" name="f01" lane="1" offset="1001/75s" start="0s" duration="7007/2000s" format="r1" tcFormat="NDF" />
+            <asset-clip ref="a27" name="p01" lane="1" offset="5228223/10000s" start="0s" duration="7007/2500s" format="r1" tcFormat="NDF" />
+            <asset-clip ref="a28" name="f02" lane="1" offset="16449433/30000s" start="0s" duration="2002/625s" format="r1" tcFormat="NDF" />
           </spine>
         </sequence>
       </project>

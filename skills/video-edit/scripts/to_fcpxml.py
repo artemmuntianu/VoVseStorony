@@ -76,18 +76,6 @@ def build_timeline(res: dict) -> dict:
                        {"kind": "insert", "key": e["key"], "name": e["name"],
                         "a": float(bi.get("in", 0.0)), "b": float(bi.get("out", 0.0)),
                         "src_total": float(e.get("duration") or 0.0)}))
-    for fc in (res.get("fact_cards") or []):
-        ap = Path(str(fc.get("abs_path") or ""))
-        if not ap.exists():
-            C.log(f"[export] ⚠️ карточка {fc.get('id')} не отрендерена ({ap.name}) — пропуск "
-                  f"(запусти make_cards.py)")
-            continue
-        dur = float(fc.get("duration_s", 3.0))
-        at_c = fc.get("after_t_snapped")
-        at_c = float(fc.get("after_t", 0.0)) if at_c is None else float(at_c)
-        extras.append((fc.get("after_clip"), at_c,
-                       {"kind": "still", "key": fc.get("key") or f"card:{fc.get('id')}",
-                        "name": ap.name, "a": 0.0, "b": dur, "src_total": dur}))
     ec = ((res.get("brand") or {}).get("end_card") or {})
     end_item = None
     if ec.get("abs_path") and Path(str(ec["abs_path"])).exists():
@@ -159,8 +147,45 @@ def build_timeline(res: dict) -> dict:
             seg["hook"] = True
         tl.append(seg)
         cursor += frames
+
+    # Карточки-факты — ОВЕРЛЕИ поверх идущего кадра (не стоп-кадры на весь экран):
+    # идут на второй видеослой в точке анкора, длительность таймлайна не меняют.
+    def tl_pos(clip: str, t: float) -> int | None:
+        best = None
+        for seg in tl:
+            if seg["key"] != clip or seg["kind"] not in ("src", "insert"):
+                continue
+            if seg["a"] - 1e-6 <= t <= seg["b"] + 1e-6:
+                return seg["tl_start_frames"] + int(round((t - seg["a"]) * main_fps_f))
+            da, db = abs(t - seg["a"]), abs(t - seg["b"])
+            d = min(da, db)
+            pos = seg["tl_start_frames"] if da <= db else seg["tl_start_frames"] + seg["frames"]
+            if best is None or d < best[0]:
+                best = (d, pos)
+        return best[1] if best and best[0] <= 3.0 else None
+
+    overlays: list[dict] = []
+    for fc in (res.get("fact_cards") or []):
+        ap = Path(str(fc.get("abs_path") or ""))
+        if not ap.exists():
+            C.log(f"[export] ⚠️ карточка {fc.get('id')} не отрендерена ({ap.name}) — пропуск "
+                  f"(запусти make_cards.py)")
+            continue
+        at_c = fc.get("after_t_snapped")
+        at_c = float(fc.get("after_t", 0.0)) if at_c is None else float(at_c)
+        pos = tl_pos(str(fc.get("after_clip") or ""), at_c)
+        if pos is None:
+            C.log(f"[export] ⚠️ карточка {fc.get('id')}: анкор {fc.get('after_clip')} @ {at_c:.2f} "
+                  f"не найден в таймлайне — оверлей пропущен")
+            continue
+        dur = float(fc.get("duration_s", 3.0))
+        overlays.append({"id": fc.get("id"), "key": fc.get("key") or f"card:{fc.get('id')}",
+                         "name": ap.name, "style": fc.get("style") or "fact",
+                         "start_frames": pos, "frames": max(1, int(round(dur * main_fps_f))),
+                         "start_s": round(pos / main_fps_f, 3), "dur_s": round(dur, 3),
+                         "after_clip": fc.get("after_clip"), "after_t": round(at_c, 3)})
     return {"segments": tl, "total_frames": cursor, "fps": main_fps, "fps_float": main_fps_f,
-            "duration_s": round(cursor / main_fps_f, 3)}
+            "duration_s": round(cursor / main_fps_f, 3), "overlays": overlays}
 
 
 def collect_markers(res: dict, timeline: dict) -> list[dict]:
@@ -362,6 +387,9 @@ def build_fcpxml(res: dict, timeline: dict, markers: list[dict], cfg: dict,
     for seg in timeline["segments"]:
         if seg["key"] not in used_keys:
             used_keys.append(seg["key"])
+    for ov in (timeline.get("overlays") or []):
+        if ov["key"] not in used_keys:
+            used_keys.append(ov["key"])
     all_assets = list(sources) + [e for e in (res.get("external") or []) if e.get("key")]
     for src in all_assets:
         if src["key"] not in used_keys or src["key"] in asset_ids:
@@ -411,6 +439,14 @@ def build_fcpxml(res: dict, timeline: dict, markers: list[dict], cfg: dict,
         if z:
             # пуш-ин: статичный scale (без keyframes — надёжно импортируется в Resolve)
             ET.SubElement(clip, "adjust-transform", {"scale": f"{float(z):.4f}".rstrip("0").rstrip(".")})
+    # оверлеи карточек-фактов: connected clips на lane=1 (поверх идущего видео)
+    for ov in (timeline.get("overlays") or []):
+        ET.SubElement(spine, "asset-clip", {
+            "ref": asset_ids[ov["key"]], "name": Path(ov["name"]).stem, "lane": "1",
+            "offset": C.rational_time(ov["start_frames"], fd),
+            "start": "0s", "duration": C.rational_time(ov["frames"], fd),
+            "format": seq_fmt, "tcFormat": tc,
+        })
     ET.indent(root, space="  ")
     body = ET.tostring(root, encoding="unicode", short_empty_elements=True)
     return '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE fcpxml>\n' + body + "\n"
@@ -430,9 +466,14 @@ def verify_fcpxml(text: str, timeline: dict, expect_zoom: int | None = None) -> 
         root = ET.fromstring(text)
     except Exception as exc:  # noqa: BLE001
         return [f"XML не парсится: {exc}"]
-    clips = root.findall("./library/event/project/sequence/spine/asset-clip")
+    clips = [c for c in root.findall("./library/event/project/sequence/spine/asset-clip")
+             if (c.get("lane") in (None, "0"))]
     if len(clips) != len(timeline["segments"]):
         problems.append(f"asset-clip {len(clips)} != сегментов {len(timeline['segments'])}")
+    ovs = [c for c in root.findall("./library/event/project/sequence/spine/asset-clip")
+           if c.get("lane") not in (None, "0")]
+    if len(ovs) != len(timeline.get("overlays") or []):
+        problems.append(f"оверлеев {len(ovs)} != карточек {len(timeline.get('overlays') or [])}")
     n_zoom = len(root.findall(".//adjust-transform"))
     if expect_zoom is not None and n_zoom != expect_zoom:
         problems.append(f"adjust-transform {n_zoom} != ожидаемых (пуш-ин) {expect_zoom}")
@@ -559,6 +600,7 @@ def main() -> int:
                     "uri": Path(s["abs_path"]).as_uri(), "sha256": s.get("sha256"), "size": s.get("size")}
                    for s in (list(res["sources"]) + [e for e in (res.get("external") or []) if e.get("key")])],
         "markers": markers, "srt": srt_rel, "srt_cues": len(cues),
+        "overlays": timeline.get("overlays") or [],
         "fx": {"video": fx_video, "audio": fx_info},
         "broll": res.get("broll") or [],
         "cuts_detail": res.get("cuts"),

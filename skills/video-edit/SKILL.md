@@ -56,7 +56,7 @@ prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) →
 |---|---|
 | `brief.md` | паспорт выпуска (front matter: `language`, `mode`, `fps`, `sources:`) |
 | `facts.md` | **FACT_PACK**: проверенные факты для карточек с источниками (пишет агент-директор) |
-| `cards/<id>.png` | карточки с фактами 1920x1080 (`make_cards.py`; идут в таймлайн стоп-кадрами) |
+| `cards/<id>.png` | инфо-карточка-оверлей 1920x1080 RGBA (`make_cards.py`; + `cards/<id>_alpha.mov` для Resolve) |
 | `proxy/<key>_480p.mp4` | 480p-прокси для отсмотра (`make_proxies.py`; **в экспорт не идут**) |
 | `proxy/sheets/<key>.jpg` | контактный лист 3×3 по прокси |
 | `transcript/audio_index.json` | пороги тишины, регионы речи, тихие окна, LUFS, sha256, fps |
@@ -87,7 +87,7 @@ prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) →
 | `build_digest.py` | сжатый TSV-индекс для LLM | `--max-chars` |
 | `brainstorm.py` | **3 раунда брейншторма LLM** (структура / визуал / звук) → `plan/brainstorm.json|md`; идеи уходят в промпт `plan` блоком `BRAINSTORM_IDEAS` | `--rounds N`, `--force` |
 | `validate_plan.py` | схема + snap к тишине + анти-«пылесос» | `--fix`, `--mode`, `--plan` |
-| `make_cards.py` | карточки с фактами (`fact_cards`) → PNG 1920x1080 в `cards/` | `--force` |
+| `make_cards.py` | инфо-карточки-оверлеи (`fact_cards`) → PNG RGBA 1920x1080 + `<id>_alpha.mov` (ProRes 4444) в `cards/` | `--force` |
 | `to_fcpxml.py` | FCPXML 1.9 + SRT + manifest + маркеры + FX-слой | `--resolved`, `--out` |
 | `render_draft.py` | черновик для отсмотра (480p, прокси по умолчанию; карточки/вставки тоже) | `--from-source`, `--height`, `--crf`, `--preset`, `--out`, `--no-audio-fx`, `--no-zoom`, `--dry-run` |
 | `fx_audio.py` | FX-звук: синтез SFX + музыкальная подложка с дакингом (пересобрать без экспорта) | `<episode>` |
@@ -137,7 +137,7 @@ prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) →
 | `sfx_cues` | `{clip, t(clip-time), kind: whoosh\|pop\|ding, gain_db}` | клип/t в пределах клипа, kind из списка, ≤ 40 шт. |
 | `zoom` | `{clip, start, end, scale 1.0–1.25}` — окно пуш-ина | окно внутри клипа, ≤ 30 шт. |
 | `broll_inserts` | `{id, file, in, out, after{clip,t}}` — `file` = файл `media/broll` **или ключ клипа выпуска** (`BROLL_CATALOG`) — вставка из исходника | файл существует и видео, отрезок 0.4–15 с в границах файла, anchor внутри клипа |
-| `fact_cards` | `{id, style: fact\|place, title, text ≤ 220, duration_s 1.5–6, after{clip,t}, source}` — титры на весь кадр (фон — размытый кадр из прокси клипа-анкора) | id уникальны, текст/длительность, anchor внутри клипа |
+| `fact_cards` | `{id, style: fact\|place, title, text ≤ 220, duration_s 1.5–6, after{clip,t}, source}` — **инфо-карточка-оверлей** (полупрозрачная панель внизу кадра поверх идущего видео, PNG RGBA + `<id>_alpha.mov` для Resolve; таймлайн не прерывает) | id уникальны, текст/длительность, anchor внутри клипа |
 | `brand.end_card` | `{asset (media/brand), duration_s}` — финальная картинка | только файлы из `assets.json → brand` (CTA-оверлей shorts — нельзя) |
 
 Поведение:
@@ -145,9 +145,13 @@ prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) →
   `t` переводится clip-time → timeline-time (`fx_audio.map_clip_cues`), точка в вырезанном куске отбрасывается.
 - `zoom` из плана имеет приоритет над авто-пуш-ином по b-roll (`to_fcpxml.zoom_map` берёт max scale).
 - `music` из плана перекрывает `cfg.fx.audio.music` (трек/гейн/дакинг/фейды).
-- `hook`, `broll_inserts`, `fact_cards`, `brand.end_card` становятся сегментами таймлайна (`kind`: `src|insert|still`);
-  FCPXML ссылается на 4K-исходники, карточки — на `cards/<id>.png`; черновик `render_draft.py` берёт прокси для
-  `src`, сами файлы для `insert` и PNG (`-loop 1`) для `still`.
+- `hook`, `broll_inserts`, `brand.end_card` становятся сегментами таймлайна (`kind`: `src|insert|still`);
+  FCPXML ссылается на 4K-исходники, финальная картинка — на файл из `media/brand`.
+- **`fact_cards` — оверлеи, а не сегменты**: PNG с прозрачным фоном (панель внизу кадра) кладётся поверх
+  идущего видео: в FCPXML — connected clip `lane="1"`, в черновике — `overlay=…:enable='between(t,a,b)'`,
+  в Resolve — клип с альфой (`cards/<id>_alpha.mov`, ProRes 4444) на V2. Длительность таймлайна они
+  не меняют (раньше были полноэкранными стоп-кадрами и «выключали» видео на 2.5–3.5 с).
+  `manifest.json → overlays[]` = `{id, key, start_s, dur_s, start_frames}`.
 - `run_pipeline.py` кладёт в промпт `ASSETS` (инвентарь из `tooling/assets.json`), `FACT_PACK`
   (`episodes/<id>/facts.md`), `CUTTABLE` и 9-й столбец `cut` (`BA`/`B-`/`-A`/`--`) в digest — где валидатор
   реально найдёт тишину. Строки `--` (ветер/шум) резать нельзя.
@@ -184,9 +188,10 @@ B-roll — `<marker>` внутри `asset-clip` + дубль в `export/markers.
    `export/resolve_build.lua` и кладёт копию в меню `Workspace → Scripts → Utility → vovs_build_<episode>`
    (положить в `%APPDATA%/Blackmagic Design/DaVinci Resolve/Support/Fusion/Scripts/Utility`).
 2. В Resolve: **перезапустить Resolve** (меню читается на старте) → нажать пункт меню. Скрипт создаёт
-   проект/таймлайн, импортирует медиа, ставит 42 сегмента на V1 (видео+звук клипа на A1), подложки на
-   A2 (музыка) / A3 (SFX/эмбиент) с `recordFrame=0`, растворения `Cross Dissolve` на входе/выходе карточек
-   и маркеры b-roll, затем `SaveProject` + `ExportProject` → `media/resolve/<episode>.drp`.
+   проект/таймлайн, импортирует медиа, ставит сегменты на V1 (видео+звук клипа на A1), подложки на
+   A2 (музыка) / A3 (SFX/эмбиент) с `recordFrame=0`, карточки-оверлеи с альфой на V2 (`AddTrack("video")`,
+   `trackIndex=2`), растворения `Cross Dissolve` по хендлам и маркеры b-roll, затем `SaveProject` +
+   `ExportProject` → `media/resolve/<episode>.drp`.
 3. Телеметрия — файлы-«крошки» в `C:/Temp/vovs_build/bc_*.drp` (`bc_05_clips_32_of_32_v1_32_miss0`,
    `bc_06_beds_2_a2_1_st0_0`, `bc_08_tr6_mk13_mem13`, `bc_09_reopen_mk13`): по имени видно, до какого шага
    дошёл скрипт и с какими числами (`print` из Lua до Console в этой сборке не доходит, `io`/`dofile` в
@@ -197,10 +202,11 @@ B-roll — `<marker>` внутри `asset-clip` + дубль в `export/markers.
   `recordFrame=0`, иначе музыка/SFX уезжают «после видео».
 - **Клипы без `mediaType`** тянут и видео (V1), и звук клипа (A1); `mediaType=1` — только видео (звук теряется).
 - **Картинки (PNG/JPEG)**: `ImportMedia` не берёт PNG, а JPEG даёт «стандартную длительность проекта» (5 с)
-  вместо нашей. Поэтому все стоп-кадры идут mp4-дублями (`cards/<id>_resolve.mp4`, `cards/logo-2_resolve.mp4`)
-  длины «кадров куска + 2×15 кадров хендлов»; кусок берётся с `src_in=15`.
-- **`AddTransition`** требует запаса исходника с обеих сторон склейки — поэтому растворения ставятся только
-  на карточках (у них есть хендлы) и на склейках, где хендлы посчитаны (`transition_candidates`).
+  вместо нашей. Поэтому: карточки-оверлеи идут на V2 как `cards/<id>_alpha.mov` (ProRes 4444 **с альфой**),
+  финальная картинка (`brand.end_card`) — mp4-дубль `cards/logo-2_resolve.mp4` с хендлами 15 кадров.
+- **`AddTransition`** требует запаса исходника с обеих сторон склейки — растворения ставятся только там,
+  где хендлы посчитаны (`transition_candidates`); после перевода карточек в оверлеи подходящих склеек
+  на этом материале обычно нет (0 растворений — это нормально).
 - **Маркеры**: `Timeline:AddMarker` работает и переживает `SaveProject` + `LoadProject` (после переоткрытия
   `GetMarkers()` отдаёт 13), но в экспортированный `.drp` они **не попадают** (проверено разбором zip:
   в `SeqContainer/*.xml` нет ни текста, ни zlib-блобов с именами). Поэтому: b-roll-сегменты дополнительно

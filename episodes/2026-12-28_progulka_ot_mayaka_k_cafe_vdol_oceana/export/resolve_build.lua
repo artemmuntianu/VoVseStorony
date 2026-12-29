@@ -1,5 +1,5 @@
 -- vovs build: 2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana
--- Автосгенерировано skills/video-edit/scripts/to_resolve.py (2026-12-29T18:21:02+00:00)
+-- Автосгенерировано skills/video-edit/scripts/to_resolve.py (2026-12-29T22:02:37+00:00)
 -- Запуск: DaVinci Resolve -> Workspace -> Scripts -> Utility -> vovs_build_<episode>
 -- (в Console Lua нет dofile/io — скрипт рассчитан на запуск из меню Scripts)
 local PROJECT = "2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana — modern cut"
@@ -10,6 +10,7 @@ local DRP_ALT = "C:/Temp/vovs_build/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oc
 local BC = "C:/Temp/vovs_build"
 local LOG = "D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/resolve_lua.log"
 local AUDIO_TRACKS = 3
+local VIDEO_TRACKS = 1
 local SEGMENTS = {
   {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123304_0038_D.MP4", a=0, b=399, rec=0, br=0},
   {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228121339_0034_D.MP4", a=0, b=277, rec=400, br=1},
@@ -23,71 +24,66 @@ local SEGMENTS = {
   {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228122426_0037_D.MP4", a=8233, b=8593, rec=10325, br=0},
   {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228122426_0037_D.MP4", a=8722, b=9348, rec=10686, br=0},
   {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228121339_0034_D.MP4", a=0, b=277, rec=11313, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123304_0038_D.MP4", a=0, b=399, rec=11591, br=0},
-  {item="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/cards/f01_resolve.mp4", a=15, b=119, rec=11991, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123304_0038_D.MP4", a=400, b=2457, rec=12096, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123807_0040_D.MP4", a=0, b=462, rec=14154, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123807_0040_D.MP4", a=770, b=898, rec=14617, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123807_0040_D.MP4", a=463, b=1125, rec=14746, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123911_0041_D.MP4", a=0, b=364, rec=15409, br=0},
-  {item="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/cards/p01_resolve.mp4", a=15, b=98, rec=15774, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123911_0041_D.MP4", a=365, b=1128, rec=15858, br=0},
-  {item="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/cards/f02_resolve.mp4", a=15, b=110, rec=16622, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123911_0041_D.MP4", a=1129, b=2558, rec=16718, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228124437_0042_D.MP4", a=0, b=1965, rec=18148, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228124437_0042_D.MP4", a=1955, b=2083, rec=20114, br=1},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228124437_0042_D.MP4", a=1966, b=7602, rec=20243, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228125101_0043_D.MP4", a=0, b=10192, rec=25880, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228125101_0043_D.MP4", a=10919, b=12917, rec=36073, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228125101_0043_D.MP4", a=13039, b=13396, rec=38072, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228125101_0043_D.MP4", a=12918, b=13689, rec=38430, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228125101_0043_D.MP4", a=13039, b=13396, rec=39202, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130649_0044_D.MP4", a=600, b=890, rec=39560, br=1},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130923_0045_D.MP4", a=0, b=501, rec=39851, br=1},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130923_0045_D.MP4", a=0, b=423, rec=40353, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130923_0045_D.MP4", a=500, b=608, rec=40777, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130923_0045_D.MP4", a=502, b=1335, rec=40886, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228131307_0046_D.MP4", a=0, b=3342, rec=41720, br=1},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130649_0044_D.MP4", a=599, b=890, rec=45063, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228133653_0047_D.MP4", a=0, b=134, rec=45355, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228133709_0048_D.MP4", a=0, b=112, rec=45490, br=0},
-  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228133738_0049_D.MP4", a=0, b=135, rec=45603, br=0},
-  {item="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/cards/logo-2_resolve.mp4", a=15, b=89, rec=45739, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123304_0038_D.MP4", a=0, b=2457, rec=11591, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123807_0040_D.MP4", a=0, b=462, rec=14049, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123807_0040_D.MP4", a=770, b=898, rec=14512, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123807_0040_D.MP4", a=463, b=1125, rec=14641, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228123911_0041_D.MP4", a=0, b=2558, rec=15304, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228124437_0042_D.MP4", a=0, b=1965, rec=17863, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228124437_0042_D.MP4", a=1955, b=2083, rec=19829, br=1},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228124437_0042_D.MP4", a=1966, b=7602, rec=19958, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228125101_0043_D.MP4", a=0, b=10192, rec=25595, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228125101_0043_D.MP4", a=10919, b=12917, rec=35788, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228125101_0043_D.MP4", a=13039, b=13396, rec=37787, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228125101_0043_D.MP4", a=12918, b=13689, rec=38145, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228125101_0043_D.MP4", a=13039, b=13396, rec=38917, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130649_0044_D.MP4", a=600, b=890, rec=39275, br=1},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130923_0045_D.MP4", a=0, b=501, rec=39566, br=1},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130923_0045_D.MP4", a=0, b=423, rec=40068, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130923_0045_D.MP4", a=500, b=608, rec=40492, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130923_0045_D.MP4", a=502, b=1335, rec=40601, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228131307_0046_D.MP4", a=0, b=3342, rec=41435, br=1},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228130649_0044_D.MP4", a=599, b=890, rec=44778, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228133653_0047_D.MP4", a=0, b=134, rec=45070, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228133709_0048_D.MP4", a=0, b=112, rec=45205, br=0},
+  {item="D:/Work/ВоВсеСтороны/media/raw/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/DJI_20261228133738_0049_D.MP4", a=0, b=135, rec=45318, br=0},
+  {item="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/cards/logo-2_resolve.mp4", a=15, b=89, rec=45454, br=0},
 }
 local BEDS = {
-  {path="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_music_bed.wav", track=2, frames=45814},
-  {path="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_ambience.wav", track=3, frames=45814},
-  {path="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_sfx.wav", track=4, frames=45814},
+  {path="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_music_bed.wav", track=2, frames=45529},
+  {path="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_ambience.wav", track=3, frames=45529},
+  {path="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_sfx.wav", track=4, frames=45529},
+}
+local OVERLAYS = {
+  {item="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/cards/f01_alpha.mov", rec=400, frames=105},
+  {item="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/cards/p01_alpha.mov", rec=15669, frames=84},
+  {item="D:/Work/ВоВсеСтороны/episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/cards/f02_alpha.mov", rec=16433, frames=96},
 }
 local MARKERS = {
   {frame=400, dur=278, name="B-roll b01", note="маяк крупным планом"},
   {frame=678, dur=262, name="B-roll b02", note="волны/океан"},
   {frame=3654, dur=180, name="B-roll b03", note="ветер/стихия на мысе"},
-  {frame=15053, dur=129, name="B-roll b04", note="подход к городку"},
-  {frame=20103, dur=12, name="B-roll b05", note="набережная/гвардия"},
-  {frame=38552, dur=358, name="B-roll b06", note="площадь городка"},
-  {frame=39560, dur=291, name="B-roll b07", note="запас b-roll у ресторана"},
-  {frame=39851, dur=424, name="B-roll b08", note="терраса/ресторан"},
-  {frame=40351, dur=2, name="B-roll b09", note="еда/заказ"},
-  {frame=41089, dur=632, name="B-roll b10", note="финальная сцена в ресторане"},
+  {frame=14948, dur=129, name="B-roll b04", note="подход к городку"},
+  {frame=19818, dur=12, name="B-roll b05", note="набережная/гвардия"},
+  {frame=38267, dur=358, name="B-roll b06", note="площадь городка"},
+  {frame=39275, dur=291, name="B-roll b07", note="запас b-roll у ресторана"},
+  {frame=39566, dur=424, name="B-roll b08", note="терраса/ресторан"},
+  {frame=40066, dur=2, name="B-roll b09", note="еда/заказ"},
+  {frame=40804, dur=632, name="B-roll b10", note="финальная сцена в ресторане"},
 }
 local TRANSITIONS = {
   {index=4, duration=12},
   {index=7, duration=12},
   {index=8, duration=12},
-  {index=13, duration=12},
   {index=14, duration=12},
-  {index=16, duration=12},
-  {index=17, duration=12},
+  {index=15, duration=12},
+  {index=18, duration=12},
   {index=19, duration=12},
-  {index=20, duration=12},
-  {index=21, duration=12},
   {index=22, duration=12},
-  {index=24, duration=12},
+  {index=23, duration=12},
   {index=25, duration=12},
   {index=28, duration=12},
   {index=29, duration=12},
-  {index=31, duration=12},
 }
 -- Тело внутреннего скрипта сборки (шапку с данными генерирует to_resolve.py).
 -- Запуск: Workspace -> Scripts -> Utility -> vovs_build_<episode>.
@@ -149,6 +145,7 @@ local okAll, errAll = pcall(function()
   local paths = {}
   for _, s in ipairs(SEGMENTS) do paths[#paths + 1] = s.item end
   for _, b in ipairs(BEDS) do paths[#paths + 1] = b.path end
+  for _, o in ipairs(OVERLAYS) do paths[#paths + 1] = o.item end
 
   local imported = {}
   stage("import " .. tostring(#paths) .. " файлов", function()
@@ -218,6 +215,13 @@ local okAll, errAll = pcall(function()
     end
     return n
   end)
+  stage("AddTrack video x" .. tostring(VIDEO_TRACKS) .. " (V2 — оверлеи карточек)", function()
+    local n = 0
+    for _ = 1, (VIDEO_TRACKS or 0) do
+      if tl:AddTrack("video") then n = n + 1 end
+    end
+    return n
+  end)
   breadcrumb("04_timeline")
 
   local items = {}
@@ -270,6 +274,23 @@ local okAll, errAll = pcall(function()
       ", A3=" .. tostring(a3st))
   breadcrumb("06_beds_" .. tostring(beds_n) .. "_a2_" .. tostring(a2n) ..
              "_st" .. tostring(a2st) .. "_" .. tostring(a3st))
+
+  -- Карточки-факты — оверлеи поверх кадра: V2, клип с альфой (ProRes 4444), таймлайн не режут
+  local ov_n = 0
+  stage("оверлеи-карточки на V2", function()
+    for _, o in ipairs(OVERLAYS) do
+      local it = find_item(o.item)
+      if it then
+        local got = mp:AppendToTimeline({{mediaPoolItem=it, startFrame=0, endFrame=o.frames - 1,
+                                          recordFrame=o.rec, trackIndex=2, mediaType=1}})
+        if got and got[1] then ov_n = ov_n + 1 end
+      else
+        log("[vovs] нет в Media Pool оверлея: " .. tostring(o.item))
+      end
+    end
+    return tostring(ov_n) .. "/" .. #OVERLAYS
+  end)
+  breadcrumb("06b_overlays_" .. tostring(ov_n) .. "_of_" .. tostring(#OVERLAYS))
 
   local mk_n = 0
   local function count_markers()

@@ -50,7 +50,8 @@ def audio_ok_map(dirs: dict) -> dict:
 
 def build_filter(manifest: dict, idx: dict, audio_ok: dict, height: int, fps_frac: str,
                  zoom_win: list, fx_idx: list, lufs_target: float,
-                 kinds: dict | None = None, aspect: float = 16 / 9) -> tuple[list, int]:
+                 kinds: dict | None = None, aspect: float = 16 / 9,
+                 overlays: list | None = None) -> tuple[list, int, str]:
     """filter_complex: трим сегментов → concat (видео+речь) → микс с FX → loudnorm.
 
     kinds: key → source | video | still. Для `still` (карточки с фактами, финальная картинка)
@@ -100,6 +101,13 @@ def build_filter(manifest: dict, idx: dict, audio_ok: dict, height: int, fps_fra
     # ВАЖНО: concat с v=1:a=1 ждёт пары подряд — [v0][a0][v1][a1]… (не все видео, потом всё аудио)
     pairs = "".join(f"{v}{a}" for v, a in zip(vlabels, alabels))
     parts.append(f"{pairs}concat=n={len(vlabels)}:v=1:a=1[vcat][acat]")
+    # оверлеи карточек-фактов: PNG с альфой поверх идущего кадра (видео не прерывается)
+    vlabel = "vcat"
+    for n, ov in enumerate(overlays or []):
+        parts.append(f"[{ov['idx']}:v]scale={out_w}:{height}:flags=bicubic,format=rgba[ovs{n}]")
+        parts.append(f"[{vlabel}][ovs{n}]overlay=0:0:enable='between(t,{ov['start_s']:.3f},"
+                     f"{ov['end_s']:.3f})':format=auto[ovv{n}]")
+        vlabel = f"ovv{n}"
     if fx_idx:
         fx_labels = []
         for j, n_in in enumerate(fx_idx):
@@ -112,7 +120,7 @@ def build_filter(manifest: dict, idx: dict, audio_ok: dict, height: int, fps_fra
     else:
         pre = "[acat]"
     parts.append(f"{pre}loudnorm=I={lufs_target}:TP=-1.5:LRA=11[aout]")
-    return parts, zoom_used
+    return parts, zoom_used, vlabel
 
 
 def run(episode: str, height: int | None, crf: int, preset: str, out_arg: str | None,
@@ -205,11 +213,24 @@ def run(episode: str, height: int | None, crf: int, preset: str, out_arg: str | 
                 fx_idx.append(len(keys) + len(fx_idx))
                 fx_files[name] = C.rel(p)
 
-    parts, zoom_used = build_filter(manifest, idx, audio_ok_map(dirs), height, fps_frac,
-                                    zoom_win, fx_idx, lufs_target, kinds, aspect)
+    # оверлеи (карточки-факты поверх кадра): входы — PNG с альфой, `-loop 1` на длительность
+    ov_list: list[dict] = []
+    for ov in (manifest.get("overlays") or []):
+        a = assets.get(ov.get("key") or "") or {}
+        p = Path(str(a.get("abs_path") or ""))
+        if not p.exists():
+            C.log(f"[draft] ⚠️ оверлей {ov.get('id')}: нет файла {p}")
+            continue
+        start_s = float(ov.get("start_s") or 0.0)
+        dur_s = float(ov.get("dur_s") or 0.0)
+        inputs += ["-loop", "1", "-framerate", fps_frac, "-t", f"{dur_s + 0.3:.2f}", "-i", p.as_posix()]
+        ov_list.append({"idx": len(keys) + len(fx_idx) + len(ov_list),
+                        "start_s": start_s, "end_s": start_s + dur_s})
+    parts, zoom_used, vlabel = build_filter(manifest, idx, audio_ok_map(dirs), height, fps_frac,
+                                            zoom_win, fx_idx, lufs_target, kinds, aspect, ov_list)
     cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "warning",
            "-stats", "-stats_period", "10", *inputs, "-filter_complex", ";".join(parts),
-           "-map", "[vcat]", "-map", "[aout]",
+           "-map", f"[{vlabel}]", "-map", "[aout]",
            "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-pix_fmt", "yuv420p",
            "-r", fps_frac, "-fps_mode", "cfr",
            "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
@@ -222,7 +243,7 @@ def run(episode: str, height: int | None, crf: int, preset: str, out_arg: str | 
     n_still = sum(1 for k in keys if kinds.get(k) == "still")
     n_insert = sum(1 for k in keys if kinds.get(k) == "video")
     C.log(f"[draft] {episode}: сегментов {len(segs)}, клипов {len(keys)} "
-          f"(вставок {n_insert}, стоп-кадров {n_still}), пуш-инов {zoom_used}, "
+          f"(вставок {n_insert}, стоп-кадров {n_still}, оверлеев {len(ov_list)}), пуш-инов {zoom_used}, "
           f"{height}p crf {crf} {preset}, вход={src_kind}, таймлайн {timeline_s:.1f} с")
     C.log(f"[draft] звук: речь + {', '.join(fx_files) if fx_files else '—'} "
           f"(loudnorm I={lufs_target}, TP -1.5)")

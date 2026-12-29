@@ -71,7 +71,7 @@ skills/video-edit/
     validate_plan.py          snap резов к тишине, анти-«пылесос», plan.resolved.json, edit-plan.md
     to_fcpxml.py              FCPXML 1.9 + SRT + маркеры + манифест
     fx_audio.py               музыкальная подложка с дакингом, эмбиент из исходника, синтез SFX
-    make_cards.py             карточки-титры 1920x1080 (фон — размытый кадр из прокси; стили fact/place)
+    make_cards.py             инфо-карточки-оверлеи: PNG RGBA (панель внизу кадра) + alpha-mov для Resolve
     make_proxies.py           480p-прокси и контактные листы 3×3
     render_draft.py           черновик mp4 (480p, с прокси) по manifest.json — быстрый отсмотр до Resolve
     to_resolve.py             нативный .drp: генерирует Lua-сборку для запуска внутри Resolve
@@ -96,7 +96,7 @@ episodes/<id>/
   transcript/audio_index.json   пороги тишины, регионы речи, тихие окна, LUFS
   transcript/digest.tsv         сжатый индекс речи для LLM
   facts.md                      проверенные факты для карточек (FACT_PACK, с источниками)
-  cards/<id>.png                карточки-титры 1920x1080 (+ <id>.mp4 — дубль для Resolve)
+  cards/<id>.png                инфо-карточки-оверлеи 1920x1080 RGBA (+ <id>_alpha.mov — ProRes 4444 с альфой для Resolve)
   plan/brainstorm.json|md       3 раунда брейншторма LLM (идеи → промпт шага plan)
   plan/plan.json                план монтажа (ответ LLM, v1.1)
   plan/plan.resolved.json       после snap к тишине и анти-«пылесоса»

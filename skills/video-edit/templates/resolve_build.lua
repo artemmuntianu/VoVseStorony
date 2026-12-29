@@ -58,6 +58,7 @@ local okAll, errAll = pcall(function()
   local paths = {}
   for _, s in ipairs(SEGMENTS) do paths[#paths + 1] = s.item end
   for _, b in ipairs(BEDS) do paths[#paths + 1] = b.path end
+  for _, o in ipairs(OVERLAYS) do paths[#paths + 1] = o.item end
 
   local imported = {}
   stage("import " .. tostring(#paths) .. " файлов", function()
@@ -127,6 +128,13 @@ local okAll, errAll = pcall(function()
     end
     return n
   end)
+  stage("AddTrack video x" .. tostring(VIDEO_TRACKS) .. " (V2 — оверлеи карточек)", function()
+    local n = 0
+    for _ = 1, (VIDEO_TRACKS or 0) do
+      if tl:AddTrack("video") then n = n + 1 end
+    end
+    return n
+  end)
   breadcrumb("04_timeline")
 
   local items = {}
@@ -179,6 +187,23 @@ local okAll, errAll = pcall(function()
       ", A3=" .. tostring(a3st))
   breadcrumb("06_beds_" .. tostring(beds_n) .. "_a2_" .. tostring(a2n) ..
              "_st" .. tostring(a2st) .. "_" .. tostring(a3st))
+
+  -- Карточки-факты — оверлеи поверх кадра: V2, клип с альфой (ProRes 4444), таймлайн не режут
+  local ov_n = 0
+  stage("оверлеи-карточки на V2", function()
+    for _, o in ipairs(OVERLAYS) do
+      local it = find_item(o.item)
+      if it then
+        local got = mp:AppendToTimeline({{mediaPoolItem=it, startFrame=0, endFrame=o.frames - 1,
+                                          recordFrame=o.rec, trackIndex=2, mediaType=1}})
+        if got and got[1] then ov_n = ov_n + 1 end
+      else
+        log("[vovs] нет в Media Pool оверлея: " .. tostring(o.item))
+      end
+    end
+    return tostring(ov_n) .. "/" .. #OVERLAYS
+  end)
+  breadcrumb("06b_overlays_" .. tostring(ov_n) .. "_of_" .. tostring(#OVERLAYS))
 
   local mk_n = 0
   local function count_markers()
