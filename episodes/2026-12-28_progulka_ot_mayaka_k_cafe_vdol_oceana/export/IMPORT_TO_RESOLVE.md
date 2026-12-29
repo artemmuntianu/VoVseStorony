@@ -3,22 +3,25 @@
 1. Resolve → **File → Import → Timeline…** (или перетащи `2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana.fcpxml` в Media Pool).
    Если Resolve спросит версию FCPXML — выбирай **1.9**.
 2. Появится проект **2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana — rough cut**: таймлайн 29.970 fps,
-   18 клип(ов), длительность **24:24.76**
-   (исходно 28:19.92, удалено 235.16 с /
-   13.8 %).
+   32 клип(ов), длительность **27:38.79**
+   (исходно 28:19.92, удалено 58.01 с /
+   3.4 %).
 3. Исходники линкуются по абсолютным путям `media/raw/...` (URI percent-encoded, кириллица поддержана).
    Если Resolve переспросит путь — укажи корень `D:\Work\ВоВсеСтороны`.
-4. **B-roll маркеры**: 14 шт. внутри клипов (дубль — `markers.csv`).
+4. **B-roll маркеры**: 13 шт. внутри клипов (дубль — `markers.csv`).
    Полный список сцен и причин резов — `../plan/edit-plan.md`.
 5. **Звук**: цель −14 LUFS, true peak ≤ −1.5 dBTP; на склейках Resolve сам ставит
    1-кадровый аудиокроссфейд (в плане заложены микрофейды 4 мс).
-6. **Субтитры**: `2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana.srt` (204 реплик) — загрузить в YouTube Studio.
-7. Проверка после импорта: длительность таймлайна должна быть **24:24.76**;
+6. **Субтитры**: `2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana.srt` (200 реплик) — загрузить в YouTube Studio.
+7. Проверка после импорта: длительность таймлайна должна быть **27:38.79**;
    если отличается — смотри `manifest.json → verify.problems`.
 
-8. **Пуш-ин на b-roll**: 7 сегмент(ов) с `adjust-transform scale="1.06"` — уже внутри FCPXML (если Resolve не понял — FX → Transform вручную или `fx.video.broll_zoom.enabled=false`).
-9. **Музыкальная подложка** (трек `carefree-sunbeams-dope-cat-main-version-46823-02-30.mp3`, gain -18.0 дБ, дакинг под речь −7.0 дБ, петля ×10): `2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_music_bed.wav` → на аудиодорожку **A2**, с 0:00 таймлайна.
-10. **SFX-дорожка** (13 шт.: whoosh на смене сцены, pop на старте, ручные акценты из `fx.json`): `2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_sfx.wav` → на **A3**, с 0:00. Таймкоды — `export/fx.json`.
+8. **Пуш-ин на b-roll**: 8 сегмент(ов) с `adjust-transform scale="1.06"` — уже внутри FCPXML (если Resolve не понял — FX → Transform вручную или `fx.video.broll_zoom.enabled=false`).
+9. **Музыкальная подложка** (трек `new-life-moire-main-version-26985-02-01.mp3`, gain -18.0 дБ, дакинг под речь −7.0 дБ, петля ×14): `2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_music_bed.wav` → на аудиодорожку **A2**, с 0:00 таймлайна.
+10. **SFX-дорожка** (6 шт.: whoosh на смене сцены, pop на старте, ручные акценты из `fx.json`): `2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_sfx.wav` → на **A3**, с 0:00. Таймкоды — `export/fx.json`.
+11. **Крючок (cold open)**: ролик начинается с `DJI_20261228122426_0037_D` 235.62–240.08 с — яркая фраза-крючок про «мечту самоубийцы» (тот же материал остаётся и на своём месте).
+12. **Карточки с фактами**: 3 шт. (`cards/f01.png`, `cards/f02.png`, `cards/f03.png`) — уже стоят в таймлайне стоп-кадрами. Если Resolve не слинковал PNG — пересобери `make_cards.py` и подставь путь вручную.
+14. **Финальная карточка**: `logo-2.jpeg` 2.5 с — последний клип таймлайна.
 
 ## Громкость исходников (для сведения в Resolve)
 

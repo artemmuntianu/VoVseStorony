@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Оркестратор пайплайна: setup → prep → transcribe → digest → plan → validate → export.
+"""Оркестратор пайплайна: setup → prep → transcribe → digest → plan → validate → cards → export.
 
 CLI:
   python skills/video-edit/scripts/run_pipeline.py <episode>
@@ -29,7 +29,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _common as C  # noqa: E402
 
-STEPS = ["setup", "prep", "transcribe", "digest", "plan", "validate", "export"]
+STEPS = ["setup", "prep", "transcribe", "digest", "plan", "validate", "cards", "export"]
+VIDEO_EXT = (".mp4", ".mov", ".m4v", ".mkv", ".webm")
+DIGEST_COLS = 8
 PROMPT_FILE = C.ROOT / "tooling" / "prompts" / "deepseek_cut_plan.md"
 
 
@@ -41,9 +43,149 @@ def extract_system_prompt() -> str:
     return m.group(1).strip()
 
 
+def assets_block(cfg: dict) -> str:
+    """ASSETS: что можно ставить (music/broll/brand) — из tooling/assets.json + фактические файлы."""
+    assets = C.read_json(C.ROOT / "tooling" / "assets.json", {}) or {}
+    lines = ["ASSETS:"]
+    mus_dir = C.ROOT / "media" / "music"
+    lines.append("music:")
+    music = assets.get("music") or []
+    if music:
+        for m in music:
+            f = str(m.get("file") or "")
+            if not f:
+                continue
+            p = mus_dir / f
+            dur = ""
+            if p.exists():
+                try:
+                    dur = f", {C.ffprobe(p)['duration']:.0f} с"
+                except Exception:  # noqa: BLE001
+                    dur = ""
+            title = m.get("title") or p.stem
+            who = f" / {m['artist']}" if m.get("artist") else ""
+            mood = f" — {m['mood']}" if m.get("mood") else ""
+            fit = f" ({m['fit']})" if m.get("fit") else ""
+            lines.append(f"  - {f} — «{title}»{who}{dur}{mood}{fit}")
+    else:
+        lines.append("  (нет треков)")
+    br_dir = C.ROOT / "media" / "broll"
+    known = {str(x.get("file")): x for x in (assets.get("broll") or []) if isinstance(x, dict)}
+    bfiles = sorted([f for f in br_dir.glob("*") if f.is_file() and f.suffix.lower() in VIDEO_EXT]) \
+        if br_dir.exists() else []
+    if bfiles:
+        lines.append("broll:")
+        for f in bfiles:
+            extra = known.get(f.name) or {}
+            try:
+                dur = C.ffprobe(f)["duration"]
+                dur_s = f"{dur:.1f} с"
+            except Exception:  # noqa: BLE001
+                dur_s = "?"
+            desc = f" — {extra['desc']}" if extra.get("desc") else ""
+            lines.append(f"  - {f.name} ({dur_s}){desc}")
+    else:
+        lines.append("broll: (пусто — вставок broll_inserts не делай)")
+    lines.append("brand:")
+    for b in (assets.get("brand") or []):
+        if not isinstance(b, dict) or not b.get("file"):
+            continue
+        kind = f" [{b['kind']}]" if b.get("kind") else ""
+        use = f" ({b['use']})" if b.get("use") else ""
+        lines.append(f"  - {b['file']}{kind} — {b.get('desc', '')}{use}")
+    return "\n".join(lines)
+
+
+def fact_pack_block(dirs: dict) -> str:
+    """FACT_PACK: проверенные факты выпуска (episodes/<id>/facts.md, пишет агент-директор)."""
+    p = Path(dirs["base"]) / "facts.md"
+    if not p.exists():
+        return "FACT_PACK: (нет — карточки fact_cards не делай)"
+    text = p.read_text(encoding="utf-8").strip()
+    return "FACT_PACK:\n" + text if text else "FACT_PACK: (нет — карточки fact_cards не делай)"
+
+
+def digest_rows(dirs: dict) -> list[dict]:
+    """Строки digest.tsv (id, clip, in, out, kind, text) — для карты резабельных границ."""
+    p = dirs["transcript"] / "digest.tsv"
+    rows: list[dict] = []
+    if not p.exists():
+        return rows
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#") or line.startswith("id\t"):
+            continue
+        parts = line.split("\t")
+        if len(parts) < DIGEST_COLS:
+            continue
+        try:
+            rows.append({"id": parts[0], "clip": parts[1], "in": float(parts[2]), "out": float(parts[3]),
+                         "kind": parts[6], "text": parts[7]})
+        except ValueError:
+            continue
+    return rows
+
+
+def cuttable_map(dirs: dict, cfg: dict) -> dict:
+    """id строки digest → (можно ли начать рез перед строкой, можно ли закончить после).
+
+    Считается по `quiet_runs` из audio_index.json в окне ±snap_search_ms — ровно так же, как
+    ищет тишину validate_plan.snap_boundary. Строки с [?t] — без границ (по ним не режем).
+    """
+    index = C.read_json(dirs["transcript"] / "audio_index.json", {}) or {}
+    clips = index.get("clips") or {}
+    params = C.mode_params(cfg, cfg.get("mode"))
+    search = float(params.get("snap_search_ms", 300)) / 1000.0
+    runs_cache: dict = {}
+
+    def can(clip: str, t: float) -> bool:
+        if clip not in runs_cache:
+            runs_cache[clip] = (clips.get(clip) or {}).get("quiet_runs") or []
+        return any(float(r["end"]) >= t - search and float(r["start"]) <= t + search
+                   for r in runs_cache[clip])
+
+    flags: dict = {}
+    for r in digest_rows(dirs):
+        if r["clip"] not in clips or r["kind"] not in ("speech", "long_gap"):
+            continue
+        if "[?t]" in (r.get("text") or ""):
+            flags[r["id"]] = (False, False)
+            continue
+        flags[r["id"]] = (can(r["clip"], r["in"]), can(r["clip"], r["out"]))
+    return flags
+
+
+def cuttable_block(dirs: dict, cfg: dict, flags: dict | None = None) -> str:
+    """CUTTABLE: где валидатор найдёт тишину (±snap_search_ms)."""
+    flags = cuttable_map(dirs, cfg) if flags is None else flags
+    params = C.mode_params(cfg, cfg.get("mode"))
+    search = int(float(params.get("snap_search_ms", 300)))
+    out = [f"{rid} {'B' if b else '-'} {'A' if a else '-'}"
+           for rid, (b, a) in flags.items() if b or a]
+    head = (f"CUTTABLE (B = можно начать рез перед строкой, A = можно закончить после; "
+            f"границы резов ставь только на эти точки, валидатор ищет тишину ±{search} мс):")
+    return head + "\n" + ("\n".join(out) if out else "(нет пригодных границ — резы не предлагай)")
+
+
+def digest_block(dirs: dict, flags: dict) -> str:
+    """digest.tsv для LLM + 9-й столбец `cut` (BA / B- / -A / --) — видно построчно, где можно резать."""
+    raw = (dirs["transcript"] / "digest.tsv").read_text(encoding="utf-8")
+    out = ["id\tclip\tin\tout\tdur\tgap\tkind\tcut\ttext"]
+    for line in raw.splitlines():
+        if not line.strip() or line.startswith("#") or line.startswith("id\t"):
+            continue
+        parts = line.split("\t")
+        if len(parts) < DIGEST_COLS:
+            continue
+        b, a = flags.get(parts[0], (False, False))
+        mark = ("B" if b else "-") + ("A" if a else "-")
+        out.append("\t".join(parts[:7] + [mark] + parts[7:]))
+    return "\n".join(out)
+
+
 def build_user_prompt(episode: str, dirs: dict, cfg: dict) -> str:
     params = C.mode_params(cfg, cfg.get("mode"))
-    digest = (dirs["transcript"] / "digest.tsv").read_text(encoding="utf-8")
+    flags = cuttable_map(dirs, cfg)
+    digest = digest_block(dirs, flags)
     meta = C.read_json(dirs["transcript"] / "digest.meta.json", {}) or {}
     return (
         f"episode: {episode}\n"
@@ -56,9 +198,13 @@ def build_user_prompt(episode: str, dirs: dict, cfg: dict) -> str:
         f"broll_min_s: {cfg['digest']['broll_min_s']}\n"
         f"fps: {cfg.get('episode_defaults', {}).get('fps', 30)}\n"
         f"clips: {len(meta.get('clips') or [])}, total_speech_s: {meta.get('speech_s')}, "
-        f"total_duration_s: {meta.get('total_duration_s')}\n\n"
-        f"digest.tsv:\n{digest}\n"
-        f"Верни только JSON-объект плана."
+        f"total_duration_s: {meta.get('total_duration_s')}\n"
+        f"plan_version: 1.1\n\n"
+        f"{assets_block(cfg)}\n\n"
+        f"{fact_pack_block(dirs)}\n\n"
+        f"{cuttable_block(dirs, cfg, flags)}\n\n"
+        f"digest.tsv (столбец cut = где можно резать: BA / B- / -A / --):\n{digest}\n"
+        f"Верни только JSON-объект плана версии 1.1."
     )
 
 
@@ -103,9 +249,17 @@ def call_deepseek(system: str, user: str, cfg: dict) -> tuple[dict, dict]:
                 f"  Без DeepSeek API не работаем (.clinerules §0.1): сообщи пользователю ошибку и дождись "
                 f"валидного ключа. План руками не пишем, validate/export не запускаем.")
         content = payload["choices"][0]["message"]["content"]
+        finish = payload["choices"][0].get("finish_reason")
+        if finish == "length":
+            raise SystemExit(
+                f"[plan] ПАУЗА: DeepSeek обрезал ответ по max_tokens={body['max_tokens']} "
+                f"(finish_reason=length, {len(content)} символов) — JSON не сходится.\n"
+                f"  Подними llm.max_tokens в tooling/pipeline.config.json (deepseek-chat: до 8192) "
+                f"и повтори шаг plan. План руками не пишем (.clinerules §0.1).")
         usage = payload.get("usage", {})
         usage["elapsed_s"] = round(time.time() - t0, 1)
         usage["attempt"] = attempt
+        usage["finish_reason"] = finish
         try:
             return json.loads(strip_fences(content)), usage
         except Exception as exc:  # noqa: BLE001
@@ -163,7 +317,11 @@ def step_plan(episode: str, dirs: dict, cfg: dict, force: bool, no_llm: bool, lo
     C.write_json(dirs["plan"] / "llm_usage.json", usage)
     msg = (f"[plan] DeepSeek {cfg['llm']['model']}: prompt={usage.get('prompt_tokens')} "
            f"completion={usage.get('completion_tokens')} токенов, {usage.get('elapsed_s')}s → plan/plan.json "
-           f"(резов {len(plan.get('cuts') or [])}, b-roll {len(plan.get('broll_candidates') or [])})")
+           f"(резов {len(plan.get('cuts') or [])}, b-roll {len(plan.get('broll_candidates') or [])}, "
+           f"sfx {len(plan.get('sfx_cues') or [])}, zoom {len(plan.get('zoom') or [])}, "
+           f"карточек {len(plan.get('fact_cards') or [])}, "
+           f"музыка {(plan.get('music') or {}).get('track') or '—'}, "
+           f"hook {'да' if plan.get('hook') else 'нет'})")
     C.log(msg)
     log_fh.write(msg + "\n")
     return 0
@@ -260,6 +418,8 @@ def main() -> int:
                     C.log(warn)
                     log_fh.write(warn + "\n")
                     code = run_step("validate_plan.py", [episode, "--fix"], log_fh)
+            elif step == "cards":
+                code = run_step("make_cards.py", [episode], log_fh)
             elif step == "export":
                 code = run_step("to_fcpxml.py", [episode], log_fh)
             if code != 0:

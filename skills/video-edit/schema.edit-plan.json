@@ -1,26 +1,25 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vovsestoronu.local/skills/video-edit/schema.edit-plan.json",
-  "title": "Edit plan (rough cut) — vlog_keep_air",
-  "description": "Ответ LLM на шаг plan. Координаты — секунды внутри клипа. Точные границы резов всё равно подтягиваются к реальной тишине (10 мс) валидатором.",
+  "title": "Edit plan (rough cut) — vlog_keep_air, LLM как монтажёр (v1.1)",
+  "description": "Ответ LLM на шаг plan. Координаты — секунды внутри клипа (clip-time). Резы подтягиваются к реальной тишине валидатором; музыка/SFX/пуш-ины/вставки/карточки — на усмотрение LLM (роль «монтажёр»), проверяются валидатором и директором.",
   "type": "object",
   "required": ["version", "episode", "mode", "cuts"],
   "additionalProperties": false,
   "properties": {
-    "version": { "const": "1.0" },
+    "version": { "enum": ["1.0", "1.1"] },
     "episode": { "type": "string", "minLength": 1, "maxLength": 120 },
     "mode": { "enum": ["vlog_keep_air", "tight", "podcast"] },
     "fps": { "type": "number", "exclusiveMinimum": 0, "maximum": 240 },
-    "cuts": {
-      "type": "array",
-      "maxItems": 400,
-      "items": { "$ref": "#/$defs/cut" }
-    },
-    "broll_candidates": {
-      "type": "array",
-      "maxItems": 100,
-      "items": { "$ref": "#/$defs/broll" }
-    },
+    "cuts": { "type": "array", "maxItems": 400, "items": { "$ref": "#/$defs/cut" } },
+    "broll_candidates": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/broll" } },
+    "hook": { "$ref": "#/$defs/hook" },
+    "music": { "$ref": "#/$defs/music" },
+    "sfx_cues": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/sfx_cue" } },
+    "zoom": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/zoom" } },
+    "broll_inserts": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/broll_insert" } },
+    "fact_cards": { "type": "array", "maxItems": 12, "items": { "$ref": "#/$defs/fact_card" } },
+    "brand": { "$ref": "#/$defs/brand" },
     "keep_air": {
       "type": "object",
       "additionalProperties": false,
@@ -42,9 +41,7 @@
         "clip": { "type": "string", "minLength": 1, "maxLength": 200 },
         "start": { "type": "number", "minimum": 0 },
         "end": { "type": "number", "exclusiveMinimum": 0 },
-        "kind": {
-          "enum": ["duplicate", "retake", "stumble", "filler", "long_pause", "tech"]
-        },
+        "kind": { "enum": ["duplicate", "retake", "stumble", "filler", "long_pause", "tech"] },
         "reason": { "type": "string", "minLength": 5, "maxLength": 400 },
         "evidence": {
           "type": "array",
@@ -64,10 +61,114 @@
         "start": { "type": "number", "minimum": 0 },
         "end": { "type": "number", "exclusiveMinimum": 0 },
         "note": { "type": "string", "minLength": 3, "maxLength": 200 },
-        "evidence": {
-          "type": "array",
-          "maxItems": 10,
-          "items": { "type": "string" }
+        "evidence": { "type": "array", "maxItems": 10, "items": { "type": "string" } }
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "description": "Точка привязки: клип + секунда внутри него (clip-time). Кусок, содержащий эту точку, остаётся в таймлайне; вставка идёт ПОСЛЕ него.",
+      "required": ["clip", "t"],
+      "additionalProperties": false,
+      "properties": {
+        "clip": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "t": { "type": "number", "minimum": 0 }
+      }
+    },
+    "hook": {
+      "type": "object",
+      "description": "Крючок (cold open): яркий кусок речи в самом начале таймлайна, до вступления. Тот же материал остаётся и на своём месте.",
+      "required": ["clip", "start", "end", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "clip": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "start": { "type": "number", "minimum": 0 },
+        "end": { "type": "number", "exclusiveMinimum": 0 },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "evidence": { "type": "array", "maxItems": 10, "items": { "type": "string" } }
+      }
+    },
+    "music": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Выбор музыкальной подложки из ASSETS.music (файлы media/music).",
+      "properties": {
+        "track": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "gain_db": { "type": "number", "minimum": -36, "maximum": -8 },
+        "duck_depth_db": { "type": "number", "minimum": 0, "maximum": 18 },
+        "fade_in_s": { "type": "number", "minimum": 0, "maximum": 8 },
+        "fade_out_s": { "type": "number", "minimum": 0, "maximum": 8 },
+        "reason": { "type": "string", "maxLength": 300 }
+      }
+    },
+    "sfx_cue": {
+      "type": "object",
+      "description": "Звуковой акцент. t — секунда ВНУТРИ клипа (clip-time); пайплайн сам переводит её во время таймлайна.",
+      "required": ["clip", "t", "kind"],
+      "additionalProperties": false,
+      "properties": {
+        "clip": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "t": { "type": "number", "minimum": 0 },
+        "kind": { "enum": ["whoosh", "pop", "ding"] },
+        "gain_db": { "type": "number", "minimum": -36, "maximum": 0 },
+        "reason": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "zoom": {
+      "type": "object",
+      "description": "Пуш-ин (наезд) на статичном плане: окно внутри клипа + масштаб.",
+      "required": ["clip", "start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "clip": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "start": { "type": "number", "minimum": 0 },
+        "end": { "type": "number", "exclusiveMinimum": 0 },
+        "scale": { "type": "number", "exclusiveMinimum": 1.0, "maximum": 1.25 },
+        "reason": { "type": "string", "maxLength": 200 },
+        "evidence": { "type": "array", "maxItems": 10, "items": { "type": "string" } }
+      }
+    },
+    "broll_insert": {
+      "type": "object",
+      "description": "Вставка внешнего b-roll из media/broll: файл + отрезок [in, out] + после какого куска основного материала ставить.",
+      "required": ["id", "file", "in", "out", "after"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+        "file": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "in": { "type": "number", "minimum": 0 },
+        "out": { "type": "number", "exclusiveMinimum": 0 },
+        "after": { "$ref": "#/$defs/anchor" },
+        "note": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "fact_card": {
+      "type": "object",
+      "description": "Карточка с фактом (титр на весь кадр): короткий текст + длительность + после какого куска ставить.",
+      "required": ["id", "text", "after"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+        "text": { "type": "string", "minLength": 8, "maxLength": 220 },
+        "title": { "type": "string", "maxLength": 60 },
+        "duration_s": { "type": "number", "minimum": 1.5, "maximum": 6.0 },
+        "after": { "$ref": "#/$defs/anchor" },
+        "source": { "type": "string", "maxLength": 200 },
+        "reason": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "brand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "end_card": {
+          "type": "object",
+          "required": ["asset"],
+          "additionalProperties": false,
+          "properties": {
+            "asset": { "type": "string", "minLength": 3, "maxLength": 200 },
+            "duration_s": { "type": "number", "minimum": 1.0, "maximum": 6.0 },
+            "reason": { "type": "string", "maxLength": 200 }
+          }
         }
       }
     }

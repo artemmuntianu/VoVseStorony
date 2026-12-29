@@ -47,7 +47,7 @@ archive/                  готовые экспорты, обложки, бр�
 | `test_smoke` | синтетика (TTS + b-roll) | ✅ smoke пройден (+FX) | 0:34 → 0:29.6, 2 реза, 3 дефектных отсеяны валидатором; FX: 1 пуш-ин, 2 SFX, музыка-подложка (дакинг −7.6 дБ) |
 | `2026-12-22_home-workout` | 7 клипов 4K (421 с) | ✅ черновик готов (+FX) | **2:10.9**, 8 клипов, 6 резов, 6 b-roll маркеров, SRT 14 реплик; FX: 5 пуш-инов, 7 SFX, подложка (дакинг −4.9 дБ) |
 | `2026-12-27_3_varianta_razvlecheniy_s_rebenkom` | 16 клипов DJI 1080p (716.6 с) | 🟡 согласован вариант A: досъём 3 кадров дома | brief.md с разбором клипов, 480p-прокси + контактные листы, `refs/REFERENCES.md`, `plan/RAZKRUTKA.md` (план варианта A: досъём + звук −16 LUFS + титры, хронометраж ~8.5–9.5 мин), `plan/reshoot.md` (детальная инструкция: хук / вопрос Лео / финал), `plan/vo-script.md` (3 текста), папка `extra/` под новые клипы; prep/transcribe/digest готовы (117 строк); референсы отклонены |
-| `2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana` | 16 клипов DJI 4K HEVC (1699.9 с) | ✅ черновик готов (+FX; draft 480p с прокси) | **24:24.8**, 18 сегментов, 7 резов, 14 b-roll маркеров, SRT 204 реплики; удалено 235.2 с (13.8 %), слов речи 5.2 %; FX: 7 пуш-инов, подложка (дакинг −6.6 дБ); план написан агентом (DeepSeek 401 — ключ невалиден) |
+| `2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana` | 16 клипов DJI 4K HEVC (1699.9 с) | ✅ черновик готов (LLM-монтажёр, план v1.1; draft 480p с прокси) | **27:38.8**, 29 сегментов (25 исходных + 3 карточки + финальная карточка), 10 резов (после авто-snap), 13 b-roll маркеров, SRT 200; удалено 58.0 с (3.4 %), слов речи 9.0 %; крючок 4.5 с (0037 «мечта самоубийцы»), 3 карточки с фактами (маяк: с 1912, 32 м, 30 миль; Сан-Педру-де-Моэл: 389 жит.; Лейрия: 128 616 жит.), 6 SFX (ding/whoosh), 8 пуш-инов (4 из плана + 4 авто), музыка «New Life» (Moire) дакинг −6.7 дБ, финал `logo-2.jpeg` 2.5 с |
 
 
 Импорт в Resolve: `episodes/<id>/export/IMPORT_TO_RESOLVE.md` + `<id>.fcpxml`.
@@ -55,18 +55,25 @@ archive/                  готовые экспорты, обложки, бр�
 ## Пайплайн (кратко)
 ```
 python skills/video-edit/scripts/run_pipeline.py <episode_id>
-  setup → prep → transcribe → digest → plan → validate → export
+  setup → prep → transcribe → digest → plan → validate → cards → export
 ```
 1. `prep` — WAV 16 кГц mono, 10-мс RMS-слайсы, порог тишины измеряется на этом же файле (p10/p90),
    регионы речи, «тихие окна» (quiet runs), LUFS/true peak.
 2. `transcribe` — локальный Vibe CLI (whisper.cpp) с `--word-timestamps`; слова фильтруются по
    регионам речи (защита от галлюцинаций в тишине).
 3. `digest` — сжатый TSV (`id, clip, in, out, dur, gap_after, kind, text`) — единственный вход для LLM.
-4. `plan` — один вызов DeepSeek (`response_format=json_object`) по схеме `schema.edit-plan.json`.
-5. `validate` — snap резов к 10-мс тишине, защита от «пылесоса», `plan.resolved.json`, `edit-plan.md`.
-6. `export` — FCPXML 1.9 с абсолютными `file:///` URI (кириллица в percent-encoding), маркеры B-roll,
-   SRT, манифест + **FX-слой**: пуш-ин на b-roll (`adjust-transform`), музыкальная подложка с дакингом
-   (`<id>_music_bed.wav` → A2) и SFX `whoosh/pop/ding` (`<id>_sfx.wav` → A3, синтез «с нуля»).
+4. `plan` — один вызов DeepSeek (`response_format=json_object`, `max_tokens=8192`) по схеме
+   `schema.edit-plan.json` **v1.1**: LLM — монтажёр (`cuts`, `broll_candidates`, `hook`, `music`, `sfx_cues`,
+   `zoom`, `broll_inserts`, `fact_cards`, `brand.end_card`). В промпт идут `ASSETS` (`tooling/assets.json`),
+   `FACT_PACK` (`episodes/<id>/facts.md`) и карта резабельных границ (`CUTTABLE` + столбец `cut` в digest).
+5. `validate` — snap резов к 10-мс тишине, защита от «пылесоса», проверка новых полей по инвентарю,
+   `plan.resolved.json`, `edit-plan.md`. Для LLM-планов штатный путь — авто `--fix` (строгий падает по Δ>45 мс).
+6. `cards` — `make_cards.py`: `fact_cards` → PNG 1920x1080 в `episodes/<id>/cards/` (титры-стопкадры).
+7. `export` — FCPXML 1.9 с абсолютными `file:///` URI (кириллица в percent-encoding), маркеры B-roll,
+   SRT, манифест + **FX-слой**: пуш-ин (`adjust-transform`, окна из плана или авто по b-roll), музыкальная
+   подложка с дакингом (`<id>_music_bed.wav` → A2, трек/гейн/дакинг из плана), SFX `whoosh/pop/ding`
+   (`<id>_sfx.wav` → A3, clip-time → timeline-time; непустой `sfx_cues` отключает авто-правила).
+   `hook`, `broll_inserts`, `fact_cards`, `brand.end_card` становятся сегментами таймлайна (`kind=src|insert|still`).
    Настройки — `tooling/pipeline.config.json → "fx"`, отчёт — `export/fx.json`.
 
 ## Режимы монтажа (`tooling/pipeline.config.json`)

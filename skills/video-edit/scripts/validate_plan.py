@@ -17,6 +17,7 @@ CLI:
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +33,214 @@ SPEECH_KINDS = tuple(k for k in KINDS if k not in PAUSE_KINDS)
 GUARD_TOL_S = 0.02
 EVIDENCE_COVER_TOL_S = 0.35
 EVIDENCE_OVER_TOL_S = 1.2
+ASSETS_PATH = C.ROOT / "tooling" / "assets.json"
+SFX_KINDS = ("whoosh", "pop", "ding")
+VIDEO_EXT = (".mp4", ".mov", ".m4v", ".mkv", ".webm")
+
+
+def load_assets() -> dict:
+    """Разрешённые ассеты выпуска (tooling/assets.json): music/broll/brand."""
+    return C.read_json(ASSETS_PATH, {}) or {}
+
+
+def clip_dur(index: dict | None, key: str) -> float:
+    return float(((index or {}).get("clips", {}).get(key) or {}).get("duration") or 0.0)
+
+
+def safe_key(prefix: str, name: str) -> str:
+    """Ключ внешнего ассета: broll:<stem> / brand:<stem> / card:<id>."""
+    stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", Path(str(name)).stem).strip("_") or "x"
+    return f"{prefix}:{stem}"
+
+
+def validate_fx_fields(plan: dict, keys: list[str], index: dict | None, assets: dict) -> list[str]:
+    """Проверка полей v1.1 (LLM как монтажёр): music, sfx_cues, zoom, hook, broll_inserts,
+    fact_cards, brand. Возвращает список ошибок (пустой — всё ок)."""
+    errs: list[str] = []
+
+    def num(v) -> bool:
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+    # --- music
+    mus = plan.get("music")
+    if mus is not None:
+        if not isinstance(mus, dict):
+            errs.append("music должен быть объектом")
+        else:
+            allowed = {str(m.get("file")) for m in (assets.get("music") or []) if isinstance(m, dict)}
+            tr = mus.get("track")
+            if tr is not None:
+                if not isinstance(tr, str) or not tr.strip():
+                    errs.append("music.track должен быть непустой строкой (имя файла из ASSETS.music)")
+                elif allowed and tr not in allowed:
+                    errs.append(f"music.track {tr!r} не из ASSETS.music: {sorted(allowed)}")
+                elif not (C.ROOT / "media" / "music" / tr).exists():
+                    errs.append(f"music.track: файл media/music/{tr} не найден")
+            for f, lo, hi in (("gain_db", -36, -8), ("duck_depth_db", 0, 18),
+                              ("fade_in_s", 0, 8), ("fade_out_s", 0, 8)):
+                v = mus.get(f)
+                if v is not None and (not num(v) or not (lo <= float(v) <= hi)):
+                    errs.append(f"music.{f} вне диапазона {lo}..{hi}: {v!r}")
+
+    # --- sfx_cues (clip-time)
+    sfx = plan.get("sfx_cues")
+    if sfx is not None:
+        if not isinstance(sfx, list):
+            errs.append("sfx_cues должен быть массивом")
+        else:
+            if len(sfx) > 40:
+                errs.append(f"sfx_cues: слишком много ({len(sfx)} > 40)")
+            for i, c in enumerate(sfx):
+                tag = f"sfx_cues[{i}]"
+                if not isinstance(c, dict):
+                    errs.append(f"{tag}: не объект")
+                    continue
+                if c.get("clip") not in keys:
+                    errs.append(f"{tag}: клип {c.get('clip')!r} отсутствует в audio_index")
+                if c.get("kind") not in SFX_KINDS:
+                    errs.append(f"{tag}: kind {c.get('kind')!r} не из {SFX_KINDS}")
+                if not num(c.get("t")):
+                    errs.append(f"{tag}: t должно быть числом (секунда внутри клипа)")
+                elif c.get("clip") in keys and float(c["t"]) > clip_dur(index, c["clip"]) + 0.05:
+                    errs.append(f"{tag}: t={c['t']} за пределами клипа "
+                                f"({clip_dur(index, c['clip']):.1f} с)")
+                if c.get("gain_db") is not None and (not num(c["gain_db"]) or not (-36 <= float(c["gain_db"]) <= 0)):
+                    errs.append(f"{tag}: gain_db вне −36..0: {c['gain_db']!r}")
+
+    # --- zoom (окна пуш-инов)
+    zm = plan.get("zoom")
+    if zm is not None:
+        if not isinstance(zm, list):
+            errs.append("zoom должен быть массивом")
+        else:
+            if len(zm) > 30:
+                errs.append(f"zoom: слишком много ({len(zm)} > 30)")
+            for i, z in enumerate(zm):
+                tag = f"zoom[{i}]"
+                if not isinstance(z, dict):
+                    errs.append(f"{tag}: не объект")
+                    continue
+                if z.get("clip") not in keys:
+                    errs.append(f"{tag}: клип {z.get('clip')!r} отсутствует в audio_index")
+                    continue
+                if not (num(z.get("start")) and num(z.get("end"))):
+                    errs.append(f"{tag}: start/end должны быть числами")
+                    continue
+                s, e, dur = float(z["start"]), float(z["end"]), clip_dur(index, z["clip"])
+                if not (0 <= s < e <= dur + 0.05):
+                    errs.append(f"{tag}: окно [{s:.2f}, {e:.2f}] вне клипа 0..{dur:.2f}")
+                sc = z.get("scale", 1.06)
+                if not num(sc) or not (1.0 < float(sc) <= 1.25):
+                    errs.append(f"{tag}: scale {sc!r} вне 1.0–1.25")
+
+    # --- hook (крючок в начало)
+    hk = plan.get("hook")
+    if hk is not None:
+        if not isinstance(hk, dict):
+            errs.append("hook должен быть объектом")
+        else:
+            if hk.get("clip") not in keys:
+                errs.append(f"hook.clip {hk.get('clip')!r} отсутствует в audio_index")
+            elif not (num(hk.get("start")) and num(hk.get("end"))):
+                errs.append("hook.start/end должны быть числами")
+            else:
+                s, e, dur = float(hk["start"]), float(hk["end"]), clip_dur(index, hk["clip"])
+                if not (0 <= s < e <= dur + 0.05):
+                    errs.append(f"hook: окно [{s:.2f}, {e:.2f}] вне клипа 0..{dur:.2f}")
+                elif not (1.5 <= e - s <= 12.0):
+                    errs.append(f"hook: длина {e - s:.2f} с вне 1.5–12 с")
+
+    # --- broll_inserts (внешний b-roll из media/broll)
+    ins = plan.get("broll_inserts")
+    if ins is not None:
+        if not isinstance(ins, list):
+            errs.append("broll_inserts должен быть массивом")
+        else:
+            seen: set[str] = set()
+            for i, b in enumerate(ins):
+                tag = f"broll_inserts[{i}]"
+                if not isinstance(b, dict):
+                    errs.append(f"{tag}: не объект")
+                    continue
+                bid = str(b.get("id") or "")
+                if not bid or bid in seen:
+                    errs.append(f"{tag}: пустой или повторяющийся id {bid!r}")
+                seen.add(bid)
+                fp = C.ROOT / "media" / "broll" / str(b.get("file") or "")
+                if not b.get("file") or fp.suffix.lower() not in VIDEO_EXT or not fp.exists():
+                    errs.append(f"{tag}: файла media/broll/{b.get('file')} нет (или это не видео)")
+                    continue
+                if not (num(b.get("in")) and num(b.get("out"))):
+                    errs.append(f"{tag}: in/out должны быть числами")
+                    continue
+                try:
+                    dur = float(C.ffprobe(fp)["duration"])
+                except Exception as exc:  # noqa: BLE001
+                    errs.append(f"{tag}: ffprobe не прочитал {fp.name}: {exc}")
+                    continue
+                a, e = float(b["in"]), float(b["out"])
+                if not (0 <= a < e <= dur + 0.05):
+                    errs.append(f"{tag}: отрезок [{a:.2f}, {e:.2f}] вне файла 0..{dur:.2f}")
+                elif not (0.4 <= e - a <= 15.0):
+                    errs.append(f"{tag}: длина {e - a:.2f} с вне 0.4–15 с")
+                aft = b.get("after")
+                if not isinstance(aft, dict) or aft.get("clip") not in keys or not num(aft.get("t")):
+                    errs.append(f"{tag}: after должен быть {{clip (из audio_index), t (число)}}")
+                elif float(aft["t"]) > clip_dur(index, aft["clip"]) + 0.05:
+                    errs.append(f"{tag}: after.t={aft['t']} за пределами клипа {aft['clip']}")
+
+    # --- fact_cards (карточки с фактами)
+    fc = plan.get("fact_cards")
+    if fc is not None:
+        if not isinstance(fc, list):
+            errs.append("fact_cards должен быть массивом")
+        else:
+            if len(fc) > 12:
+                errs.append(f"fact_cards: слишком много ({len(fc)} > 12)")
+            seen_c: set[str] = set()
+            for i, c in enumerate(fc):
+                tag = f"fact_cards[{i}]"
+                if not isinstance(c, dict):
+                    errs.append(f"{tag}: не объект")
+                    continue
+                cid = str(c.get("id") or "")
+                if not cid or cid in seen_c:
+                    errs.append(f"{tag}: пустой или повторяющийся id {cid!r}")
+                seen_c.add(cid)
+                txt = c.get("text")
+                if not isinstance(txt, str) or not (8 <= len(txt.strip()) <= 220):
+                    errs.append(f"{tag} ({cid}): text должен быть строкой 8–220 символов")
+                d = c.get("duration_s", 3.0)
+                if not num(d) or not (1.5 <= float(d) <= 6.0):
+                    errs.append(f"{tag} ({cid}): duration_s {d!r} вне 1.5–6.0")
+                aft = c.get("after")
+                if not isinstance(aft, dict) or aft.get("clip") not in keys or not num(aft.get("t")):
+                    errs.append(f"{tag} ({cid}): after должен быть {{clip (из audio_index), t (число)}}")
+                elif float(aft["t"]) > clip_dur(index, aft["clip"]) + 0.05:
+                    errs.append(f"{tag} ({cid}): after.t={aft['t']} за пределами клипа {aft['clip']}")
+
+    # --- brand (финальная карточка): только файлы из ASSETS.brand (CTA-оверлей shorts не входит)
+    br = plan.get("brand")
+    if br is not None:
+        if not isinstance(br, dict):
+            errs.append("brand должен быть объектом")
+        else:
+            ec = br.get("end_card")
+            if ec is not None:
+                allowed_b = {str(x.get("file")) for x in (assets.get("brand") or []) if isinstance(x, dict)}
+                if not isinstance(ec, dict) or not ec.get("asset"):
+                    errs.append("brand.end_card должен быть объектом с полем asset")
+                else:
+                    a = str(ec["asset"])
+                    if allowed_b and a not in allowed_b:
+                        errs.append(f"brand.end_card.asset {a!r} не из ASSETS.brand: {sorted(allowed_b)}")
+                    elif not (C.ROOT / "media" / "brand" / a).exists():
+                        errs.append(f"brand.end_card.asset: файла media/brand/{a} нет")
+                    d = ec.get("duration_s", 2.5)
+                    if not num(d) or not (1.0 <= float(d) <= 6.0):
+                        errs.append(f"brand.end_card.duration_s {d!r} вне 1.0–6.0")
+    return errs
+
 
 
 def load_digest_rows(dirs: dict) -> dict:
@@ -126,15 +335,163 @@ def snap_boundary(ci: dict, db: list[float], t: float, search: float, win_s: flo
     return {"t": at, "db": round(float(mn), 1), "run": r, "delta_ms": round((at - t) * 1000.0, 1)}
 
 
-def validate_schema(plan: dict, episode: str, keys: list[str], digest_ids: set[str] | None) -> list[str]:
+def extras_assets(plan: dict, out: dict, ext: list[dict], dirs: dict, cfg: dict,
+                  assets: dict, errors: list[str], index: dict | None = None,
+                  warnings: list[str] | None = None) -> None:
+    """Внешние медиа-ассеты плана → out[...] + ext[]: broll_inserts, fact_cards, brand.end_card.
+
+    Точка анкора (`after.t`) подтягивается к ближайшему тихому окну клипа (`after_t_snapped`),
+    чтобы разрез куска под вставку/карточку не приходился на середину слова."""
+    warnings = warnings if warnings is not None else []
+
+    def snap_anchor(clip: str, t: float) -> float | None:
+        runs = (((index or {}).get("clips", {}).get(clip) or {}).get("quiet_runs")) or []
+        best = None
+        for r in runs:
+            s, e = float(r["start"]), float(r["end"])
+            if s - 1e-6 <= t <= e + 1e-6:
+                return round(t, 3)
+            edge = s if abs(t - s) <= abs(t - e) else e
+            d = abs(t - edge)
+            if best is None or d < best[0]:
+                best = (d, edge)
+        if best and best[0] <= 2.5:
+            return round(best[1], 3)
+        return None
+
+    def anchor_of(aft: dict, tag: str) -> tuple[float, float]:
+        clip, t = aft["clip"], round(float(aft["t"]), 3)
+        sn = snap_anchor(clip, t)
+        if sn is None:
+            warnings.append(f"{tag}: анкор {clip} @ {t:.2f} вне тишины — кусок разрежется по этой точке")
+            return t, t
+        if abs(sn - t) > 0.05:
+            warnings.append(f"{tag}: анкор подтянут к тишине {t:.2f} → {sn:.2f} (Δ {abs(sn - t) * 1000:.0f} мс)")
+        return t, sn
+
+    ins: list[dict] = []
+    for b in (plan.get("broll_inserts") or []):
+        if not isinstance(b, dict) or not b.get("file"):
+            continue
+        fp = C.ROOT / "media" / "broll" / str(b["file"])
+        if not fp.exists():
+            continue  # ошибка уже записана в validate_fx_fields
+        try:
+            info = C.ffprobe(fp)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"broll_inserts {b.get('id')}: ffprobe не прочитал {fp.name}: {exc}")
+            continue
+        key = safe_key("broll", fp.name)
+        if any(e["key"] == key for e in ext):
+            key = f"{key}_{b.get('id')}"
+        ext.append({"key": key, "name": fp.name, "path": C.rel(fp), "abs_path": str(fp), "kind": "video",
+                    "duration": info["duration"], "width": info["width"], "height": info["height"],
+                    "fps_frac": info["fps_frac"], "fps_float": info["fps_float"],
+                    "has_audio": bool(info.get("has_audio")), "channels": info.get("channels") or 2,
+                    "sha256": C.sha256_file(fp), "size": info.get("size")})
+        a_t, a_sn = anchor_of(b["after"], f"broll_inserts {b.get('id')}")
+        ins.append({"id": str(b.get("id")), "key": key, "file": fp.name,
+                    "in": round(float(b["in"]), 3), "out": round(float(b["out"]), 3),
+                    "after_clip": b["after"]["clip"], "after_t": a_t, "after_t_snapped": a_sn,
+                    "note": str(b.get("note") or "")})
+    if ins:
+        out["broll_inserts"] = ins
+
+    # --- карточки с фактами: PNG отрендерит make_cards.py перед export
+    cards: list[dict] = []
+    cards_cfg = ((cfg.get("fx") or {}).get("cards") or {})
+    cw, chh = int(cards_cfg.get("width", 1920)), int(cards_cfg.get("height", 1080))
+    for c in (plan.get("fact_cards") or []):
+        if not isinstance(c, dict) or not c.get("id") or not isinstance(c.get("after"), dict):
+            continue
+        cid = str(c["id"])
+        key = f"card:{cid}"
+        png = Path(dirs["base"]) / "cards" / f"{cid}.png"
+        dur = round(float(c.get("duration_s", 3.0)), 2)
+        a_t, a_sn = anchor_of(c["after"], f"fact_cards {cid}")
+        cards.append({"id": cid, "key": key, "text": str(c.get("text") or ""),
+                      "title": str(c.get("title") or ""), "duration_s": dur,
+                      "after_clip": c["after"]["clip"], "after_t": a_t, "after_t_snapped": a_sn,
+                      "source": str(c.get("source") or ""), "reason": str(c.get("reason") or ""),
+                      "abs_path": str(png), "width": cw, "height": chh})
+        ext.append({"key": key, "name": png.name, "path": C.rel(png), "abs_path": str(png),
+                    "kind": "still", "duration": dur, "width": cw, "height": chh,
+                    "fps_frac": "30/1", "fps_float": 30.0, "has_audio": False, "channels": 0,
+                    "sha256": None, "size": None})
+    if cards:
+        out["fact_cards"] = cards
+
+    # --- финальная карточка канала (brand.end_card): только ассеты из tooling/assets.json
+    br = plan.get("brand") if isinstance(plan.get("brand"), dict) else {}
+    ec = (br or {}).get("end_card")
+    if isinstance(ec, dict) and ec.get("asset"):
+        fp = C.ROOT / "media" / "brand" / str(ec["asset"])
+        if fp.exists():
+            try:
+                w, h = C.image_size(fp)
+            except Exception:  # noqa: BLE001
+                w, h = 1920, 1080
+            key = safe_key("brand", fp.name)
+            dur = round(float(ec.get("duration_s", 2.5)), 2)
+            ext.append({"key": key, "name": fp.name, "path": C.rel(fp), "abs_path": str(fp),
+                        "kind": "still", "duration": dur, "width": w, "height": h,
+                        "fps_frac": "30/1", "fps_float": 30.0, "has_audio": False, "channels": 0,
+                        "sha256": C.sha256_file(fp), "size": fp.stat().st_size})
+            out["brand"] = {"end_card": {"key": key, "asset": fp.name, "duration_s": dur,
+                                         "abs_path": str(fp), "reason": str(ec.get("reason") or "")}}
+    if ext:
+        out["external"] = ext
+    return None
+
+
+def resolve_extras(plan: dict, index: dict, dirs: dict, cfg: dict, errors: list[str],
+                   warnings: list[str] | None = None) -> dict:
+    """Поля v1.1 → plan.resolved.json: music, sfx_cues (clip-time), zoom, hook + внешние ассеты
+    (broll_inserts, fact_cards, brand.end_card → external)."""
+    assets = load_assets()
+    ext: list[dict] = []
+    out: dict = {}
+
+    mus = plan.get("music")
+    if isinstance(mus, dict) and mus:
+        out["music"] = {k: mus.get(k) for k in ("track", "gain_db", "duck_depth_db",
+                                                "fade_in_s", "fade_out_s", "reason")
+                        if mus.get(k) is not None}
+
+    sfx = plan.get("sfx_cues")
+    if isinstance(sfx, list) and sfx:
+        out["sfx_cues"] = [{"clip": c["clip"], "t": round(float(c["t"]), 3), "kind": c["kind"],
+                            "gain_db": (round(float(c["gain_db"]), 1) if c.get("gain_db") is not None else None),
+                            "reason": str(c.get("reason") or "")}
+                           for c in sfx if isinstance(c, dict) and c.get("clip") and c.get("t") is not None]
+
+    zm = plan.get("zoom")
+    if isinstance(zm, list) and zm:
+        out["zoom"] = [{"clip": z["clip"], "start": round(float(z["start"]), 3),
+                        "end": round(float(z["end"]), 3),
+                        "scale": round(float(z.get("scale", 1.06)), 3),
+                        "reason": str(z.get("reason") or "")}
+                       for z in zm if isinstance(z, dict) and z.get("clip")]
+
+    hk = plan.get("hook")
+    if isinstance(hk, dict) and hk.get("clip"):
+        out["hook"] = {"clip": hk["clip"], "start": round(float(hk.get("start", 0.0)), 3),
+                       "end": round(float(hk.get("end", 0.0)), 3),
+                       "reason": str(hk.get("reason") or "")}
+    extras_assets(plan, out, ext, dirs, cfg, assets, errors, index, warnings)
+    return out
+
+
+def validate_schema(plan: dict, episode: str, keys: list[str], digest_ids: set[str] | None,
+                    index: dict | None = None, assets: dict | None = None) -> list[str]:
     errs: list[str] = []
     if not isinstance(plan, dict):
         return ["план не является JSON-объектом"]
     for k in ("version", "episode", "mode", "cuts"):
         if k not in plan:
             errs.append(f"нет обязательного поля '{k}'")
-    if plan.get("version") not in ("1.0", None):
-        errs.append(f"version должна быть '1.0', а не {plan.get('version')!r}")
+    if plan.get("version") not in ("1.0", "1.1", None):
+        errs.append(f"version должна быть '1.0' или '1.1', а не {plan.get('version')!r}")
     if plan.get("episode") != episode:
         errs.append(f"episode в плане ({plan.get('episode')!r}) != {episode!r}")
     if plan.get("mode") not in ("vlog_keep_air", "tight", "podcast"):
@@ -187,6 +544,8 @@ def validate_schema(plan: dict, episode: str, keys: list[str], digest_ids: set[s
         for f in ("start", "end"):
             if not isinstance(b.get(f), (int, float)):
                 errs.append(f"broll[{i}]: {f} должно быть числом")
+    # поля v1.1 (LLM как монтажёр): music / sfx_cues / zoom / hook / broll_inserts / fact_cards / brand
+    errs += validate_fx_fields(plan, keys, index, assets or {})
     return errs
 
 def resolve_cut(cut: dict, ci: dict, db: list[float], params: dict, win_s: float,
@@ -449,6 +808,53 @@ def render_edit_plan(episode: str, params: dict, plan: dict, index: dict, keys: 
         L.append("")
     return "\n".join(L) + "\n"
 
+def render_extras_md(ex: dict) -> str:
+    """Секция edit-plan.md: что LLM-монтажёр добавил сверх резов (музыка, SFX, пуш-ины, карточки...)."""
+    if not ex:
+        return "## Динамика (v1.1)\n\n_LLM не добавлял музыку/SFX/пуш-ины/карточки/вставки._\n"
+    L = ["## Динамика (v1.1): музыка, SFX, пуш-ины, крючок, карточки, вставки", ""]
+    mu = ex.get("music")
+    if mu:
+        L.append(f"- **Музыка**: `{mu.get('track') or '—'}` (gain {mu.get('gain_db', '—')} дБ, "
+                 f"дакинг −{mu.get('duck_depth_db', '—')} дБ) — {mu.get('reason', '')}")
+    hk = ex.get("hook")
+    if hk:
+        L.append(f"- **Крючок**: {hk['clip']} {hk['start']:.2f}–{hk['end']:.2f} с "
+                 f"({hk['end'] - hk['start']:.1f} с) — {hk.get('reason', '')}")
+    sfx = ex.get("sfx_cues") or []
+    if sfx:
+        L += ["", f"### SFX ({len(sfx)} шт., время внутри клипа)", "",
+              "| kind | клип | t, с | gain, дБ | причина |", "|---|---|---:|---:|---|"]
+        for c in sfx:
+            L.append(f"| {c['kind']} | {c['clip']} | {c['t']:.2f} | "
+                     f"{c['gain_db'] if c.get('gain_db') is not None else '—'} | {c.get('reason', '')} |")
+    zm = ex.get("zoom") or []
+    if zm:
+        L += ["", f"### Пуш-ины ({len(zm)})", "", "| клип | окно, с | scale | причина |", "|---|---|---:|---|"]
+        for z in zm:
+            L.append(f"| {z['clip']} | {z['start']:.2f}–{z['end']:.2f} | {z['scale']} | {z.get('reason', '')} |")
+    cards = ex.get("fact_cards") or []
+    if cards:
+        L += ["", f"### Карточки с фактами ({len(cards)})", "",
+              "| id | после | длит., с | заголовок | текст | источник |", "|---|---|---:|---|---|---|"]
+        for c in cards:
+            txt = str(c.get("text", "")).replace("\n", " / ").replace("|", "/")
+            L.append(f"| {c['id']} | {c['after_clip']} @ {c['after_t']:.2f} | {c['duration_s']} | "
+                     f"{c.get('title', '')} | {txt} | {c.get('source', '')} |")
+    ins = ex.get("broll_inserts") or []
+    if ins:
+        L += ["", f"### Вставки внешнего b-roll ({len(ins)})", "",
+              "| id | файл | отрезок, с | после | заметка |", "|---|---|---|---|---|"]
+        for b in ins:
+            L.append(f"| {b['id']} | {b['file']} | {b['in']:.2f}–{b['out']:.2f} | "
+                     f"{b['after_clip']} @ {b['after_t']:.2f} | {b.get('note', '')} |")
+    ec = ((ex.get("brand") or {}).get("end_card") or {})
+    if ec:
+        L.append(f"- **Финальная карточка**: `{ec.get('asset')}` {ec.get('duration_s')} с — {ec.get('reason', '')}")
+    L.append("")
+    return "\n".join(L)
+
+
 def main() -> int:
     C.setup_stdout()
     args = sys.argv[1:]
@@ -490,7 +896,8 @@ def main() -> int:
     win_s = float(index.get("window_ms", 10)) / 1000.0
     errors: list[str] = []
     warnings: list[str] = []
-    errors += validate_schema(plan, episode, keys, set(meta.get("ids") or []) or None)
+    errors += validate_schema(plan, episode, keys, set(meta.get("ids") or []) or None,
+                              index, load_assets())
 
     mode = mode_arg or plan.get("mode") or cfg.get("mode")
     params = C.mode_params(cfg, mode)
@@ -524,6 +931,9 @@ def main() -> int:
         errors += e
         resolved[key] = merged
         keep[key] = kp
+
+    # поля v1.1 (LLM как монтажёр): музыка, SFX, пуш-ины, крючок, вставки, карточки, брендинг
+    extras = resolve_extras(plan, index, dirs, cfg, errors, warnings)
 
     total_dur = sum(float(index["clips"][k]["duration"]) for k in keys)
     kept_dur = sum((b - a) for k in keys for a, b in keep[k])
@@ -605,8 +1015,8 @@ def main() -> int:
                             "width": ci["width"], "height": ci["height"], "channels": ci["channels"],
                             "has_audio": ci["has_audio"], "sha256": ci.get("sha256"), "size": ci.get("size"),
                             "loudness": ci.get("loudness")})
-        C.write_json(dirs["plan"] / "plan.resolved.json", {
-            "version": "1.0", "episode": episode, "mode": params["mode"],
+        resolved_doc = {
+            "version": "1.1", "episode": episode, "mode": params["mode"],
             "fps": plan.get("fps") or cfg.get("episode_defaults", {}).get("fps", 30),
             "generated_at": C.now_iso(), "plan_file": C.rel(plan_path), "fix_mode": fix,
             "params": params, "sources": sources,
@@ -618,11 +1028,13 @@ def main() -> int:
             "broll": plan.get("broll_candidates") or [],
             "guards": guards,
             "notes": plan.get("notes", ""),
-        })
+        }
+        resolved_doc.update(extras)  # music / sfx_cues / zoom / hook / broll_inserts / fact_cards / brand / external
+        C.write_json(dirs["plan"] / "plan.resolved.json", resolved_doc)
 
-    C.write_text(dirs["plan"] / "edit-plan.md",
-                 render_edit_plan(episode, params, plan, index, keys, all_recs, resolved, keep,
-                                  guards, errors, warnings, ok, fix))
+    md = render_edit_plan(episode, params, plan, index, keys, all_recs, resolved, keep,
+                          guards, errors, warnings, ok, fix)
+    C.write_text(dirs["plan"] / "edit-plan.md", md.rstrip("\n") + "\n" + render_extras_md(extras))
 
     C.log(f"[validate] режим={'--fix' if fix else 'строгий'} | {params['mode']} | "
           f"удалено {removed:.2f} с ({ratio * 100:.1f} %), резов {n_cuts} ({cuts_per_min:.1f}/мин) | "

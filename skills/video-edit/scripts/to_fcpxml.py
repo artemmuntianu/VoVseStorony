@@ -38,30 +38,127 @@ def frame_dur_str(fps: Fraction) -> str:
 
 
 def build_timeline(res: dict) -> dict:
-    """Раскладывает keep-сегменты по таймлайну в кадрах основной частоты."""
+    """Раскладывает keep-сегменты по таймлайну в кадрах основной частоты.
+
+    Плюс монтажные элементы LLM (v1.1): `hook` (крючок в начало), `broll_inserts` (внешний b-roll),
+    `fact_cards` (PNG-карточки) — ПОСЛЕ куска-анкора; `brand.end_card` — в конец.
+    Каждый сегмент получает `kind`: src | insert | still.
+    """
     sources = res.get("sources") or []
     keep = res.get("keep") or {}
+    external = {e.get("key"): e for e in (res.get("external") or []) if e.get("key")}
     main_fps = C.parse_fraction(sources[0]["fps_frac"], Fraction(30)) if sources else Fraction(int(res.get("fps", 30)))
     main_fps_f = float(main_fps)
-    tl: list[dict] = []
-    cursor = 0
+    names = {s["key"]: s["name"] for s in sources}
+    totals = {s["key"]: float(s["duration"]) for s in sources}
+
+    items: list[dict] = []
     for src in sources:
         key = src["key"]
         for seg in (keep.get(key) or []):
-            a, b = float(seg[0]), float(seg[1])
+            items.append({"kind": "src", "key": key, "name": src["name"],
+                          "a": float(seg[0]), "b": float(seg[1]), "src_total": float(src["duration"])})
+
+    hook = res.get("hook") or {}
+    hk = hook.get("clip")
+    if hk in names and float(hook.get("end", 0.0)) > float(hook.get("start", 0.0)) + 0.4:
+        items.insert(0, {"kind": "src", "key": hk, "name": names[hk], "a": float(hook["start"]),
+                         "b": float(hook["end"]), "src_total": totals.get(hk, 0.0), "hook": True})
+
+    extras: list[tuple] = []
+    for bi in (res.get("broll_inserts") or []):
+        e = external.get(bi.get("key") or "")
+        if not e or not Path(str(e.get("abs_path") or "")).exists():
+            continue
+        at_b = bi.get("after_t_snapped")
+        at_b = float(bi.get("after_t", 0.0)) if at_b is None else float(at_b)
+        extras.append((bi.get("after_clip"), at_b,
+                       {"kind": "insert", "key": e["key"], "name": e["name"],
+                        "a": float(bi.get("in", 0.0)), "b": float(bi.get("out", 0.0)),
+                        "src_total": float(e.get("duration") or 0.0)}))
+    for fc in (res.get("fact_cards") or []):
+        ap = Path(str(fc.get("abs_path") or ""))
+        if not ap.exists():
+            C.log(f"[export] ⚠️ карточка {fc.get('id')} не отрендерена ({ap.name}) — пропуск "
+                  f"(запусти make_cards.py)")
+            continue
+        dur = float(fc.get("duration_s", 3.0))
+        at_c = fc.get("after_t_snapped")
+        at_c = float(fc.get("after_t", 0.0)) if at_c is None else float(at_c)
+        extras.append((fc.get("after_clip"), at_c,
+                       {"kind": "still", "key": fc.get("key") or f"card:{fc.get('id')}",
+                        "name": ap.name, "a": 0.0, "b": dur, "src_total": dur}))
+    ec = ((res.get("brand") or {}).get("end_card") or {})
+    end_item = None
+    if ec.get("abs_path") and Path(str(ec["abs_path"])).exists():
+        dur = float(ec.get("duration_s", 2.5))
+        end_item = {"kind": "still", "key": ec.get("key") or f"brand:{ec.get('asset')}",
+                    "name": Path(str(ec["abs_path"])).name, "a": 0.0, "b": dur, "src_total": dur}
+
+    # вставки группируем по анкору (clip, t) в порядке плана
+    by_anchor: dict[tuple, list[dict]] = {}
+    anchor_order: list[tuple] = []
+    for aclip, at, item in extras:
+        k = (aclip, at)
+        if k not in by_anchor:
+            by_anchor[k] = []
+            anchor_order.append(k)
+        by_anchor[k].append(item)
+
+    for aclip, at in anchor_order:
+        group = by_anchor[(aclip, at)]
+        idx, best = None, None
+        for i, it in enumerate(items):
+            if it["kind"] != "src" or it.get("hook") or it["key"] != aclip:
+                continue
+            if it["a"] - 1e-6 <= at <= it["b"] + 1e-6:
+                idx = i
+                break
+            dist = min(abs(at - it["a"]), abs(at - it["b"]))
+            if best is None or dist < best[0]:
+                best = (dist, i)
+        if idx is None:
+            idx = best[1] if best else None
+        if idx is None:
+            C.log(f"[export] ⚠️ анкор {aclip} @ {at:.2f} не найден в таймлайне — вставка пропущена")
+            continue
+        seg = items[idx]
+        tsplit = min(max(at, seg["a"]), seg["b"])
+        # анкор внутри куска → делим кусок по этой точке, вставка встаёт РОВНО после фразы-анкора
+        if (tsplit - seg["a"]) >= 0.3 and (seg["b"] - tsplit) >= 0.3:
+            right = dict(seg)
+            right["a"] = round(tsplit, 3)
+            seg["b"] = round(tsplit, 3)
+            items.insert(idx + 1, right)
+        for n, item in enumerate(group):
+            items.insert(idx + 1 + n, item)
+    if end_item is not None:
+        items.append(end_item)
+
+    tl: list[dict] = []
+    cursor = 0
+    for it in items:
+        a, b = it["a"], it["b"]
+        if it["kind"] == "still":
+            f_in, f_out = 0, max(1, int(round((b - a) * main_fps_f)))
+        else:
             f_in = int(round(a * main_fps_f))
             f_out = int(round(b * main_fps_f))
-            src_total_f = int(round(float(src["duration"]) * main_fps_f))
-            f_in = max(0, min(f_in, max(0, src_total_f - 1)))
-            f_out = max(f_in + 1, min(f_out, src_total_f))
-            frames = f_out - f_in
-            tl.append({
-                "key": key, "name": src["name"], "a": round(a, 3), "b": round(b, 3),
-                "src_in_frames": f_in, "frames": frames,
-                "tl_start_frames": cursor, "tl_start_s": round(cursor / main_fps_f, 3),
-                "dur_s": round(frames / main_fps_f, 3),
-            })
-            cursor += frames
+            src_total_f = int(round(float(it["src_total"]) * main_fps_f))
+            if src_total_f > 0:
+                f_in = max(0, min(f_in, max(0, src_total_f - 1)))
+                f_out = max(f_in + 1, min(f_out, src_total_f))
+            else:
+                f_out = max(f_in + 1, f_out)
+        frames = max(1, f_out - f_in)
+        seg = {"key": it["key"], "name": it["name"], "a": round(a, 3), "b": round(b, 3),
+               "kind": it["kind"], "src_in_frames": f_in, "frames": frames,
+               "tl_start_frames": cursor, "tl_start_s": round(cursor / main_fps_f, 3),
+               "dur_s": round(frames / main_fps_f, 3)}
+        if it.get("hook"):
+            seg["hook"] = True
+        tl.append(seg)
+        cursor += frames
     return {"segments": tl, "total_frames": cursor, "fps": main_fps, "fps_float": main_fps_f,
             "duration_s": round(cursor / main_fps_f, 3)}
 
@@ -125,6 +222,8 @@ def build_srt(timeline: dict, transcript: dict, cfg: dict) -> list[dict]:
     clips = (transcript or {}).get("clips") or {}
     cues: list[list] = []
     for seg in timeline["segments"]:
+        if seg.get("kind", "src") != "src":
+            continue  # карточки/вставки/финальная картинка — не субтитры
         words = [w for w in ((clips.get(seg["key"]) or {}).get("words") or [])
                  if float(w["end"]) > seg["a"] + 0.02 and float(w["start"]) < seg["b"] - 0.02]
         cur: list[dict] = []
@@ -171,39 +270,63 @@ def srt_text(cues: list[dict]) -> str:
     return "\n".join(parts)
 
 def zoom_map(res: dict, timeline: dict, cfg: dict) -> dict:
-    """Пуш-ин (adjust-transform) на сегментах, которые в основном b-roll.
+    """Пуш-ин (adjust-transform): окна из плана LLM (`zoom`) + авто на b-roll.
 
-    Ключ — (key, a, b) сегмента. Возвращает {} если FX/broll_zoom выключены.
+    Ключ — (key, a, b) сегмента; значение — scale. Пусто, если FX выключены.
+    Авто-правило: сегмент-исходник, ≥60 % которого попало в b-roll, получает scale из конфига.
+    Правило LLM: окно [start,end] внутри клипа → масштаб сегменту, перекрытому ≥60 % окна.
     """
     fx = cfg.get("fx") or {}
     if not fx.get("enabled", True):
         return {}
     vz = ((fx.get("video") or {}).get("broll_zoom") or {})
-    if not vz.get("enabled", True):
-        return {}
+    auto_on = bool(vz.get("enabled", True))
     scale = round(float(vz.get("scale", 1.06)), 4)
     min_ov = float(vz.get("min_overlap", 0.6))
     min_seg = float(vz.get("min_seg_s", 1.0))
-    if scale <= 1.0:
-        return {}
-    ranges: dict = {}
-    for b in (res.get("broll") or []):
+    out: dict = {}
+
+    def bump(seg: dict, sc: float) -> None:
+        k = (seg["key"], seg["a"], seg["b"])
+        out[k] = max(sc, out.get(k, 1.0))
+
+    segs = [s for s in timeline["segments"] if s.get("kind", "src") == "src"]
+
+    # 1) пуш-ины из плана (LLM)
+    for z in (res.get("zoom") or []):
         try:
-            ranges.setdefault(b.get("clip"), []).append((float(b.get("start", 0)), float(b.get("end", 0))))
+            zk, zs, ze = z.get("clip"), float(z.get("start", 0.0)), float(z.get("end", 0.0))
+            sc = round(max(1.01, min(1.25, float(z.get("scale", scale or 1.06)))), 4)
         except Exception:  # noqa: BLE001
             continue
-    out: dict = {}
-    for seg in timeline["segments"]:
-        dur = float(seg["b"]) - float(seg["a"])
-        if dur < min_seg:
+        if ze - zs < 0.3 or sc <= 1.0:
             continue
-        ov = 0.0
-        for bs, be in ranges.get(seg["key"], []):
-            ia, ib = max(bs, float(seg["a"])), min(be, float(seg["b"]))
-            if ib > ia:
-                ov += ib - ia
-        if ov / max(1e-6, dur) >= min_ov:
-            out[(seg["key"], seg["a"], seg["b"])] = scale
+        for seg in segs:
+            if seg["key"] != zk:
+                continue
+            ov = max(0.0, min(ze, float(seg["b"])) - max(zs, float(seg["a"])))
+            if ov >= min_ov * min(ze - zs, float(seg["b"]) - float(seg["a"])):
+                bump(seg, sc)
+
+    # 2) авто-пуш-ин на b-roll (как в v1.0)
+    if auto_on and scale > 1.0:
+        ranges: dict = {}
+        for b in (res.get("broll") or []):
+            try:
+                ranges.setdefault(b.get("clip"), []).append((float(b.get("start", 0)), float(b.get("end", 0))))
+            except Exception:  # noqa: BLE001
+                continue
+        for seg in segs:
+            dur = float(seg["b"]) - float(seg["a"])
+            if dur < min_seg:
+                continue
+            ov = 0.0
+            for bs, be in ranges.get(seg["key"], []):
+                ia, ib = max(bs, float(seg["a"])), min(be, float(seg["b"]))
+                if ib > ia:
+                    ov += ib - ia
+            if ov / max(1e-6, dur) >= min_ov:
+                bump(seg, scale)
     return out
 
 
@@ -235,16 +358,26 @@ def build_fcpxml(res: dict, timeline: dict, markers: list[dict], cfg: dict,
     seq_fmt = fmt_for(first.get("width") or 1920, first.get("height") or 1080)
 
     asset_ids: dict = {}
-    for src in sources:
+    used_keys: list[str] = []
+    for seg in timeline["segments"]:
+        if seg["key"] not in used_keys:
+            used_keys.append(seg["key"])
+    all_assets = list(sources) + [e for e in (res.get("external") or []) if e.get("key")]
+    for src in all_assets:
+        if src["key"] not in used_keys or src["key"] in asset_ids:
+            continue
         w = int(src.get("width") or 1920)
         h = int(src.get("height") or 1080)
         fmt_for(w, h)
         aid = f"a{len(asset_ids) + 1}"
+        is_still = src.get("kind") == "still"
+        has_audio = bool(src.get("has_audio", True)) and not is_still
+        dur = float(src.get("duration") or 1.0)
         attrs = {"id": aid, "name": Path(src["name"]).stem, "start": "0s",
-                 "duration": rat(src["duration"]), "hasVideo": "1",
-                 "hasAudio": "1" if src.get("has_audio", True) else "0",
+                 "duration": rat(max(1.0, dur) if is_still else dur), "hasVideo": "1",
+                 "hasAudio": "1" if has_audio else "0",
                  "format": fmt_ids[(fdur_str, w, h)]}
-        if src.get("has_audio", True):
+        if has_audio:
             attrs["audioSources"] = "1"
             attrs["audioChannels"] = str(src.get("channels") or 2)
         asset = ET.SubElement(resources, "asset", attrs)
@@ -401,9 +534,12 @@ def main() -> int:
     else:
         C.log("[fx] ⚠️ fx_audio недоступен (нет numpy?) — FX-слой пропущен")
     fx_video = {"broll_zoom": {"count": len(zooms),
+                               "source": "plan+auto",
                                "scale": next(iter(zooms.values()), None),
                                "segments": [{"clip": k[0], "a": k[1], "b": k[2], "scale": v}
                                             for k, v in zooms.items()]}}
+    plan_extras = {k: res.get(k) for k in ("hook", "music", "sfx_cues", "zoom",
+                                           "broll_inserts", "fact_cards", "brand") if res.get(k)}
 
     C.write_json(dirs["export"] / "manifest.json", {
         "version": 1, "episode": episode, "mode": mode, "generated_at": C.now_iso(),
@@ -414,15 +550,17 @@ def main() -> int:
         "source_duration_s": res["guards"]["total_duration_s"],
         "removed_s": res["guards"]["removed_s"], "removed_ratio": res["guards"]["removed_ratio"],
         "cuts": res["guards"]["cuts"], "cuts_per_min": res["guards"]["cuts_per_min"],
-        "segments": [{k: s[k] for k in ("key", "name", "a", "b", "src_in_frames", "frames",
-                                        "tl_start_frames", "tl_start_s", "dur_s")} for s in timeline["segments"]],
+        "segments": [{k: s.get(k) for k in ("key", "name", "a", "b", "kind", "src_in_frames", "frames",
+                                            "tl_start_frames", "tl_start_s", "dur_s")} for s in timeline["segments"]],
         "assets": [{"key": s["key"], "name": s["name"], "path": s["path"], "abs_path": s["abs_path"],
+                    "kind": s.get("kind") or "source",
                     "uri": Path(s["abs_path"]).as_uri(), "sha256": s.get("sha256"), "size": s.get("size")}
-                   for s in res["sources"]],
+                   for s in (list(res["sources"]) + [e for e in (res.get("external") or []) if e.get("key")])],
         "markers": markers, "srt": srt_rel, "srt_cues": len(cues),
         "fx": {"video": fx_video, "audio": fx_info},
         "broll": res.get("broll") or [],
         "cuts_detail": res.get("cuts"),
+        "plan_extras": plan_extras,
         "audio": {s["key"]: s.get("loudness") for s in res["sources"]},
         "lufs_target": mparams.get("lufs_target"), "fade_ms": mparams.get("fade_ms"),
         "verify": {"problems": problems, "ok": not problems},
@@ -449,6 +587,27 @@ def main() -> int:
             f"10. **SFX-дорожка** ({bz.get('count')} шт.: whoosh на смене сцены, pop на старте, "
             f"ручные акценты из `fx.json`): `{Path(str(bz['file'])).name}` → на **A3**, с 0:00. "
             f"Таймкоды — `export/fx.json`.")
+    hk = res.get("hook") or {}
+    if hk:
+        fx_lines.append(
+            f"11. **Крючок (cold open)**: ролик начинается с `{hk['clip']}` {hk['start']:.2f}–{hk['end']:.2f} с — "
+            f"{hk.get('reason', '')} (тот же материал остаётся и на своём месте).")
+    cards_ = res.get("fact_cards") or []
+    if cards_:
+        fx_lines.append(
+            f"12. **Карточки с фактами**: {len(cards_)} шт. ("
+            + ", ".join(f"`cards/{c['id']}.png`" for c in cards_)
+            + ") — уже стоят в таймлайне стоп-кадрами. Если Resolve не слинковал PNG — "
+              "пересобери `make_cards.py` и подставь путь вручную.")
+    ins_ = res.get("broll_inserts") or []
+    if ins_:
+        fx_lines.append(
+            f"13. **Вставки внешнего b-roll**: {len(ins_)} шт. — "
+            + ", ".join(f"`{b['file']}` ({b['in']:.1f}–{b['out']:.1f} с)" for b in ins_) + ".")
+    ec_ = ((res.get("brand") or {}).get("end_card") or {})
+    if ec_:
+        fx_lines.append(
+            f"14. **Финальная карточка**: `{ec_.get('asset')}` {ec_.get('duration_s')} с — последний клип таймлайна.")
     fx_block = ("\n" + "\n".join(fx_lines) + "\n") if fx_lines else ""
     readme = f"""# Импорт в DaVinci Resolve — {episode}
 

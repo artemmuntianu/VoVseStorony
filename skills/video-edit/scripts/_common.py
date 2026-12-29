@@ -282,6 +282,15 @@ def ffprobe(path: str | Path) -> dict:
     }
 
 
+def image_size(path: str | Path) -> tuple[int, int]:
+    """Ширина/высота картинки (PNG/JPEG) через ffprobe — без duration (у PNG её нет)."""
+    cp = run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+              "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", str(path)])
+    line = (cp.stdout or "").strip().splitlines()[0] if (cp.stdout or "").strip() else "1920x1080"
+    w, h = (line.split("x") + ["1080"])[:2]
+    return int(w), int(h)
+
+
 def sha256_file(path: str | Path, chunk: int = 4 * 1024 * 1024) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:

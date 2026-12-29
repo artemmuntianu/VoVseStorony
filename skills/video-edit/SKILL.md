@@ -19,8 +19,12 @@ allowed-tools: Bash(python:*) Bash(ffmpeg:*) Bash(ffprobe:*) Read Write Edit
 Один выпуск = папка `episodes/<id>/`. Пайплайн превращает сырые 4K-клипы в **таймлайн для Resolve**:
 
 ```
-prep → transcribe → digest → plan(LLM) → validate(snap) → export(FCPXML + SRT + manifest)
+prep → transcribe → digest → plan(LLM) → validate(snap) → cards(PNG-титры) → export(FCPXML + SRT + manifest)
 ```
+
+**Роли (с v1.1):** DeepSeek — монтажёр (резы, b-roll, музыка, SFX, пуш-ины, вставки, карточки с фактами,
+крючок, финальная карточка), агент — директор (ассеты `tooling/assets.json`, факты `episodes/<id>/facts.md`,
+проверка чисел). Раньше (v1.0) LLM решал только резы и b-roll, а музыку/SFX/пуш-ины задавал конфиг.
 
 Запуск: `python skills/video-edit/scripts/run_pipeline.py <id> [--steps ...] [--force] [--no-llm]`.
 Без DeepSeek API пайплайн останавливается на шаге `plan` (см. правило 12 ниже).
@@ -50,6 +54,8 @@ prep → transcribe → digest → plan(LLM) → validate(snap) → export(FCPXM
 | Файл | Что |
 |---|---|
 | `brief.md` | паспорт выпуска (front matter: `language`, `mode`, `fps`, `sources:`) |
+| `facts.md` | **FACT_PACK**: проверенные факты для карточек с источниками (пишет агент-директор) |
+| `cards/<id>.png` | карточки с фактами 1920x1080 (`make_cards.py`; идут в таймлайн стоп-кадрами) |
 | `proxy/<key>_480p.mp4` | 480p-прокси для отсмотра (`make_proxies.py`; **в экспорт не идут**) |
 | `proxy/sheets/<key>.jpg` | контактный лист 3×3 по прокси |
 | `transcript/audio_index.json` | пороги тишины, регионы речи, тихие окна, LUFS, sha256, fps |
@@ -79,7 +85,9 @@ prep → transcribe → digest → plan(LLM) → validate(snap) → export(FCPXM
 | `transcribe.py` | локальный ASR (Vibe CLI / faster-whisper), фильтр галлюцинаций | `--backend`, `--clip`, `--gpu-device`, `--no-gpu`, `--vad-model`, `--import-words`, `--no-drop` |
 | `build_digest.py` | сжатый TSV-индекс для LLM | `--max-chars` |
 | `validate_plan.py` | схема + snap к тишине + анти-«пылесос» | `--fix`, `--mode`, `--plan` |
+| `make_cards.py` | карточки с фактами (`fact_cards`) → PNG 1920x1080 в `cards/` | `--force` |
 | `to_fcpxml.py` | FCPXML 1.9 + SRT + manifest + маркеры + FX-слой | `--resolved`, `--out` |
+| `render_draft.py` | черновик для отсмотра (480p, прокси по умолчанию; карточки/вставки тоже) | `--from-source`, `--height`, `--crf`, `--preset`, `--out`, `--no-audio-fx`, `--no-zoom`, `--dry-run` |
 | `fx_audio.py` | FX-звук: синтез SFX + музыкальная подложка с дакингом (пересобрать без экспорта) | `<episode>` |
 | `run_pipeline.py` | оркестратор + вызов DeepSeek | `--steps`, `--force`, `--no-llm` |
 
@@ -106,6 +114,35 @@ prep → transcribe → digest → plan(LLM) → validate(snap) → export(FCPXM
   клип без речи (60–100 с) → один рез `tech`, оставляющий 5–10 с (правило есть в промпте DeepSeek).
 - Рез «в край» клипа (start ≤ 0.15 с / end в 0.15 с от конца) тишины не требует.
 - Пересекающиеся резы сливаются (`--fix`), кусок < 0.6 с без речи втягивается в соседний рез.
+
+## План монтажа v1.1 (LLM — монтажёр)
+
+Все поля ниже необязательные (планы v1.0 валидны без них); валидируются `validate_fx_fields()` и
+пробрасываются в `plan.resolved.json`, `fx_audio.py`, `to_fcpxml.py`, `make_cards.py`:
+
+| Поле | Что | Проверки |
+|---|---|---|
+| `hook` | крючок (cold open): кусок речи 1.5–12 с в начало таймлайна, материал остаётся и на месте | клип из audio_index, окно внутри клипа, длина 1.5–12 с |
+| `music` | `track` из `tooling/assets.json → music`, `gain_db` −36…−8, `duck_depth_db` 0…18, `fade_in/out_s` 0…8 | файл существует, трек в списке, диапазоны |
+| `sfx_cues` | `{clip, t(clip-time), kind: whoosh\|pop\|ding, gain_db}` | клип/t в пределах клипа, kind из списка, ≤ 40 шт. |
+| `zoom` | `{clip, start, end, scale 1.0–1.25}` — окно пуш-ина | окно внутри клипа, ≤ 30 шт. |
+| `broll_inserts` | `{id, file (media/broll), in, out, after{clip,t}}` — внешние вставки | файл есть и видео, отрезок 0.4–15 с в границах файла |
+| `fact_cards` | `{id, title, text ≤ 220, duration_s 1.5–6, after{clip,t}, source}` — титры на весь кадр | id уникальны, текст/длительность, anchor внутри клипа |
+| `brand.end_card` | `{asset (media/brand), duration_s}` — финальная картинка | только файлы из `assets.json → brand` (CTA-оверлей shorts — нельзя) |
+
+Поведение:
+- `sfx_cues` (непустой) **отключает** авто-SFX конфига (`at_start`, `at_clip_changes`) — все акценты задаёт LLM;
+  `t` переводится clip-time → timeline-time (`fx_audio.map_clip_cues`), точка в вырезанном куске отбрасывается.
+- `zoom` из плана имеет приоритет над авто-пуш-ином по b-roll (`to_fcpxml.zoom_map` берёт max scale).
+- `music` из плана перекрывает `cfg.fx.audio.music` (трек/гейн/дакинг/фейды).
+- `hook`, `broll_inserts`, `fact_cards`, `brand.end_card` становятся сегментами таймлайна (`kind`: `src|insert|still`);
+  FCPXML ссылается на 4K-исходники, карточки — на `cards/<id>.png`; черновик `render_draft.py` берёт прокси для
+  `src`, сами файлы для `insert` и PNG (`-loop 1`) для `still`.
+- `run_pipeline.py` кладёт в промпт `ASSETS` (инвентарь из `tooling/assets.json`), `FACT_PACK`
+  (`episodes/<id>/facts.md`), `CUTTABLE` и 9-й столбец `cut` (`BA`/`B-`/`-A`/`--`) в digest — где валидатор
+  реально найдёт тишину. Строки `--` (ветер/шум) резать нельзя.
+- Строгий режим для LLM-планов почти всегда падает (Δ границ > 45 мс), штатный путь — `run_pipeline.py` сам
+  делает `--fix` (авто-snap + отбрасывание невозможных резов) и пишет `plan/validation.fix.json`.
 
 ## ASR: Vibe (по умолчанию)
 `vibe-server.exe transcribe <ggml-модель> <wav> --word-timestamps -l ru --temperature 0 --beam-size 5 --vad-model tooling/models/ggml-silero-vad.bin --gpu-device 0`

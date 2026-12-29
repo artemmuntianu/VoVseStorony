@@ -1,9 +1,9 @@
 {
- "version": "1.0",
+ "version": "1.1",
  "episode": "2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana",
  "mode": "vlog_keep_air",
  "fps": 30,
- "generated_at": "2026-12-28T18:34:29+00:00",
+ "generated_at": "2026-12-29T16:22:58+00:00",
  "plan_file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/plan/plan.json",
  "fix_mode": true,
  "params": {
@@ -346,49 +346,19 @@
  ],
  "cuts": {
   "DJI_20261228121339_0034_D": [],
-  "DJI_20261228121604_0035_D": [
-   {
-    "id": "c05",
-    "kind": "tech",
-    "reason": "b-roll без речи: оставляем 9 с (начало клипа), остальное — запас",
-    "evidence": [
-     "DJI_20261228121604_0035_D-001",
-     "DJI_20261228121604_0035_D-002"
-    ],
-    "requested": {
-     "start": 9.0,
-     "end": 29.04
-    },
-    "snapped": {
-     "start": 8.9,
-     "end": 29.035
-    },
-    "removed_s": 20.135,
-    "delta_ms": {
-     "in": -100.0,
-     "out": -5.0
-    },
-    "quiet_db": {
-     "in": -36.9,
-     "out": -120.0
-    },
-    "status": "snapped",
-    "merged_ids": []
-   }
-  ],
+  "DJI_20261228121604_0035_D": [],
   "DJI_20261228122314_0036_D": [],
   "DJI_20261228122426_0037_D": [
    {
-    "id": "c02",
+    "id": "c03",
     "kind": "duplicate",
-    "reason": "ASR-повтор после «И маяк красивее…»: «Красивее. Красивее. Красивее.» и «Ширка» — тот же смысл",
+    "reason": "повтор слова «красивее»",
     "evidence": [
-     "DJI_20261228122426_0037_D-052",
-     "DJI_20261228122426_0037_D-053"
+     "DJI_20261228122426_0037_D-052"
     ],
     "requested": {
      "start": 286.7,
-     "end": 290.7
+     "end": 289.7
     },
     "snapped": {
      "start": 286.76,
@@ -397,11 +367,40 @@
     "removed_s": 4.28,
     "delta_ms": {
      "in": 60.0,
-     "out": 340.0
+     "out": 20.0
     },
     "quiet_db": {
      "in": -36.8,
-     "out": -37.1
+     "out": -38.3
+    },
+    "status": "snapped",
+    "merged_ids": [
+     "c04"
+    ]
+   },
+   {
+    "id": "c05",
+    "kind": "filler",
+    "reason": "паразит «всё, будем идти»",
+    "evidence": [
+     "DJI_20261228122426_0037_D-055"
+    ],
+    "requested": {
+     "start": 294.7,
+     "end": 296.7
+    },
+    "snapped": {
+     "start": 294.72,
+     "end": 296.4
+    },
+    "removed_s": 1.68,
+    "delta_ms": {
+     "in": 20.0,
+     "out": -300.0
+    },
+    "quiet_db": {
+     "in": -37.6,
+     "out": -42.7
     },
     "status": "snapped",
     "merged_ids": []
@@ -409,153 +408,240 @@
   ],
   "DJI_20261228123304_0038_D": [
    {
-    "id": "c03",
-    "kind": "tech",
-    "reason": "хвост клипа без слов: после «это я знаю… это маяк» (82.34 с) — 24 с ветра/шума, вырезаем пустоту",
-    "evidence": [],
-    "requested": {
-     "start": 82.5,
-     "end": 106.47
-    },
-    "snapped": {
-     "start": 82.54,
-     "end": 106.475
-    },
-    "removed_s": 23.935,
-    "delta_ms": {
-     "in": 40.0,
-     "out": 5.0
-    },
-    "quiet_db": {
-     "in": -45.9,
-     "out": -120.0
-    },
-    "status": "ok",
-    "merged_ids": []
-   }
-  ],
-  "DJI_20261228123707_0039_D": [
-   {
-    "id": "c01",
-    "kind": "retake",
-    "reason": "дубль: «направляемся к ресторану, маяк уже миновали» — та же мысль, что в 0040 (снята минутой позже); оставляем 0040",
+    "id": "c07",
+    "kind": "filler",
+    "reason": "запинка «он дэштат без понятия»",
     "evidence": [
-     "DJI_20261228123707_0039_D-001"
+     "DJI_20261228123304_0038_D-009"
     ],
     "requested": {
-     "start": 0.0,
-     "end": 7.0
+     "start": 61.59,
+     "end": 67.84
     },
     "snapped": {
-     "start": 0.0,
-     "end": 7.29
+     "start": 61.68,
+     "end": 68.07
     },
-    "removed_s": 7.29,
+    "removed_s": 6.39,
     "delta_ms": {
-     "in": 0.0,
-     "out": 290.0
+     "in": 90.0,
+     "out": 230.0
     },
     "quiet_db": {
-     "in": -120.0,
-     "out": -39.3
+     "in": -49.0,
+     "out": -49.9
     },
     "status": "snapped",
     "merged_ids": []
    }
   ],
-  "DJI_20261228123807_0040_D": [],
-  "DJI_20261228123911_0041_D": [
+  "DJI_20261228123707_0039_D": [],
+  "DJI_20261228123807_0040_D": [
    {
-    "id": "c04",
-    "kind": "tech",
-    "reason": "хвост клипа без слов: после рассказа про городок (85.38 с) — 148 с ветра/шума, вырезаем пустоту",
-    "evidence": [],
+    "id": "c08",
+    "kind": "filler",
+    "reason": "паразит «как он называется?»",
+    "evidence": [
+     "DJI_20261228123807_0040_D-007"
+    ],
     "requested": {
-     "start": 89.8,
-     "end": 237.94
+     "start": 19.02,
+     "end": 20.12
     },
     "snapped": {
-     "start": 89.834,
-     "end": 237.938
+     "start": 18.85,
+     "end": 20.05
     },
-    "removed_s": 148.104,
+    "removed_s": 1.2,
     "delta_ms": {
-     "in": 34.0,
-     "out": -2.0
+     "in": -170.0,
+     "out": -70.0
     },
     "quiet_db": {
-     "in": -41.5,
-     "out": -120.0
+     "in": -41.9,
+     "out": -39.0
     },
-    "status": "ok",
+    "status": "snapped",
     "merged_ids": []
    }
   ],
-  "DJI_20261228124437_0042_D": [],
+  "DJI_20261228123911_0041_D": [],
+  "DJI_20261228124437_0042_D": [
+   {
+    "id": "c10",
+    "kind": "filler",
+    "reason": "паразит «это горда»",
+    "evidence": [
+     "DJI_20261228124437_0042_D-008"
+    ],
+    "requested": {
+     "start": 47.5,
+     "end": 51.41
+    },
+    "snapped": {
+     "start": 47.45,
+     "end": 51.69
+    },
+    "removed_s": 4.24,
+    "delta_ms": {
+     "in": -50.0,
+     "out": 280.0
+    },
+    "quiet_db": {
+     "in": -54.4,
+     "out": -51.8
+    },
+    "status": "snapped",
+    "merged_ids": []
+   }
+  ],
   "DJI_20261228125101_0043_D": [
    {
-    "id": "c07",
+    "id": "c11",
     "kind": "duplicate",
-    "reason": "петля про мрамор: «я не знаю, с чего это сделано… настоящий мрамор» подряд четыре раза — оставляем первую попытку (340.02–352.90)",
+    "reason": "повтор фразы про ресторан",
     "evidence": [
-     "DJI_20261228125101_0043_D-049",
-     "DJI_20261228125101_0043_D-050",
-     "DJI_20261228125101_0043_D-051",
-     "DJI_20261228125101_0043_D-052"
+     "DJI_20261228125101_0043_D-043"
+    ],
+    "requested": {
+     "start": 335.02,
+     "end": 340.08
+    },
+    "snapped": {
+     "start": 334.89,
+     "end": 353.4
+    },
+    "removed_s": 18.51,
+    "delta_ms": {
+     "in": -130.0,
+     "out": 280.0
+    },
+    "quiet_db": {
+     "in": -47.8,
+     "out": -48.8
+    },
+    "status": "snapped",
+    "merged_ids": [
+     "c12",
+     "c13",
+     "c14",
+     "c15",
+     "c16"
+    ]
+   },
+   {
+    "id": "c17",
+    "kind": "duplicate",
+    "reason": "повтор «что ли ну да я думаю да»",
+    "evidence": [
+     "DJI_20261228125101_0043_D-049"
     ],
     "requested": {
      "start": 353.48,
-     "end": 364.02
+     "end": 358.26
     },
     "snapped": {
      "start": 353.4,
-     "end": 364.318
+     "end": 358.51
     },
-    "removed_s": 10.918,
+    "removed_s": 5.11,
     "delta_ms": {
      "in": -80.0,
-     "out": 298.0
+     "out": 250.0
     },
     "quiet_db": {
      "in": -44.7,
-     "out": -43.3
+     "out": -45.9
     },
     "status": "snapped",
     "merged_ids": []
-   }
-  ],
-  "DJI_20261228130649_0044_D": [
+   },
    {
-    "id": "c06",
-    "kind": "tech",
-    "reason": "b-roll без речи: оставляем 9 с (начало клипа), остальное — запас",
+    "id": "c20",
+    "kind": "filler",
+    "reason": "паразит «вот так вот так»",
     "evidence": [
-     "DJI_20261228130649_0044_D-001",
-     "DJI_20261228130649_0044_D-002"
+     "DJI_20261228125101_0043_D-056"
     ],
     "requested": {
-     "start": 9.0,
-     "end": 29.73
+     "start": 431.02,
+     "end": 435.08
     },
     "snapped": {
-     "start": 9.23,
-     "end": 29.73
+     "start": 431.02,
+     "end": 435.064
     },
-    "removed_s": 20.5,
+    "removed_s": 4.044,
     "delta_ms": {
-     "in": 230.0,
-     "out": 0.0
+     "in": 0.0,
+     "out": -16.0
     },
     "quiet_db": {
-     "in": -33.0,
-     "out": -120.0
+     "in": -44.3,
+     "out": -47.1
+    },
+    "status": "ok",
+    "merged_ids": []
+   }
+  ],
+  "DJI_20261228130649_0044_D": [],
+  "DJI_20261228130923_0045_D": [],
+  "DJI_20261228131307_0046_D": [
+   {
+    "id": "c21",
+    "kind": "filler",
+    "reason": "паразит «сниматься завершение хочется сказать»",
+    "evidence": [
+     "DJI_20261228131307_0046_D-006"
+    ],
+    "requested": {
+     "start": 74.4,
+     "end": 83.94
+    },
+    "snapped": {
+     "start": 74.49,
+     "end": 83.69
+    },
+    "removed_s": 9.2,
+    "delta_ms": {
+     "in": 90.0,
+     "out": -250.0
+    },
+    "quiet_db": {
+     "in": -35.9,
+     "out": -38.5
+    },
+    "status": "snapped",
+    "merged_ids": []
+   },
+   {
+    "id": "c22",
+    "kind": "duplicate",
+    "reason": "повтор «до встречи»",
+    "evidence": [
+     "DJI_20261228131307_0046_D-009"
+    ],
+    "requested": {
+     "start": 108.47,
+     "end": 111.18
+    },
+    "snapped": {
+     "start": 108.2,
+     "end": 111.552
+    },
+    "removed_s": 3.352,
+    "delta_ms": {
+     "in": -270.0,
+     "out": 230.0
+    },
+    "quiet_db": {
+     "in": -31.2,
+     "out": -40.0
     },
     "status": "snapped",
     "merged_ids": []
    }
   ],
-  "DJI_20261228130923_0045_D": [],
-  "DJI_20261228131307_0046_D": [],
   "DJI_20261228133653_0047_D": [],
   "DJI_20261228133709_0048_D": [],
   "DJI_20261228133738_0049_D": []
@@ -570,7 +656,7 @@
   "DJI_20261228121604_0035_D": [
    [
     0.0,
-    8.9
+    29.035
    ]
   ],
   "DJI_20261228122314_0036_D": [
@@ -586,53 +672,73 @@
    ],
    [
     291.04,
+    294.72
+   ],
+   [
+    296.4,
     311.945
    ]
   ],
   "DJI_20261228123304_0038_D": [
    [
     0.0,
-    82.54
+    61.68
+   ],
+   [
+    68.07,
+    106.475
    ]
   ],
   "DJI_20261228123707_0039_D": [
    [
-    7.29,
+    0.0,
     9.045
    ]
   ],
   "DJI_20261228123807_0040_D": [
    [
     0.0,
+    18.85
+   ],
+   [
+    20.05,
     37.571
    ]
   ],
   "DJI_20261228123911_0041_D": [
    [
     0.0,
-    89.834
+    237.938
    ]
   ],
   "DJI_20261228124437_0042_D": [
    [
     0.0,
+    47.45
+   ],
+   [
+    51.69,
     253.687
    ]
   ],
   "DJI_20261228125101_0043_D": [
    [
     0.0,
-    353.4
+    334.89
    ],
    [
-    364.318,
+    358.51,
+    431.02
+   ],
+   [
+    435.064,
     456.79
    ]
   ],
   "DJI_20261228130649_0044_D": [
    [
     0.0,
-    9.23
+    29.73
    ]
   ],
   "DJI_20261228130923_0045_D": [
@@ -644,7 +750,11 @@
   "DJI_20261228131307_0046_D": [
    [
     0.0,
-    111.552
+    74.49
+   ],
+   [
+    83.69,
+    108.2
    ]
   ],
   "DJI_20261228133653_0047_D": [
@@ -672,149 +782,100 @@
    "clip": "DJI_20261228121339_0034_D",
    "start": 0.0,
    "end": 9.28,
-   "note": "маяк: красно-белая башня с красной крышей у дороги, синее небо — открывающий кадр",
-   "evidence": [
-    "DJI_20261228121339_0034_D-001"
-   ]
+   "note": "общий план набережной без речи"
   },
   {
    "id": "b02",
    "clip": "DJI_20261228121604_0035_D",
    "start": 0.0,
-   "end": 9.0,
-   "note": "набережная: океан, волны, бордюр и дорожка, люди вдали",
-   "evidence": [
-    "DJI_20261228121604_0035_D-001"
-   ]
+   "end": 20.0,
+   "note": "атмосфера океана"
   },
   {
    "id": "b03",
    "clip": "DJI_20261228122426_0037_D",
    "start": 32.04,
    "end": 38.04,
-   "note": "атмосфера на мысе: ветер, 6 с без речи",
-   "evidence": [
-    "DJI_20261228122426_0037_D-006"
-   ]
+   "note": "ветер и волны"
   },
   {
    "id": "b04",
    "clip": "DJI_20261228122426_0037_D",
    "start": 230.1,
    "end": 235.62,
-   "note": "вид с другой стороны, 5.5 с без речи",
-   "evidence": [
-    "DJI_20261228122426_0037_D-037"
-   ]
+   "note": "вид на океан"
   },
   {
    "id": "b05",
    "clip": "DJI_20261228123807_0040_D",
-   "start": 25.68,
-   "end": 30.0,
-   "note": "атмосфера 4.3 с без речи",
-   "evidence": [
-    "DJI_20261228123807_0040_D-011"
-   ]
+   "start": 21.86,
+   "end": 23.76,
+   "note": "атмосфера городка"
   },
   {
    "id": "b06",
-   "clip": "DJI_20261228124437_0042_D",
-   "start": 84.78,
-   "end": 91.14,
-   "note": "атмосфера 6.4 с без речи",
-   "evidence": [
-    "DJI_20261228124437_0042_D-014"
-   ]
+   "clip": "DJI_20261228123807_0040_D",
+   "start": 25.68,
+   "end": 30.0,
+   "note": "улица городка"
   },
   {
    "id": "b07",
    "clip": "DJI_20261228124437_0042_D",
-   "start": 103.78,
-   "end": 114.78,
-   "note": "атмосфера 11 с без речи",
-   "evidence": [
-    "DJI_20261228124437_0042_D-017"
-   ]
+   "start": 65.22,
+   "end": 69.55,
+   "note": "национальная гвардия у океана"
   },
   {
    "id": "b08",
-   "clip": "DJI_20261228125101_0043_D",
-   "start": 435.08,
-   "end": 447.02,
-   "note": "атмосфера 11.9 с без речи — перед подходом к ресторану",
-   "evidence": [
-    "DJI_20261228125101_0043_D-057"
-   ]
+   "clip": "DJI_20261228124437_0042_D",
+   "start": 84.78,
+   "end": 91.14,
+   "note": "вид на океан"
   },
   {
    "id": "b09",
-   "clip": "DJI_20261228130649_0044_D",
-   "start": 0.0,
-   "end": 9.0,
-   "note": "терраса ресторана у океана: красные стулья, столы, вывеска Restaurante Marisqueira",
-   "evidence": [
-    "DJI_20261228130649_0044_D-001"
-   ]
+   "clip": "DJI_20261228124437_0042_D",
+   "start": 103.78,
+   "end": 114.78,
+   "note": "атмосфера берега"
   },
   {
    "id": "b10",
-   "clip": "DJI_20261228130923_0045_D",
-   "start": 0.0,
-   "end": 14.14,
-   "note": "за столиком: ребёнок в кепке и женщина в капюшоне, латте и жёлтая бутылка",
-   "evidence": [
-    "DJI_20261228130923_0045_D-001"
-   ]
+   "clip": "DJI_20261228125101_0043_D",
+   "start": 435.08,
+   "end": 447.02,
+   "note": "главная площадь"
   },
   {
    "id": "b11",
-   "clip": "DJI_20261228130923_0045_D",
-   "start": 23.5,
-   "end": 44.58,
-   "note": "пустая терраса с красными стульями на фоне океана",
-   "evidence": [
-    "DJI_20261228130923_0045_D-005"
-   ]
+   "clip": "DJI_20261228130649_0044_D",
+   "start": 0.0,
+   "end": 20.0,
+   "note": "общий план ресторана"
   },
   {
    "id": "b12",
-   "clip": "DJI_20261228133653_0047_D",
+   "clip": "DJI_20261228130923_0045_D",
    "start": 0.0,
-   "end": 4.5,
-   "note": "пляж: песок со следами, волны, скала вдали",
-   "evidence": [
-    "DJI_20261228133653_0047_D-001"
-   ]
+   "end": 14.14,
+   "note": "атмосфера ресторана"
   },
   {
    "id": "b13",
-   "clip": "DJI_20261228133709_0048_D",
+   "clip": "DJI_20261228133653_0047_D",
    "start": 0.0,
-   "end": 3.77,
-   "note": "площадь у океана: белые домики с красными крышами, набережная",
-   "evidence": [
-    "DJI_20261228133709_0048_D-001"
-   ]
-  },
-  {
-   "id": "b14",
-   "clip": "DJI_20261228133738_0049_D",
-   "start": 0.0,
-   "end": 4.54,
-   "note": "улица деревни: белые дома с балконами, солнце",
-   "evidence": [
-    "DJI_20261228133738_0049_D-001"
-   ]
+   "end": 4.5,
+   "note": "финальный вид"
   }
  ],
  "guards": {
   "total_duration_s": 1699.922,
-  "kept_duration_s": 1464.76,
-  "removed_s": 235.162,
-  "removed_ratio": 0.1383,
-  "cuts": 7,
-  "cuts_per_min": 0.25,
+  "kept_duration_s": 1641.916,
+  "removed_s": 58.006,
+  "removed_ratio": 0.0341,
+  "cuts": 10,
+  "cuts_per_min": 0.35,
   "speech_s": 1189.81,
   "per_clip": {
    "DJI_20261228121339_0034_D": {
@@ -827,10 +888,10 @@
    },
    "DJI_20261228121604_0035_D": {
     "duration": 29.035,
-    "cuts": 1,
-    "removed_s": 20.135,
-    "removed_ratio": 0.6935,
-    "kept_s": 8.9,
+    "cuts": 0,
+    "removed_s": 0.0,
+    "removed_ratio": 0.0,
+    "kept_s": 29.035,
     "keep_segments": 1
    },
    "DJI_20261228122314_0036_D": {
@@ -843,66 +904,66 @@
    },
    "DJI_20261228122426_0037_D": {
     "duration": 311.945,
-    "cuts": 1,
-    "removed_s": 4.28,
-    "removed_ratio": 0.0137,
-    "kept_s": 307.665,
-    "keep_segments": 2
+    "cuts": 2,
+    "removed_s": 5.96,
+    "removed_ratio": 0.0191,
+    "kept_s": 305.985,
+    "keep_segments": 3
    },
    "DJI_20261228123304_0038_D": {
     "duration": 106.475,
     "cuts": 1,
-    "removed_s": 23.935,
-    "removed_ratio": 0.2248,
-    "kept_s": 82.54,
-    "keep_segments": 1
+    "removed_s": 6.39,
+    "removed_ratio": 0.06,
+    "kept_s": 100.085,
+    "keep_segments": 2
    },
    "DJI_20261228123707_0039_D": {
     "duration": 9.045,
-    "cuts": 1,
-    "removed_s": 7.29,
-    "removed_ratio": 0.806,
-    "kept_s": 1.755,
+    "cuts": 0,
+    "removed_s": 0.0,
+    "removed_ratio": 0.0,
+    "kept_s": 9.045,
     "keep_segments": 1
    },
    "DJI_20261228123807_0040_D": {
     "duration": 37.571,
-    "cuts": 0,
-    "removed_s": 0.0,
-    "removed_ratio": 0.0,
-    "kept_s": 37.571,
-    "keep_segments": 1
+    "cuts": 1,
+    "removed_s": 1.2,
+    "removed_ratio": 0.0319,
+    "kept_s": 36.371,
+    "keep_segments": 2
    },
    "DJI_20261228123911_0041_D": {
     "duration": 237.938,
-    "cuts": 1,
-    "removed_s": 148.104,
-    "removed_ratio": 0.6224,
-    "kept_s": 89.834,
+    "cuts": 0,
+    "removed_s": 0.0,
+    "removed_ratio": 0.0,
+    "kept_s": 237.938,
     "keep_segments": 1
    },
    "DJI_20261228124437_0042_D": {
     "duration": 253.687,
-    "cuts": 0,
-    "removed_s": 0.0,
-    "removed_ratio": 0.0,
-    "kept_s": 253.687,
-    "keep_segments": 1
+    "cuts": 1,
+    "removed_s": 4.24,
+    "removed_ratio": 0.0167,
+    "kept_s": 249.447,
+    "keep_segments": 2
    },
    "DJI_20261228125101_0043_D": {
     "duration": 456.79,
-    "cuts": 1,
-    "removed_s": 10.918,
-    "removed_ratio": 0.0239,
-    "kept_s": 445.872,
-    "keep_segments": 2
+    "cuts": 3,
+    "removed_s": 27.664,
+    "removed_ratio": 0.0606,
+    "kept_s": 429.126,
+    "keep_segments": 3
    },
    "DJI_20261228130649_0044_D": {
     "duration": 29.73,
-    "cuts": 1,
-    "removed_s": 20.5,
-    "removed_ratio": 0.6895,
-    "kept_s": 9.23,
+    "cuts": 0,
+    "removed_s": 0.0,
+    "removed_ratio": 0.0,
+    "kept_s": 29.73,
     "keep_segments": 1
    },
    "DJI_20261228130923_0045_D": {
@@ -915,11 +976,11 @@
    },
    "DJI_20261228131307_0046_D": {
     "duration": 111.552,
-    "cuts": 0,
-    "removed_s": 0.0,
-    "removed_ratio": 0.0,
-    "kept_s": 111.552,
-    "keep_segments": 1
+    "cuts": 2,
+    "removed_s": 12.552,
+    "removed_ratio": 0.1125,
+    "kept_s": 99.0,
+    "keep_segments": 2
    },
    "DJI_20261228133653_0047_D": {
     "duration": 4.505,
@@ -947,8 +1008,218 @@
    }
   },
   "total_words": 1213,
-  "removed_words": 63,
-  "removed_words_ratio": 0.0519
+  "removed_words": 109,
+  "removed_words_ratio": 0.0899
  },
- "notes": "Прогулка от маяка к ресторану вдоль океана (Лейрия, Португалия): вступление 0036, мыс и скалы 0037, городок Сан-Педру-ди-Моэл 0041–0043, обед 0046. План написан агентом по digest.tsv (DeepSeek вернул 401 — ключ невалиден). Убраны: дубль 0039→0040, повтор «красивее/ширка» в 0037, петля про мрамор в 0043, два хвоста без слов (0038: 24 с, 0041: 148 с ветра) и запасы b-roll 0035/0044. Петлю повторов «Моментом можно улететь» в 0037 (256.7–274.7) снять нельзя: нет тихих окон ±300 мс (ветер выше порога). Паузы < 0.8 с не тронуты."
+ "notes": "Спокойный влог-прогулка от маяка к ресторану вдоль океана. Убраны дубли, запинки и длинные паузы, сохранён воздух; добавлены крючок, карточки с фактами, пуш-ины и звуковые акценты.",
+ "music": {
+  "track": "new-life-moire-main-version-26985-02-01.mp3",
+  "gain_db": -18,
+  "duck_depth_db": 7,
+  "fade_in_s": 1.5,
+  "fade_out_s": 2.5,
+  "reason": "спокойная созерцательная прогулка вдоль океана"
+ },
+ "sfx_cues": [
+  {
+   "clip": "DJI_20261228122426_0037_D",
+   "t": 235.62,
+   "kind": "ding",
+   "gain_db": -16.0,
+   "reason": "акцент на яркой фразе-крючке"
+  },
+  {
+   "clip": "DJI_20261228122426_0037_D",
+   "t": 116.8,
+   "kind": "whoosh",
+   "gain_db": -18.0,
+   "reason": "переход к табличке"
+  },
+  {
+   "clip": "DJI_20261228123304_0038_D",
+   "t": 68.85,
+   "kind": "ding",
+   "gain_db": -16.0,
+   "reason": "акцент на переводе слова «маяк»"
+  },
+  {
+   "clip": "DJI_20261228124437_0042_D",
+   "t": 69.55,
+   "kind": "whoosh",
+   "gain_db": -18.0,
+   "reason": "смена сцены на набережную"
+  },
+  {
+   "clip": "DJI_20261228125101_0043_D",
+   "t": 215.02,
+   "kind": "ding",
+   "gain_db": -16.0,
+   "reason": "акцент на «Лузиадуш»"
+  },
+  {
+   "clip": "DJI_20261228131307_0046_D",
+   "t": 89.34,
+   "kind": "ding",
+   "gain_db": -16.0,
+   "reason": "финальный акцент"
+  }
+ ],
+ "zoom": [
+  {
+   "clip": "DJI_20261228122426_0037_D",
+   "start": 116.8,
+   "end": 127.7,
+   "scale": 1.06,
+   "reason": "наезд на табличку с предупреждением"
+  },
+  {
+   "clip": "DJI_20261228123304_0038_D",
+   "start": 68.85,
+   "end": 82.34,
+   "scale": 1.06,
+   "reason": "наезд на маяк"
+  },
+  {
+   "clip": "DJI_20261228124437_0042_D",
+   "start": 69.55,
+   "end": 77.54,
+   "scale": 1.06,
+   "reason": "наезд на здание национальной гвардии"
+  },
+  {
+   "clip": "DJI_20261228125101_0043_D",
+   "start": 215.02,
+   "end": 219.02,
+   "scale": 1.06,
+   "reason": "наезд на деталь"
+  }
+ ],
+ "hook": {
+  "clip": "DJI_20261228122426_0037_D",
+  "start": 235.62,
+  "end": 240.08,
+  "reason": "яркая фраза-крючок про «мечту самоубийцы»"
+ },
+ "fact_cards": [
+  {
+   "id": "f01",
+   "key": "card:f01",
+   "text": "Башня 32 м, в строю с 1912 года.\nСвет виден за 30 морских миль.\nДва белых проблеска каждые 15 с.",
+   "title": "Маяк",
+   "duration_s": 3.5,
+   "after_clip": "DJI_20261228123304_0038_D",
+   "after_t": 82.34,
+   "after_t_snapped": 82.45,
+   "source": "pt.wikipedia.org/wiki/Farol_do_Penedo_da_Saudade",
+   "reason": "сразу после кадра маяка",
+   "abs_path": "D:\\Work\\ВоВсеСтороны\\episodes\\2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana\\cards\\f01.png",
+   "width": 1920,
+   "height": 1080
+  },
+  {
+   "id": "f02",
+   "key": "card:f02",
+   "text": "389 жителей (2011).\nЦеликом внутри соснового леса Pinhal de Leiria.\nПляж с холодной водой, популярен у сёрферов.",
+   "title": "Сан-Педру-де-Моэль",
+   "duration_s": 3.2,
+   "after_clip": "DJI_20261228123911_0041_D",
+   "after_t": 10.96,
+   "after_t_snapped": 12.19,
+   "source": "pt.wikipedia.org/wiki/São_Pedro_de_Moel",
+   "reason": "после представления городка",
+   "abs_path": "D:\\Work\\ВоВсеСтороны\\episodes\\2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana\\cards\\f02.png",
+   "width": 1920,
+   "height": 1080
+  },
+  {
+   "id": "f03",
+   "key": "card:f03",
+   "text": "128 616 жителей (перепись 2021).\nПлощадь 565,09 км², 18 фрегезий.\nАдминистративный центр округа Лейрия.",
+   "title": "Лейрия",
+   "duration_s": 3.2,
+   "after_clip": "DJI_20261228123911_0041_D",
+   "after_t": 37.46,
+   "after_t_snapped": 37.68,
+   "source": "pt.wikipedia.org/wiki/Leiria",
+   "reason": "после упоминания областного центра",
+   "abs_path": "D:\\Work\\ВоВсеСтороны\\episodes\\2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana\\cards\\f03.png",
+   "width": 1920,
+   "height": 1080
+  }
+ ],
+ "brand": {
+  "end_card": {
+   "key": "brand:logo-2",
+   "asset": "logo-2.jpeg",
+   "duration_s": 2.5,
+   "abs_path": "D:\\Work\\ВоВсеСтороны\\media\\brand\\logo-2.jpeg",
+   "reason": "финальная карточка выпуска 16:9"
+  }
+ },
+ "external": [
+  {
+   "key": "card:f01",
+   "name": "f01.png",
+   "path": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/cards/f01.png",
+   "abs_path": "D:\\Work\\ВоВсеСтороны\\episodes\\2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana\\cards\\f01.png",
+   "kind": "still",
+   "duration": 3.5,
+   "width": 1920,
+   "height": 1080,
+   "fps_frac": "30/1",
+   "fps_float": 30.0,
+   "has_audio": false,
+   "channels": 0,
+   "sha256": null,
+   "size": null
+  },
+  {
+   "key": "card:f02",
+   "name": "f02.png",
+   "path": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/cards/f02.png",
+   "abs_path": "D:\\Work\\ВоВсеСтороны\\episodes\\2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana\\cards\\f02.png",
+   "kind": "still",
+   "duration": 3.2,
+   "width": 1920,
+   "height": 1080,
+   "fps_frac": "30/1",
+   "fps_float": 30.0,
+   "has_audio": false,
+   "channels": 0,
+   "sha256": null,
+   "size": null
+  },
+  {
+   "key": "card:f03",
+   "name": "f03.png",
+   "path": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/cards/f03.png",
+   "abs_path": "D:\\Work\\ВоВсеСтороны\\episodes\\2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana\\cards\\f03.png",
+   "kind": "still",
+   "duration": 3.2,
+   "width": 1920,
+   "height": 1080,
+   "fps_frac": "30/1",
+   "fps_float": 30.0,
+   "has_audio": false,
+   "channels": 0,
+   "sha256": null,
+   "size": null
+  },
+  {
+   "key": "brand:logo-2",
+   "name": "logo-2.jpeg",
+   "path": "media/brand/logo-2.jpeg",
+   "abs_path": "D:\\Work\\ВоВсеСтороны\\media\\brand\\logo-2.jpeg",
+   "kind": "still",
+   "duration": 2.5,
+   "width": 1344,
+   "height": 756,
+   "fps_frac": "30/1",
+   "fps_float": 30.0,
+   "has_audio": false,
+   "channels": 0,
+   "sha256": "0c25b1a73fb0e00281f16c74554ee66a806f155709a19c388f891cea1dded995",
+   "size": 763563
+  }
+ ]
 }

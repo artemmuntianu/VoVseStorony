@@ -40,14 +40,24 @@ from make_proxies import proxy_key  # noqa: E402  (единый ключ про�
 
 
 def audio_ok_map(dirs: dict) -> dict:
-    """key → есть ли звук у исходника (из plan.resolved.json; по умолчанию True)."""
+    """key → есть ли звук у ассета (исходники + внешние вставки из plan.resolved.json)."""
     resolved = C.read_json(dirs["plan"] / "plan.resolved.json", {}) or {}
-    return {s["key"]: bool(s.get("has_audio", True)) for s in (resolved.get("sources") or [])}
+    out = {s["key"]: bool(s.get("has_audio", True)) for s in (resolved.get("sources") or [])}
+    for e in (resolved.get("external") or []):
+        out[e.get("key")] = bool(e.get("has_audio", False)) and e.get("kind") != "still"
+    return out
 
 
 def build_filter(manifest: dict, idx: dict, audio_ok: dict, height: int, fps_frac: str,
-                 zoom_win: list, fx_idx: list, lufs_target: float) -> tuple[list, int]:
-    """filter_complex: трим сегментов → concat (видео+речь) → микс с FX → loudnorm."""
+                 zoom_win: list, fx_idx: list, lufs_target: float,
+                 kinds: dict | None = None, aspect: float = 16 / 9) -> tuple[list, int]:
+    """filter_complex: трим сегментов → concat (видео+речь) → микс с FX → loudnorm.
+
+    kinds: key → source | video | still. Для `still` (карточки с фактами, финальная картинка)
+    вход — PNG с `-loop 1`, масштаб с паддингом; звука нет (тишина).
+    """
+    kinds = kinds or {}
+    out_w = max(2, int(round(height * aspect / 2)) * 2)
     parts: list[str] = []
     vlabels, alabels = [], []
     zoom_used = 0
@@ -56,6 +66,15 @@ def build_filter(manifest: dict, idx: dict, audio_ok: dict, height: int, fps_fra
         if b - a < 0.05:
             continue
         vi = idx[k]
+        if kinds.get(k) == "still":
+            v = (f"[{vi}:v]scale={out_w}:{height}:force_original_aspect_ratio=decrease,"
+                 f"pad={out_w}:{height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps={fps_frac}")
+            parts.append(v + ",format=yuv420p" + f"[v{i}]")
+            parts.append(f"anullsrc=r=48000:cl=stereo,atrim=duration={b - a:.3f},"
+                         f"aformat=sample_fmts=fltp:channel_layouts=stereo[a{i}]")
+            vlabels.append(f"[v{i}]")
+            alabels.append(f"[a{i}]")
+            continue
         v = (f"[{vi}:v]trim=start={a:.3f}:end={b:.3f},setpts=PTS-STARTPTS,"
              f"scale=-2:{height}:flags=bicubic,setsar=1,fps={fps_frac}")
         sc = 1.0
@@ -114,20 +133,41 @@ def run(episode: str, height: int | None, crf: int, preset: str, out_arg: str | 
             keys.append(s["key"])
     idx = {k: n for n, k in enumerate(keys)}
 
-    # Входы: по умолчанию 480p-прокси (черновик — для отсмотра); --from-source → исходники 4K.
+    # Входы: исходники → 480p-прокси (по умолчанию) или 4K (--from-source);
+    # внешние ассеты плана: broll-вставки (video) → свой файл, карточки/брендинг (still) → PNG с -loop 1.
     proxy_dir = dirs["base"] / "proxy"
-    if from_source:
-        src_kind = "source"
-        paths = {k: Path(assets[k]["abs_path"]) for k in keys}
-    else:
-        src_kind = "proxy"
-        paths = {k: proxy_dir / f"{proxy_key(assets[k].get('name') or k)}_480p.mp4" for k in keys}
-    missing = [k for k, p in paths.items() if not p.exists()]
+    src_kind = "source" if from_source else "proxy"
+    kinds: dict[str, str] = {}
+    paths: dict[str, Path] = {}
+    for k in keys:
+        a = assets.get(k) or {}
+        kind = a.get("kind") or "source"
+        kinds[k] = kind
+        if kind == "source" and not from_source:
+            paths[k] = proxy_dir / f"{proxy_key(a.get('name') or k)}_480p.mp4"
+        else:
+            paths[k] = Path(a.get("abs_path") or "")
+    missing = [k for k, p in paths.items() if not p or not p.exists()]
     if missing:
         hint = "" if from_source else " — сначала make_proxies.py <episode> --sheets (или --from-source)"
         raise SystemExit(f"[draft] нет входов ({src_kind}): {missing}{hint}")
     if height is None:
         height = 480 if src_kind == "proxy" else 720
+    still_dur: dict[str, float] = {}
+    for s in segs:
+        k = s["key"]
+        if kinds.get(k) == "still":
+            still_dur[k] = max(still_dur.get(k, 0.0), float(s.get("dur_s") or 0.0) + 0.3)
+    first_src = next((assets[k] for k in keys if kinds.get(k) == "source"), None)
+    aspect = 16 / 9
+    try:
+        if first_src and first_src.get("width") and first_src.get("height"):
+            aspect = float(first_src["width"]) / float(first_src["height"])
+        elif first_src:
+            w, h2 = C.image_size(Path(first_src["abs_path"]))
+            aspect = float(w) / float(h2)
+    except Exception:  # noqa: BLE001
+        aspect = 16 / 9
 
     fps_frac = str((manifest.get("fcpxml") or {}).get("fps_frac") or "30/1")
     timeline_s = float((manifest.get("fcpxml") or {}).get("duration_s") or 0.0)
@@ -146,7 +186,10 @@ def run(episode: str, height: int | None, crf: int, preset: str, out_arg: str | 
 
     inputs: list[str] = []
     for k in keys:
-        inputs += ["-i", paths[k].as_posix()]
+        if kinds.get(k) == "still":
+            inputs += ["-loop", "1", "-t", f"{still_dur.get(k, 3.5):.2f}", "-i", paths[k].as_posix()]
+        else:
+            inputs += ["-i", paths[k].as_posix()]
     fx_idx: list[int] = []
     fx_files: dict = {}
     if use_audio_fx:
@@ -158,16 +201,23 @@ def run(episode: str, height: int | None, crf: int, preset: str, out_arg: str | 
                 fx_files[name] = C.rel(p)
 
     parts, zoom_used = build_filter(manifest, idx, audio_ok_map(dirs), height, fps_frac,
-                                    zoom_win, fx_idx, lufs_target)
+                                    zoom_win, fx_idx, lufs_target, kinds, aspect)
     cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-loglevel", "warning",
            "-stats", "-stats_period", "10", *inputs, "-filter_complex", ";".join(parts),
            "-map", "[vcat]", "-map", "[aout]",
            "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-pix_fmt", "yuv420p",
            "-r", fps_frac, "-fps_mode", "cfr",
            "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
-           "-movflags", "+faststart", str(out_path)]
+           "-movflags", "+faststart"]
+    if timeline_s:
+        # страховка от дрейфа: округление кадров по сегментам даёт до ~1 с на длинном таймлайне
+        cmd += ["-t", f"{timeline_s:.3f}"]
+    cmd.append(str(out_path))
 
-    C.log(f"[draft] {episode}: сегментов {len(segs)}, клипов {len(keys)}, пуш-инов {zoom_used}, "
+    n_still = sum(1 for k in keys if kinds.get(k) == "still")
+    n_insert = sum(1 for k in keys if kinds.get(k) == "video")
+    C.log(f"[draft] {episode}: сегментов {len(segs)}, клипов {len(keys)} "
+          f"(вставок {n_insert}, стоп-кадров {n_still}), пуш-инов {zoom_used}, "
           f"{height}p crf {crf} {preset}, вход={src_kind}, таймлайн {timeline_s:.1f} с")
     C.log(f"[draft] звук: речь + {', '.join(fx_files) if fx_files else '—'} "
           f"(loudnorm I={lufs_target}, TP -1.5)")

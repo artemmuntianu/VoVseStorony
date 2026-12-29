@@ -1,6 +1,6 @@
 {
  "enabled": true,
- "generated_at": "2026-12-28T18:34:34+00:00",
+ "generated_at": "2026-12-29T16:23:14+00:00",
  "sfx_samples": {
   "whoosh": {
    "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/sfx/whoosh.wav",
@@ -19,120 +19,83 @@
   }
  },
  "speech_spans": 66,
- "speech_s_on_timeline": 1090.4,
+ "speech_s_on_timeline": 1060.2,
  "sfx": {
   "enabled": true,
   "cues": [
    {
-    "t": 0.05,
-    "kind": "pop",
-    "gain_db": -12.0,
-    "why": "start"
+    "t": 0.0,
+    "kind": "ding",
+    "gain_db": -16.0,
+    "why": "plan: акцент на яркой фразе-крючке"
    },
    {
-    "t": 9.076,
+    "t": 209.025,
     "kind": "whoosh",
     "gain_db": -18.0,
-    "why": "clip change → DJI_20261228121604_0035_D.MP4"
+    "why": "plan: переход к табличке"
    },
    {
-    "t": 17.985,
-    "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "clip change → DJI_20261228122314_0036_D.MP4"
+    "t": 460.706,
+    "kind": "ding",
+    "gain_db": -16.0,
+    "why": "plan: акцент на переводе слова «маяк»"
    },
    {
-    "t": 67.468,
+    "t": 856.898,
     "kind": "whoosh",
     "gain_db": -18.0,
-    "why": "clip change → DJI_20261228122426_0037_D.MP4"
+    "why": "plan: смена сцены на набережную"
    },
    {
-    "t": 375.142,
-    "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "clip change → DJI_20261228123304_0038_D.MP4"
+    "t": 1256.06,
+    "kind": "ding",
+    "gain_db": -16.0,
+    "why": "plan: акцент на «Лузиадуш»"
    },
    {
-    "t": 457.691,
-    "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "clip change → DJI_20261228123707_0039_D.MP4"
-   },
-   {
-    "t": 459.459,
-    "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "clip change → DJI_20261228123807_0040_D.MP4"
-   },
-   {
-    "t": 497.03,
-    "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "clip change → DJI_20261228123911_0041_D.MP4"
-   },
-   {
-    "t": 586.853,
-    "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "clip change → DJI_20261228124437_0042_D.MP4"
-   },
-   {
-    "t": 840.54,
-    "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "clip change → DJI_20261228125101_0043_D.MP4"
-   },
-   {
-    "t": 1286.385,
-    "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "clip change → DJI_20261228130649_0044_D.MP4"
-   },
-   {
-    "t": 1295.628,
-    "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "clip change → DJI_20261228130923_0045_D.MP4"
-   },
-   {
-    "t": 1340.206,
-    "kind": "whoosh",
-    "gain_db": -18.0,
-    "why": "clip change → DJI_20261228131307_0046_D.MP4"
+    "t": 1624.601,
+    "kind": "ding",
+    "gain_db": -16.0,
+    "why": "plan: финальный акцент"
    }
   ],
-  "count": 13,
+  "count": 6,
+  "plan_cues": 6,
+  "plan_dropped": 0,
+  "mode": "plan",
   "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_sfx.wav",
-  "duration_s": 1464.763,
-  "peak_db": -12.9,
-  "rms_db": -57.7,
-  "sha256": "41e1c092e3f4"
+  "duration_s": 1658.79,
+  "peak_db": -16.9,
+  "rms_db": -55.9,
+  "sha256": "7577fce25604"
  },
  "music": {
   "enabled": true,
+  "source": "plan",
+  "reason": "спокойная созерцательная прогулка вдоль океана",
   "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_music_bed.wav",
-  "track": "media/music/carefree-sunbeams-dope-cat-main-version-46823-02-30.mp3",
-  "track_s": 150.7,
-  "loops": 10,
+  "track": "media/music/new-life-moire-main-version-26985-02-01.mp3",
+  "track_s": 121.26,
+  "loops": 14,
   "gain_db": -18.0,
   "duck": {
    "enabled": true,
    "depth_db": 7.0,
    "attack_s": 0.15,
    "release_s": 0.45,
-   "observed_db": -6.6
+   "observed_db": -6.7
   },
   "fade_in_s": 1.5,
   "fade_out_s": 2.5,
-  "duration_s": 1464.763,
+  "duration_s": 1658.79,
   "peak_db": -18.0,
-  "rms_db": -32.7,
-  "sha256": "3a8b29c09409"
+  "rms_db": -30.4,
+  "sha256": "4368a6cbf848"
  },
  "audio": {
   "sample_rate": 48000,
-  "timeline_s": 1464.763
+  "timeline_s": 1658.79
  },
  "problems": []
 }

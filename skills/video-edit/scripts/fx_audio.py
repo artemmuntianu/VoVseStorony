@@ -158,6 +158,8 @@ def speech_spans(timeline: dict, words_dir: str | Path) -> list[tuple[float, flo
     cache: dict = {}
     spans: list[list[float]] = []
     for seg in timeline["segments"]:
+        if seg.get("kind", "src") != "src":
+            continue  # вставки/карточки/финальная картинка — не речь
         key = seg["key"]
         if key not in cache:
             cache[key] = C.read_json(Path(words_dir) / f"{key}.json", {}) or {}
@@ -210,8 +212,48 @@ def duck_envelope(n: int, sr: int, spans, depth_db: float,
     return (1.0 - (1.0 - _db(-abs(float(depth_db)))) * smooth).astype(np.float32)
 
 
-def plan_cues(timeline: dict, cfg: dict, manual_cues=None) -> list[dict]:
-    """Таймкоды SFX: pop на старте, whoosh на смене исходника, плюс ручные из fx.json."""
+def map_clip_cues(timeline: dict, cues) -> tuple[list[dict], int]:
+    """SFX-акценты плана (clip-time) → время таймлайна по keep-сегментам.
+
+    Точка, попавшая в вырезанный кусок (или в чужой клип), отбрасывается: (найденные, отброшено).
+    """
+    out: list[dict] = []
+    dropped = 0
+    for c in (cues or []):
+        if not isinstance(c, dict):
+            dropped += 1
+            continue
+        clip, kind = c.get("clip"), c.get("kind")
+        try:
+            t = float(c.get("t"))
+        except (TypeError, ValueError):
+            dropped += 1
+            continue
+        if kind not in ("whoosh", "pop", "ding"):
+            dropped += 1
+            continue
+        hit = None
+        for seg in timeline["segments"]:
+            if seg.get("kind", "src") != "src" or seg["key"] != clip:
+                continue
+            if float(seg["a"]) - 1e-6 <= t <= float(seg["b"]) + 1e-6:
+                hit = seg
+                break
+        if hit is None:
+            dropped += 1
+            continue
+        out.append({"t": round(float(hit["tl_start_s"]) + (t - float(hit["a"])), 3),
+                    "kind": kind, "gain_db": c.get("gain_db"),
+                    "why": ("plan: " + str(c.get("reason") or ""))[:80]})
+    return out, dropped
+
+
+def plan_cues(timeline: dict, cfg: dict, manual_cues=None, plan_cues=None) -> list[dict]:
+    """Таймкоды SFX: акценты LLM-монтажёра (plan_cues) + ручные из fx.json.
+
+    Если plan_cues не пуст — авто-правила (pop на старте, whoosh на смене клипа) ОТКЛЮЧАЮТСЯ:
+    за динамику отвечает LLM. Пусто — поведение как в v1.0 (авто + ручные).
+    """
     sfx = (((cfg.get("fx") or {}).get("audio") or {}).get("sfx") or {})
     if not sfx.get("enabled", True):
         return []
@@ -219,9 +261,11 @@ def plan_cues(timeline: dict, cfg: dict, manual_cues=None) -> list[dict]:
              "pop": float(sfx.get("pop_gain_db", -12.0)),
              "ding": float(sfx.get("ding_gain_db", -16.0))}
     cues: list[dict] = []
-    if sfx.get("at_start", True):
+    llm_cues = [c for c in (plan_cues or []) if isinstance(c, dict)]
+    auto = not llm_cues
+    if auto and sfx.get("at_start", True):
         cues.append({"t": 0.05, "kind": "pop", "gain_db": gains["pop"], "why": "start"})
-    if sfx.get("at_clip_changes", True):
+    if auto and sfx.get("at_clip_changes", True):
         lead = float(sfx.get("whoosh_lead_s", 0.20))
         min_gap = float(sfx.get("min_gap_s", 1.5))
         max_n = int(sfx.get("max_whooshes", 12))
@@ -247,6 +291,10 @@ def plan_cues(timeline: dict, cfg: dict, manual_cues=None) -> list[dict]:
             continue
         cues.append({"t": round(max(0.0, t), 3), "kind": kind,
                      "gain_db": float(mc.get("gain_db", gains[kind])), "why": "manual"})
+    for c in llm_cues:
+        kind = c["kind"]
+        cues.append({"t": round(max(0.0, float(c["t"])), 3), "kind": kind,
+                     "gain_db": float(c.get("gain_db") or gains[kind]), "why": c.get("why", "plan")})
     cues.sort(key=lambda c: c["t"])
     out: list[dict] = []
     for c in cues:
@@ -314,9 +362,10 @@ def build(episode: str, res: dict, timeline: dict, dirs: dict, cfg: dict, log=No
     info["speech_spans"] = len(spans)
     info["speech_s_on_timeline"] = round(sum(e - s for s, e in spans), 1)
 
-    # --- 3. Дорожка SFX ---
+    # --- 3. Дорожка SFX (акценты LLM-монтажёра из плана + ручные из fx.json) ---
     manual = (C.read_json(Path(dirs["base"]) / "fx.json", {}) or {}).get("sfx_cues") or []
-    cues = plan_cues(timeline, cfg, manual)
+    plan_sfx, sfx_drop = map_clip_cues(timeline, res.get("sfx_cues"))
+    cues = plan_cues(timeline, cfg, manual, plan_sfx)
     sfx_track = np.zeros((n, 2), np.float32)
     for c in cues:
         smp = samples.get(c["kind"])
@@ -326,7 +375,9 @@ def build(episode: str, res: dict, timeline: dict, dirs: dict, cfg: dict, log=No
         take = min(len(smp), n - i0)
         if take > 0:
             sfx_track[i0:i0 + take] += smp[:take] * _db(c["gain_db"])
-    info["sfx"] = {"enabled": bool(sfx_cfg.get("enabled", True)), "cues": cues, "count": len(cues)}
+    info["sfx"] = {"enabled": bool(sfx_cfg.get("enabled", True)), "cues": cues, "count": len(cues),
+                   "plan_cues": len(plan_sfx), "plan_dropped": sfx_drop,
+                   "mode": ("plan" if plan_sfx else "auto")}
     if cues and sfx_cfg.get("enabled", True):
         p = write_wav(out_dir / f"{episode}_sfx.wav", sfx_track, sr)
         peak, rms = _stats(sfx_track)
@@ -336,9 +387,25 @@ def build(episode: str, res: dict, timeline: dict, dirs: dict, cfg: dict, log=No
         if abs(dur - total_s) > 0.05:
             problems.append(f"sfx: длительность {dur:.2f} с != таймлайн {total_s:.2f} с")
 
-    # --- 4. Музыкальная подложка ---
-    mcfg = acfg.get("music") or {}
-    minfo: dict = {"enabled": bool(mcfg.get("enabled", True))}
+    # --- 4. Музыкальная подложка (выбор трека/гейна/дакинга — за LLM-монтажёром, если задал) ---
+    mcfg = dict(acfg.get("music") or {})
+    pm = res.get("music") or {}
+    if pm:
+        if pm.get("track"):
+            mcfg["track"] = f"media/music/{pm['track']}"
+        if pm.get("gain_db") is not None:
+            mcfg["gain_db"] = float(pm["gain_db"])
+        if pm.get("fade_in_s") is not None:
+            mcfg["fade_in_s"] = float(pm["fade_in_s"])
+        if pm.get("fade_out_s") is not None:
+            mcfg["fade_out_s"] = float(pm["fade_out_s"])
+        if pm.get("duck_depth_db") is not None:
+            duck_cfg = dict(mcfg.get("duck") or {})
+            duck_cfg["depth_db"] = float(pm["duck_depth_db"])
+            mcfg["duck"] = duck_cfg
+    minfo: dict = {"enabled": bool(mcfg.get("enabled", True)),
+                   "source": ("plan" if pm else "config"),
+                   "reason": (pm or {}).get("reason", "")}
     if minfo["enabled"]:
         track = _resolve_track(mcfg)
         if track is None:

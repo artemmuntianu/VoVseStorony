@@ -4,8 +4,14 @@
 исходники 4K с iPhone / 1080p с DJI) с финальной доводкой в **DaVinci Resolve**.
 
 Пайплайн: аудио-разметка → локальная расшифровка (whisper.cpp/Vulkan) → сжатый дайджест →
-план резов от LLM (DeepSeek, один вызов на выпуск) → валидация плана по реальной тишине →
-экспорт таймлайна в `FCPXML 1.9` + `SRT` + маркеры B-roll + FX-слой (пуш-ины, SFX, музыкальная подложка).
+**монтажный план от LLM (DeepSeek, один вызов на выпуск): резы, b-roll, музыка, SFX, пуш-ины, вставки,
+карточки с фактами из интернета, крючок в начале, финальная карточка канала** → валидация плана по реальной
+тишине и инвентарю ассетов → рендер карточек-титров → экспорт таймлайна в `FCPXML 1.9` + `SRT` + маркеры
+B-roll + FX-слой (пуш-ины, SFX, музыкальная подложка) → черновик 480p для отсмотра.
+
+Роли: **LLM — монтажёр, агент — директор** (ассеты `tooling/assets.json`, проверенные факты
+`episodes/<id>/facts.md`, контроль чисел). Факты для карточек агент берёт из первоисточников (Википедия и т.п.),
+LLM только формулирует текст и выбирает место в таймлайне.
 
 **Философия монтажа (`vlog_keep_air`):** воздух и паузы — часть стиля. Паузы короче 0.8 с не режем,
 буфер вокруг реза 250–400 мс, удаляется не более 35 % речи, резов не более 10/мин.
@@ -37,7 +43,7 @@ python skills/video-edit/scripts/make_proxies.py <episode_id> --sheets
 
 # 2. Полный пайплайн выпуска
 python skills/video-edit/scripts/run_pipeline.py <episode_id>
-#    setup → prep → transcribe → digest → plan → validate → export
+#    setup → prep → transcribe → digest → plan → validate → cards → export
 #    флаги: --steps prep,digest   --force   --no-llm (только по явной команде пользователя)
 ```
 
@@ -63,13 +69,15 @@ skills/video-edit/
     build_digest.py           digest.tsv — единственный вход для LLM
     validate_plan.py          snap резов к тишине, анти-«пылесос», plan.resolved.json, edit-plan.md
     to_fcpxml.py              FCPXML 1.9 + SRT + маркеры + манифест
-    fx_audio.py               музыкальная подложка с дакингом + синтез SFX
+    fx_audio.py               музыкальная подложка с дакингом + синтез SFX (трек/дакинг — из плана)
+    make_cards.py             карточки с фактами → PNG 1920x1080 (титры-стопкадры)
     make_proxies.py           480p-прокси и контактные листы 3×3
     render_draft.py           черновик mp4 (480p, с прокси) по manifest.json — быстрый отсмотр до Resolve
     check_setup.py            проверка окружения
     _common.py                общие утилиты
 tooling/
-  pipeline.config.json        режимы монтажа, пороги, настройки FX
+  assets.json                 инвентарь ассетов: музыка, b-roll, брендинг (LLM выбирает только отсюда)
+  pipeline.config.json        режимы монтажа, пороги, настройки FX, оформление карточек
   requirements.txt            опциональные зависимости
   prompts/deepseek_cut_plan.md  системный промпт для шага plan
   templates/brief.template.md   шаблон паспорта выпуска
@@ -85,7 +93,9 @@ episodes/<id>/
   proxy/sheets/<key>.jpg        контактный лист 3×3
   transcript/audio_index.json   пороги тишины, регионы речи, тихие окна, LUFS
   transcript/digest.tsv         сжатый индекс речи для LLM
-  plan/plan.json                план резов (ответ LLM)
+  facts.md                      проверенные факты для карточек (FACT_PACK, с источниками)
+  cards/<id>.png                карточки с фактами 1920x1080 (титры-стопкадры таймлайна)
+  plan/plan.json                план монтажа (ответ LLM, v1.1)
   plan/plan.resolved.json       после snap к тишине и анти-«пылесоса»
   plan/validation.json          ошибки/предупреждения/гарды
   plan/edit-plan.md             человекочитаемый план: причина каждого реза, Δ в мс

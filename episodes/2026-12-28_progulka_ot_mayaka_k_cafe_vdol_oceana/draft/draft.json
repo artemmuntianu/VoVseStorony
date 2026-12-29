@@ -1,6 +1,6 @@
 {
  "episode": "2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana",
- "generated_at": "2026-12-28T18:37:37+00:00",
+ "generated_at": "2026-12-29T16:26:30+00:00",
  "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/draft/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_draft_480p.mp4",
  "renderer": "render_draft.py",
  "input": "proxy",
@@ -8,19 +8,22 @@
  "crf": 30,
  "preset": "veryfast",
  "fps_frac": "30000/1001",
- "timeline_s": 1464.763,
- "duration_s": 1464.9,
- "size_bytes": 134102005,
- "segments": 18,
+ "timeline_s": 1658.79,
+ "duration_s": 1658.79,
+ "size_bytes": 145226675,
+ "segments": 32,
  "clips": [
+  "DJI_20261228122426_0037_D",
   "DJI_20261228121339_0034_D",
   "DJI_20261228121604_0035_D",
   "DJI_20261228122314_0036_D",
-  "DJI_20261228122426_0037_D",
   "DJI_20261228123304_0038_D",
+  "card:f01",
   "DJI_20261228123707_0039_D",
   "DJI_20261228123807_0040_D",
   "DJI_20261228123911_0041_D",
+  "card:f02",
+  "card:f03",
   "DJI_20261228124437_0042_D",
   "DJI_20261228125101_0043_D",
   "DJI_20261228130649_0044_D",
@@ -28,15 +31,16 @@
   "DJI_20261228131307_0046_D",
   "DJI_20261228133653_0047_D",
   "DJI_20261228133709_0048_D",
-  "DJI_20261228133738_0049_D"
+  "DJI_20261228133738_0049_D",
+  "brand:logo-2"
  ],
- "zoom_segments": 7,
+ "zoom_segments": 8,
  "audio_fx": {
   "2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_music_bed.wav": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_music_bed.wav",
   "2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_sfx.wav": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_sfx.wav"
  },
  "loudnorm_i": -14.0,
- "elapsed_s": 115.0,
+ "elapsed_s": 167.2,
  "verify": {
   "problems": [],
   "ok": true
