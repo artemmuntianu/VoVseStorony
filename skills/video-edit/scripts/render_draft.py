@@ -143,8 +143,13 @@ def run(episode: str, height: int | None, crf: int, preset: str, out_arg: str | 
         a = assets.get(k) or {}
         kind = a.get("kind") or "source"
         kinds[k] = kind
+        proxy_p = proxy_dir / f"{proxy_key(a.get('name') or k)}_480p.mp4"
         if kind == "source" and not from_source:
-            paths[k] = proxy_dir / f"{proxy_key(a.get('name') or k)}_480p.mp4"
+            paths[k] = proxy_p
+        elif kind == "video" and not from_source and proxy_p.exists():
+            # вставки b-roll из исходников выпуска тоже берём с прокси: 4K HEVC декодируется
+            # с начала файла (trim в фильтре), на черновик это часы (§0.7 — всё на прокси)
+            paths[k] = proxy_p
         else:
             paths[k] = Path(a.get("abs_path") or "")
     missing = [k for k, p in paths.items() if not p or not p.exists()]

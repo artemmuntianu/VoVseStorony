@@ -1019,6 +1019,11 @@ def render_extras_md(ex: dict) -> str:
     if mu:
         L.append(f"- **Музыка**: `{mu.get('track') or '—'}` (gain {mu.get('gain_db', '—')} дБ, "
                  f"дакинг −{mu.get('duck_depth_db', '—')} дБ) — {mu.get('reason', '')}")
+    am = ex.get("ambience")
+    if am:
+        L.append(f"- **Эмбиент**: `{am.get('clip')}` {am.get('start')}–{am.get('end')} с "
+                 f"(RMS {am.get('gain_db', '—')} дБFS, дакинг {am.get('duck_depth_db', '—')} дБ) — "
+                 f"{am.get('reason', '')}")
     hk = ex.get("hook")
     if hk:
         L.append(f"- **Крючок**: {hk['clip']} {hk['start']:.2f}–{hk['end']:.2f} с "

@@ -1,5 +1,5 @@
 -- vovs build: 2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana
--- Автосгенерировано skills/video-edit/scripts/to_resolve.py (2026-12-29T18:08:04+00:00)
+-- Автосгенерировано skills/video-edit/scripts/to_resolve.py (2026-12-29T18:21:02+00:00)
 -- Запуск: DaVinci Resolve -> Workspace -> Scripts -> Utility -> vovs_build_<episode>
 -- (в Console Lua нет dofile/io — скрипт рассчитан на запуск из меню Scripts)
 local PROJECT = "2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana — modern cut"
