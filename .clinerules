@@ -238,3 +238,13 @@ $p.Id
 Если убил прогон (или он упал) — удалить `episodes/<id>/proxy/*_480p.mp4` для НЕзавершённых клипов,
 иначе обрывки > 100 КБ считаются «cached» (§4.1); готовые (в логе `[ok]`) оставлять.
 
+### 4.6 Новый ключ DeepSeek не виден в оболочке (Process scope)
+Симптом: пользователь заменил `DEEPSEEK_API_KEY`, а `check_setup.py` пишет
+`[missing] DeepSeek API: ключ ****XXXX отклонён: HTTP 401`. Причина: оболочка инструмента унаследовала
+старое значение (`Process` scope), а новый ключ лежит в `User` (или `Machine`).
+Диагностика: `[Environment]::GetEnvironmentVariable('DEEPSEEK_API_KEY','User' | 'Process' | 'Machine')`.
+Обход: в начале команды подтянуть значение из User —
+`$env:DEEPSEEK_API_KEY = [Environment]::GetEnvironmentVariable('DEEPSEEK_API_KEY','User')`
+(или попросить пользователя перезапустить Cline/сессию — тогда Process подхватит новое значение сам).
+Ключ в файлы репозитория не писать: только переменная окружения.
+
