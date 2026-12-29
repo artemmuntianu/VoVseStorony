@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Оркестратор пайплайна: setup → prep → transcribe → digest → plan → validate → cards → export.
+"""Оркестратор пайплайна: setup → prep → transcribe → digest → plan → teaser → validate → cards → export.
 
 CLI:
   python skills/video-edit/scripts/run_pipeline.py <episode>
-      [--steps setup,prep,transcribe,digest,plan,validate,export]
+      [--steps setup,prep,transcribe,digest,plan,teaser,validate,export]
       [--force] [--no-llm] [--clip KEY ...] [--language ru] [--backend vibe]
       [--no-gpu] [--gpu-device N] [--vad-model PATH] [--import-words FILE]
 
@@ -29,8 +29,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _common as C  # noqa: E402
 
-STEPS = ["setup", "prep", "transcribe", "digest", "brainstorm", "plan", "validate", "cards", "export",
-         "resolve"]
+STEPS = ["setup", "prep", "transcribe", "digest", "brainstorm", "plan", "teaser", "validate", "cards",
+         "export", "resolve"]
 VIDEO_EXT = (".mp4", ".mov", ".m4v", ".mkv", ".webm")
 DIGEST_COLS = 8
 PROMPT_FILE = C.ROOT / "tooling" / "prompts" / "deepseek_cut_plan.md"
@@ -404,6 +404,7 @@ def step_plan(episode: str, dirs: dict, cfg: dict, force: bool, no_llm: bool, lo
            f"sfx {len(plan.get('sfx_cues') or [])}, zoom {len(plan.get('zoom') or [])}, "
            f"карточек {len(plan.get('fact_cards') or [])}, "
            f"музыка {(plan.get('music') or {}).get('track') or '—'}, "
+           f"teaser {len(plan.get('teaser') or []) or '—'}, "
            f"hook {'да' if plan.get('hook') else 'нет'})")
     C.log(msg)
     log_fh.write(msg + "\n")
@@ -496,6 +497,15 @@ def main() -> int:
                 code = run_step("brainstorm.py", [episode] + (["--force"] if force else []), log_fh)
             elif step == "plan":
                 code = step_plan(episode, dirs, cfg, force, no_llm, log_fh)
+            elif step == "teaser":
+                # тизеру нужен keep из plan.resolved.json → если его ещё нет, сначала validate
+                code = 0
+                if not (dirs["plan"] / "plan.resolved.json").exists():
+                    code = run_step("validate_plan.py", [episode], log_fh)
+                    if code != 0:
+                        code = run_step("validate_plan.py", [episode, "--fix"], log_fh)
+                if code == 0:
+                    code = run_step("teaser.py", [episode] + (["--force"] if force else []), log_fh)
             elif step == "validate":
                 code = run_step("validate_plan.py", [episode], log_fh)
                 if code != 0:

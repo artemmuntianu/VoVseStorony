@@ -175,6 +175,53 @@ def validate_fx_fields(plan: dict, keys: list[str], index: dict | None, assets: 
                 elif not (1.5 <= e - s <= 15.0):
                     errs.append(f"hook: длина {e - s:.2f} с вне 1.5–15 с")
 
+    # --- teaser (нарезка лучших кусков в начало ролика)
+    # Канон: 4–6 кадров по 0.8–2.5 с, суммарно 5–10 с (жёсткий максимум 12 с), разные сцены,
+    # кадры к концу короче (разгон). Тизер заменяет hook; материал в ролике остаётся на месте.
+    ts = plan.get("teaser")
+    if ts is not None:
+        if not isinstance(ts, list):
+            errs.append("teaser должен быть массивом")
+        else:
+            if not (2 <= len(ts) <= 8):
+                errs.append(f"teaser: кадров {len(ts)} вне 2–8 (канон: 4–6)")
+            elif not (4 <= len(ts) <= 6):
+                warns.append(f"teaser: кадров {len(ts)} (канон: 4–6)")
+            total = 0.0
+            durs: list[float] = []
+            prev: dict | None = None
+            for i, sh in enumerate(ts):
+                tag = f"teaser[{i}]"
+                if not isinstance(sh, dict):
+                    errs.append(f"{tag}: не объект")
+                    continue
+                if sh.get("clip") not in keys:
+                    errs.append(f"{tag}: клип {sh.get('clip')!r} отсутствует в audio_index")
+                    continue
+                if not (num(sh.get("start")) and num(sh.get("end"))):
+                    errs.append(f"{tag}: start/end должны быть числами")
+                    continue
+                s, e = float(sh["start"]), float(sh["end"])
+                dur = clip_dur(index, sh["clip"])
+                if not (0 <= s < e <= dur + 0.05):
+                    errs.append(f"{tag}: окно [{s:.2f}, {e:.2f}] вне клипа 0..{dur:.2f}")
+                    continue
+                if not (0.7 <= e - s <= 3.0):
+                    errs.append(f"{tag}: длина {e - s:.2f} с вне 0.7–3.0 с (канон: 0.8–2.5)")
+                elif not (0.8 <= e - s <= 2.5):
+                    warns.append(f"{tag}: длина {e - s:.2f} с (канон: 0.8–2.5)")
+                if prev and prev["clip"] == sh["clip"] and abs(s - float(prev["end"])) < 8.0:
+                    warns.append(f"{tag}: тот же клип рядом с предыдущим кадром — нужны разные сцены")
+                total += e - s
+                durs.append(e - s)
+                prev = {"clip": sh["clip"], "end": e}
+            if total > 12.0:
+                errs.append(f"teaser: суммарная длина {total:.1f} с > 12 с (канон: 5–10 с)")
+            elif not (5.0 <= total <= 10.0):
+                warns.append(f"teaser: суммарная длина {total:.1f} с (канон: 5–10 с)")
+            if len(durs) >= 3 and durs[-1] > durs[0]:
+                warns.append("teaser: последний кадр длиннее первого — по канону кадры к концу короче")
+
     # --- broll_inserts (внешний b-roll из media/broll)
     ins = plan.get("broll_inserts")
     if ins is not None:
@@ -585,7 +632,7 @@ def extras_assets(plan: dict, out: dict, ext: list[dict], dirs: dict, cfg: dict,
 
 
 def resolve_extras(plan: dict, index: dict, dirs: dict, cfg: dict, errors: list[str],
-                   warnings: list[str] | None = None) -> dict:
+                   warnings: list[str] | None = None, keep: dict | None = None) -> dict:
     """Поля v1.1 → plan.resolved.json: music, sfx_cues (clip-time), zoom, hook + внешние ассеты
     (broll_inserts, fact_cards, brand.end_card → external)."""
     assets = load_assets()
@@ -632,6 +679,47 @@ def resolve_extras(plan: dict, index: dict, dirs: dict, cfg: dict, errors: list[
         out["hook"] = {"clip": hk["clip"], "start": round(float(hk.get("start", 0.0)), 3),
                        "end": round(float(hk.get("end", 0.0)), 3),
                        "reason": str(hk.get("reason") or "")}
+    # --- teaser: нарезка лучших кусков в начало ролика (окна подрезаются до оставленного материала,
+    #     чтобы зритель гарантированно увидел обещанное позже)
+    ts = plan.get("teaser")
+    if isinstance(ts, list) and ts:
+        warnings = warnings if warnings is not None else []
+        shots: list[dict] = []
+        dropped = 0
+        for sh in ts:
+            if not isinstance(sh, dict):
+                dropped += 1
+                continue
+            clip = str(sh.get("clip") or "")
+            try:
+                s, e = float(sh.get("start", 0.0)), float(sh.get("end", 0.0))
+            except (TypeError, ValueError):
+                dropped += 1
+                continue
+            best = None
+            for a, b in ((keep or {}).get(clip) or []):
+                ia, ib = max(float(a), s), min(float(b), e)
+                if ib - ia >= 0.5 and (best is None or (ib - ia) > (best[1] - best[0])):
+                    best = (ia, ib)
+            if best is None:
+                dropped += 1
+                continue
+            if abs(best[0] - s) > 0.05 or abs(best[1] - e) > 0.05:
+                warnings.append(
+                    f"teaser {clip}: окно [{s:.2f}, {e:.2f}] подрезано до оставленного куска "
+                    f"[{best[0]:.2f}, {best[1]:.2f}]")
+            shots.append({"clip": clip, "start": round(best[0], 3), "end": round(best[1], 3),
+                          "note": str(sh.get("note") or "")})
+        if shots:
+            out["teaser"] = shots
+            out["teaser_total_s"] = round(sum(x["end"] - x["start"] for x in shots), 2)
+        if dropped:
+            warnings.append(f"teaser: {dropped} кадров вне оставленного материала — отброшены")
+        if out.get("teaser") and out.get("hook"):
+            warnings.append("teaser заменяет hook: нарезка в начале уже закрывает холодное открытие — "
+                            "отдельный крючок снят")
+            out.pop("hook", None)
+
     extras_assets(plan, out, ext, dirs, cfg, assets, errors, index, warnings)
     return out
 
@@ -1024,6 +1112,13 @@ def render_extras_md(ex: dict) -> str:
         L.append(f"- **Эмбиент**: `{am.get('clip')}` {am.get('start')}–{am.get('end')} с "
                  f"(RMS {am.get('gain_db', '—')} дБFS, дакинг {am.get('duck_depth_db', '—')} дБ) — "
                  f"{am.get('reason', '')}")
+    tsq = ex.get("teaser") or []
+    if tsq:
+        L += ["", f"### Тизер в начало ролика ({len(tsq)} кадров, {ex.get('teaser_total_s', '?')} с)", "",
+              "| # | клип | окно, с | длина, с | зачем |", "|---:|---|---|---:|---|"]
+        for n, s in enumerate(tsq, start=1):
+            L.append(f"| {n} | {s['clip']} | {s['start']:.2f}–{s['end']:.2f} | "
+                     f"{s['end'] - s['start']:.2f} | {s.get('note', '')} |")
     hk = ex.get("hook")
     if hk:
         L.append(f"- **Крючок**: {hk['clip']} {hk['start']:.2f}–{hk['end']:.2f} с "
@@ -1144,7 +1239,7 @@ def main() -> int:
         keep[key] = kp
 
     # поля v1.1 (LLM как монтажёр): музыка, SFX, пуш-ины, крючок, вставки, карточки, брендинг
-    extras = resolve_extras(plan, index, dirs, cfg, errors, warnings)
+    extras = resolve_extras(plan, index, dirs, cfg, errors, warnings, keep)
 
     total_dur = sum(float(index["clips"][k]["duration"]) for k in keys)
     kept_dur = sum((b - a) for k in keys for a, b in keep[k])

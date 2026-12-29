@@ -13,8 +13,10 @@
     "fps": { "type": "number", "exclusiveMinimum": 0, "maximum": 240 },
     "cuts": { "type": "array", "maxItems": 400, "items": { "$ref": "#/$defs/cut" } },
     "broll_candidates": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/broll" } },
+    "teaser": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/teaser_shot" } },
     "hook": { "$ref": "#/$defs/hook" },
     "music": { "$ref": "#/$defs/music" },
+    "ambience": { "$ref": "#/$defs/ambience" },
     "sfx_cues": { "type": "array", "maxItems": 40, "items": { "$ref": "#/$defs/sfx_cue" } },
     "zoom": { "type": "array", "maxItems": 30, "items": { "$ref": "#/$defs/zoom" } },
     "broll_inserts": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/broll_insert" } },
@@ -72,6 +74,34 @@
       "properties": {
         "clip": { "type": "string", "minLength": 1, "maxLength": 200 },
         "t": { "type": "number", "minimum": 0 }
+      }
+    },
+    "teaser_shot": {
+      "type": "object",
+      "description": "Кадр тизера (холодного открытия): окно внутри оставленного материала, которое ставится в самое начало ролика. Канон: 4–6 кадров по 0.8–2.5 с, суммарно 5–10 с, разные сцены, к концу короче, без спойлеров.",
+      "required": ["clip", "start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "clip": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "start": { "type": "number", "minimum": 0 },
+        "end": { "type": "number", "exclusiveMinimum": 0 },
+        "note": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "ambience": {
+      "type": "object",
+      "description": "Эмбиент-подложка (шум волн/улицы) из клипа выпуска (BROLL_CATALOG): окно внутри клипа, громкость, дакинг под речь.",
+      "required": ["clip", "start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "clip": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "start": { "type": "number", "minimum": 0 },
+        "end": { "type": "number", "exclusiveMinimum": 0 },
+        "gain_db": { "type": "number", "minimum": -40, "maximum": -10 },
+        "duck_depth_db": { "type": "number", "minimum": 0, "maximum": 18 },
+        "fade_in_s": { "type": "number", "minimum": 0, "maximum": 8 },
+        "fade_out_s": { "type": "number", "minimum": 0, "maximum": 8 },
+        "reason": { "type": "string", "maxLength": 300 }
       }
     },
     "hook": {
@@ -148,6 +178,7 @@
       "additionalProperties": false,
       "properties": {
         "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,32}$" },
+        "style": { "enum": ["fact", "place"], "description": "fact — титр с фактом, place — подпись места" },
         "text": { "type": "string", "minLength": 8, "maxLength": 220 },
         "title": { "type": "string", "maxLength": 60 },
         "duration_s": { "type": "number", "minimum": 1.5, "maximum": 6.0 },

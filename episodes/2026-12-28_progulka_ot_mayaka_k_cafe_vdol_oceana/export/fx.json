@@ -1,6 +1,6 @@
 {
  "enabled": true,
- "generated_at": "2026-12-29T22:01:45+00:00",
+ "generated_at": "2026-12-29T22:29:10+00:00",
  "sfx_samples": {
   "whoosh": {
    "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/sfx/whoosh.wav",
@@ -19,98 +19,104 @@
   }
  },
  "speech_spans": 62,
- "speech_s_on_timeline": 1073.5,
+ "speech_s_on_timeline": 1064.0,
  "sfx": {
   "enabled": true,
   "cues": [
    {
-    "t": 0.0,
-    "kind": "ding",
+    "t": 8.18,
+    "kind": "whoosh",
     "gain_db": -14.0,
-    "why": "plan: факт «с 1912 года»"
+    "why": "manual"
    },
    {
-    "t": 156.87,
+    "t": 151.831,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: смена сцены — рыбак"
    },
    {
-    "t": 360.216,
+    "t": 355.178,
     "kind": "whoosh",
     "gain_db": -13.0,
     "why": "plan: переход «мыс → маяк»"
    },
    {
-    "t": 416.653,
+    "t": 381.725,
+    "kind": "ding",
+    "gain_db": -14.0,
+    "why": "plan: факт «с 1912 года»"
+   },
+   {
+    "t": 411.615,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: маяк крупно"
    },
    {
-    "t": 468.768,
+    "t": 463.73,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: к ресторану"
    },
    {
-    "t": 503.081,
+    "t": 498.043,
     "kind": "ding",
     "gain_db": -16.0,
     "why": "plan: эмоциональный маркер «Ура!»"
    },
    {
-    "t": 510.643,
+    "t": 505.605,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: городок"
    },
    {
-    "t": 538.213,
+    "t": 533.175,
     "kind": "ding",
     "gain_db": -14.0,
     "why": "plan: факт о Лейрии"
    },
    {
-    "t": 596.049,
+    "t": 591.01,
     "kind": "whoosh",
     "gain_db": -13.0,
     "why": "plan: карта маршрута"
    },
    {
-    "t": 854.02,
+    "t": 848.981,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: камни/отлив"
    },
    {
-    "t": 1077.04,
+    "t": 1072.001,
     "kind": "ding",
     "gain_db": -14.0,
     "why": "plan: факт «самая известная португальская книга»"
    },
    {
-    "t": 1334.326,
+    "t": 1329.287,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: заказ еды"
    },
    {
-    "t": 1382.558,
+    "t": 1377.519,
     "kind": "whoosh",
     "gain_db": -12.0,
     "why": "plan: финал"
    }
   ],
-  "count": 13,
+  "count": 14,
   "plan_cues": 15,
   "plan_dropped": 1,
   "mode": "plan",
   "file": "episodes/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana/export/2026-12-28_progulka_ot_mayaka_k_cafe_vdol_oceana_sfx.wav",
-  "duration_s": 1519.151,
+  "duration_s": 1514.113,
   "peak_db": -12.9,
-  "rms_db": -51.4,
-  "sha256": "1ec8cfd94f6f"
+  "rms_db": -51.2,
+  "sha256": "415277bd9489"
  },
  "music": {
   "enabled": true,
@@ -128,12 +134,12 @@
    "release_s": 0.45,
    "observed_db": -6.6
   },
-  "fade_in_s": 2.0,
+  "fade_in_s": 0.5,
   "fade_out_s": 3.0,
-  "duration_s": 1519.151,
+  "duration_s": 1514.113,
   "peak_db": -18.0,
   "rms_db": -31.0,
-  "sha256": "7b1d1dc96095"
+  "sha256": "5592f0af3742"
  },
  "ambience": {
   "enabled": true,
@@ -147,15 +153,15 @@
   "gain_semantics": "target_rms_dbfs",
   "duck_depth_db": 6.0,
   "segment_s": 6.0,
-  "loops": 254,
-  "duration_s": 1519.151,
+  "loops": 253,
+  "duration_s": 1514.113,
   "peak_db": -19.4,
-  "rms_db": -36.0,
-  "sha256": "3e0073a01444"
+  "rms_db": -35.9,
+  "sha256": "9f834a67b6cd"
  },
  "audio": {
   "sample_rate": 48000,
-  "timeline_s": 1519.151
+  "timeline_s": 1514.113
  },
  "problems": []
 }

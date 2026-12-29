@@ -55,17 +55,21 @@ archive/                  готовые экспорты, обложки, бр�
 ## Пайплайн (кратко)
 ```
 python skills/video-edit/scripts/run_pipeline.py <episode_id>
-  setup → prep → transcribe → digest → brainstorm → plan → validate → cards → export → resolve
+  setup → prep → transcribe → digest → brainstorm → plan → teaser → validate → cards → export → resolve
 ```
 0. `brainstorm` (опционально, 3 вызова DeepSeek) — креативные раунды «структура / визуал / звук» →
    `plan/brainstorm.json|md`; идеи попадают в промпт `plan` блоком `BRAINSTORM_IDEAS`.
+0b. `teaser` (1 вызов DeepSeek) — тизер в начало ролика: 4–6 кадров по 0.8–2.5 с (суммарно 5–10 с),
+   разные сцены, первый — самый сильный, последний — «открытая петля», без спойлеров; окна — внутри
+   оставленного материала (`KEPT_MATERIAL`), т.е. зритель позже видит те же куски в контексте.
+   Пишет `plan/plan.json.teaser` + `plan/teaser.json`, снимает `hook`, ставит whoosh на выходе в `fx.json`.
 1. `prep` — WAV 16 кГц mono, 10-мс RMS-слайсы, порог тишины измеряется на этом же файле (p10/p90),
    регионы речи, «тихие окна» (quiet runs), LUFS/true peak.
 2. `transcribe` — локальный Vibe CLI (whisper.cpp) с `--word-timestamps`; слова фильтруются по
    регионам речи (защита от галлюцинаций в тишине).
 3. `digest` — сжатый TSV (`id, clip, in, out, dur, gap_after, kind, text`) — единственный вход для LLM.
 4. `plan` — один вызов DeepSeek (`response_format=json_object`, `max_tokens=8192`) по схеме
-   `schema.edit-plan.json` **v1.1**: LLM — монтажёр (`cuts`, `broll_candidates`, `hook`, `music`, `sfx_cues`,
+   `schema.edit-plan.json` **v1.1**: LLM — монтажёр (`cuts`, `broll_candidates`, `teaser`, `hook`, `music`, `sfx_cues`,
    `zoom`, `broll_inserts`, `fact_cards`, `brand.end_card`). В промпт идут `ASSETS` (`tooling/assets.json`),
    `FACT_PACK` (`episodes/<id>/facts.md`) и карта резабельных границ (`CUTTABLE` + столбец `cut` в digest).
 5. `validate` — snap резов к 10-мс тишине, защита от «пылесоса», проверка новых полей по инвентарю,
@@ -75,7 +79,9 @@ python skills/video-edit/scripts/run_pipeline.py <episode_id>
    SRT, манифест + **FX-слой**: пуш-ин (`adjust-transform`, окна из плана или авто по b-roll), музыкальная
    подложка с дакингом (`<id>_music_bed.wav` → A2, трек/гейн/дакинг из плана), SFX `whoosh/pop/ding`
    (`<id>_sfx.wav` → A3, clip-time → timeline-time; непустой `sfx_cues` отключает авто-правила).
-   `hook`, `broll_inserts`, `fact_cards`, `brand.end_card` становятся сегментами таймлайна (`kind=src|insert|still`).
+   `teaser`, `hook`, `broll_inserts`, `fact_cards`, `brand.end_card` становятся сегментами таймлайна
+   (`kind=src|insert|still`); тизерные сегменты идут первыми, без SRT/маркеров, музыка при тизере входит
+   с 0 с (фейд-ин ≤ 0.5 с), на выходе — whoosh (`fx.json`, `note: teaser→main`).
    Настройки — `tooling/pipeline.config.json → "fx"`, отчёт — `export/fx.json`.
 
 ## Режимы монтажа (`tooling/pipeline.config.json`)

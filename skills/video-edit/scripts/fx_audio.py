@@ -249,7 +249,7 @@ def map_clip_cues(timeline: dict, cues) -> tuple[list[dict], int]:
             continue
         hit = None
         for seg in timeline["segments"]:
-            if seg.get("kind", "src") != "src" or seg["key"] != clip:
+            if seg.get("kind", "src") != "src" or seg["key"] != clip or seg.get("teaser"):
                 continue
             if float(seg["a"]) - 1e-6 <= t <= float(seg["b"]) + 1e-6:
                 hit = seg
@@ -436,6 +436,9 @@ def build(episode: str, res: dict, timeline: dict, dirs: dict, cfg: dict, log=No
                        if duck.get("enabled", True) else np.ones(n, np.float32))
                 bed = tiled * env[:, None] * _db(float(mcfg.get("gain_db", -24.0)))
                 fi = int(float(mcfg.get("fade_in_s", 1.5)) * sr)
+                if res.get("teaser"):
+                    # тизер: музыка входит «хитом» с 0 с, а не выплывает 2 секунды
+                    fi = min(fi, int(0.5 * sr))
                 fo = int(float(mcfg.get("fade_out_s", 2.5)) * sr)
                 if 0 < fi <= n:
                     bed[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)[:, None]
@@ -460,7 +463,7 @@ def build(episode: str, res: dict, timeline: dict, dirs: dict, cfg: dict, log=No
                              "attack_s": float(duck.get("attack_s", 0.15)),
                              "release_s": float(duck.get("release_s", 0.45)),
                              "observed_db": duck_obs},
-                    "fade_in_s": float(mcfg.get("fade_in_s", 1.5)),
+                    "fade_in_s": round(fi / sr, 3),
                     "fade_out_s": float(mcfg.get("fade_out_s", 2.5)),
                     "duration_s": round(dur, 3), "peak_db": peak, "rms_db": rms,
                     "sha256": C.sha256_file(p)[:12],

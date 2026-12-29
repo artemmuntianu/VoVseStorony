@@ -1,0 +1,10 @@
+{
+ "sfx_cues": [
+  {
+   "t": 8.18,
+   "kind": "whoosh",
+   "gain_db": -14.0,
+   "note": "teaser→main"
+  }
+ ]
+}

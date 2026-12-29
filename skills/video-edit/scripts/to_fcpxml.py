@@ -59,11 +59,26 @@ def build_timeline(res: dict) -> dict:
             items.append({"kind": "src", "key": key, "name": src["name"],
                           "a": float(seg[0]), "b": float(seg[1]), "src_total": float(src["duration"])})
 
+    # Начало ролика: тизер (нарезка лучших кусков) ИЛИ одиночный крючок-hook.
+    # Тизер сильнее (закрывает холодное открытие сам) — если он есть, hook не ставим.
+    head: list[dict] = []
+    for n, sh in enumerate(res.get("teaser") or [], start=1):
+        k = sh.get("clip")
+        if k not in names:
+            continue
+        a, b = float(sh.get("start", 0.0)), float(sh.get("end", 0.0))
+        if b - a < 0.4:
+            continue
+        head.append({"kind": "src", "key": k, "name": names[k], "a": a, "b": b,
+                     "src_total": totals.get(k, 0.0), "teaser": True, "teaser_index": n})
     hook = res.get("hook") or {}
     hk = hook.get("clip")
-    if hk in names and float(hook.get("end", 0.0)) > float(hook.get("start", 0.0)) + 0.4:
-        items.insert(0, {"kind": "src", "key": hk, "name": names[hk], "a": float(hook["start"]),
-                         "b": float(hook["end"]), "src_total": totals.get(hk, 0.0), "hook": True})
+    if (not head and hk in names
+            and float(hook.get("end", 0.0)) > float(hook.get("start", 0.0)) + 0.4):
+        head.append({"kind": "src", "key": hk, "name": names[hk], "a": float(hook["start"]),
+                     "b": float(hook["end"]), "src_total": totals.get(hk, 0.0), "hook": True})
+    if head:
+        items = head + items
 
     extras: list[tuple] = []
     for bi in (res.get("broll_inserts") or []):
@@ -97,7 +112,8 @@ def build_timeline(res: dict) -> dict:
         group = by_anchor[(aclip, at)]
         idx, best = None, None
         for i, it in enumerate(items):
-            if it["kind"] != "src" or it.get("hook") or it["key"] != aclip:
+            if (it["kind"] != "src" or it.get("hook") or it.get("teaser")
+                    or it["key"] != aclip):
                 continue
             if it["a"] - 1e-6 <= at <= it["b"] + 1e-6:
                 idx = i
@@ -145,6 +161,9 @@ def build_timeline(res: dict) -> dict:
                "dur_s": round(frames / main_fps_f, 3)}
         if it.get("hook"):
             seg["hook"] = True
+        if it.get("teaser"):
+            seg["teaser"] = True
+            seg["teaser_index"] = it.get("teaser_index")
         tl.append(seg)
         cursor += frames
 
@@ -153,7 +172,8 @@ def build_timeline(res: dict) -> dict:
     def tl_pos(clip: str, t: float) -> int | None:
         best = None
         for seg in tl:
-            if seg["key"] != clip or seg["kind"] not in ("src", "insert"):
+            if (seg["key"] != clip or seg["kind"] not in ("src", "insert")
+                    or seg.get("teaser") or seg.get("hook")):
                 continue
             if seg["a"] - 1e-6 <= t <= seg["b"] + 1e-6:
                 return seg["tl_start_frames"] + int(round((t - seg["a"]) * main_fps_f))
@@ -198,7 +218,7 @@ def collect_markers(res: dict, timeline: dict) -> list[dict]:
         bs, be = float(b.get("start", 0)), float(b.get("end", 0))
         note = str(b.get("note", "")).strip() or "B-roll"
         for seg in segs:
-            if seg["key"] != key:
+            if seg["key"] != key or seg.get("teaser") or seg.get("hook"):
                 continue
             ia, ib = max(bs, seg["a"]), min(be, seg["b"])
             if ib - ia < 0.05:
@@ -249,6 +269,8 @@ def build_srt(timeline: dict, transcript: dict, cfg: dict) -> list[dict]:
     for seg in timeline["segments"]:
         if seg.get("kind", "src") != "src":
             continue  # карточки/вставки/финальная картинка — не субтитры
+        if seg.get("teaser"):
+            continue  # тизер — без субтитров (дубли реплик в начале не нужны)
         words = [w for w in ((clips.get(seg["key"]) or {}).get("words") or [])
                  if float(w["end"]) > seg["a"] + 0.02 and float(w["start"]) < seg["b"] - 0.02]
         cur: list[dict] = []
@@ -579,8 +601,9 @@ def main() -> int:
                                "scale": next(iter(zooms.values()), None),
                                "segments": [{"clip": k[0], "a": k[1], "b": k[2], "scale": v}
                                             for k, v in zooms.items()]}}
-    plan_extras = {k: res.get(k) for k in ("hook", "music", "ambience", "sfx_cues", "zoom",
-                                           "broll_inserts", "fact_cards", "brand") if res.get(k)}
+    plan_extras = {k: res.get(k) for k in ("teaser", "teaser_total_s", "hook", "music", "ambience",
+                                           "sfx_cues", "zoom", "broll_inserts", "fact_cards",
+                                           "brand") if res.get(k)}
 
     C.write_json(dirs["export"] / "manifest.json", {
         "version": 1, "episode": episode, "mode": mode, "generated_at": C.now_iso(),
@@ -592,7 +615,8 @@ def main() -> int:
         "removed_s": res["guards"]["removed_s"], "removed_ratio": res["guards"]["removed_ratio"],
         "cuts": res["guards"]["cuts"], "cuts_per_min": res["guards"]["cuts_per_min"],
         "segments": [{k: s.get(k) for k in ("key", "name", "a", "b", "kind", "src_in_frames", "frames",
-                                            "tl_start_frames", "tl_start_s", "dur_s")} for s in timeline["segments"]],
+                                            "tl_start_frames", "tl_start_s", "dur_s",
+                                            "teaser", "teaser_index", "hook")} for s in timeline["segments"]],
         "assets": [{"key": s["key"], "name": s["name"], "path": s["path"], "abs_path": s["abs_path"],
                     "kind": s.get("kind") or "source",
                     "mp4_abs_path": s.get("mp4_abs_path"),

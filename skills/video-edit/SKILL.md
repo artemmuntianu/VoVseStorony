@@ -19,8 +19,8 @@ allowed-tools: Bash(python:*) Bash(ffmpeg:*) Bash(ffprobe:*) Read Write Edit
 Один выпуск = папка `episodes/<id>/`. Пайплайн превращает сырые 4K-клипы в **таймлайн для Resolve**:
 
 ```
-prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) → validate(snap) → cards(PNG-титры)
-     → export(FCPXML + SRT + manifest + FX-звук) → resolve(Lua-сборка .drp внутри Resolve)
+prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) → teaser(LLM, опц.) → validate(snap)
+     → cards(PNG-титры) → export(FCPXML + SRT + manifest + FX-звук) → resolve(Lua-сборка .drp в Resolve)
 ```
 
 **Роли (с v1.1):** DeepSeek — монтажёр (резы, b-roll, музыка, SFX, пуш-ины, вставки, карточки с фактами,
@@ -86,6 +86,7 @@ prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) →
 | `transcribe.py` | локальный ASR (Vibe CLI / faster-whisper), фильтр галлюцинаций | `--backend`, `--clip`, `--gpu-device`, `--no-gpu`, `--vad-model`, `--import-words`, `--no-drop` |
 | `build_digest.py` | сжатый TSV-индекс для LLM | `--max-chars` |
 | `brainstorm.py` | **3 раунда брейншторма LLM** (структура / визуал / звук) → `plan/brainstorm.json|md`; идеи уходят в промпт `plan` блоком `BRAINSTORM_IDEAS` | `--rounds N`, `--force` |
+| `teaser.py` | **тизер (холодное открытие)**: 1 вызов DeepSeek по `KEPT_MATERIAL` → `plan/plan.json.teaser` (4–6 кадров, 5–10 с, разные сцены, без спойлеров; `hook` снимается) + `plan/teaser.json` + whoosh на выходе в `fx.json` | `--force` |
 | `validate_plan.py` | схема + snap к тишине + анти-«пылесос» | `--fix`, `--mode`, `--plan` |
 | `make_cards.py` | инфо-карточки-оверлеи (`fact_cards`) → PNG RGBA 1920x1080 + `<id>_alpha.mov` (ProRes 4444) в `cards/` | `--force` |
 | `to_fcpxml.py` | FCPXML 1.9 + SRT + manifest + маркеры + FX-слой | `--resolved`, `--out` |
@@ -131,6 +132,7 @@ prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) →
 
 | Поле | Что | Проверки |
 |---|---|---|
+| `teaser` | **тизер (холодное открытие)**: `[{clip, start, end, note}]` — нарезка лучших кусков в самое начало ролика (материал остаётся и на своих местах). Канон: 4–6 кадров по 0.8–2.5 с, суммарно 5–10 с (жёстко ≤ 12), разные сцены, кадры к концу короче, без спойлеров; заменяет `hook` | 2–8 кадров, каждый 0.7–3.0 с, сумма 5–12 с, окна внутри оставленного материала (`keep`), предупреждения по канону |
 | `hook` | крючок (cold open): кусок речи 1.5–15 с в начало таймлайна, материал остаётся и на месте | клип из audio_index, окно внутри клипа, длина 1.5–15 с |
 | `music` | `track` из `tooling/assets.json → music`, `gain_db` −36…−8, `duck_depth_db` 0…18, `fade_in/out_s` 0…8 | файл существует, трек в списке, диапазоны |
 | `ambience` | `{clip, start, end, gain_db, duck_depth_db, fade_in/out_s}` — эмбиент-подложка из атмосферного отрезка исходника (`BROLL_CATALOG`); `gain_db` = **целевой RMS** подложки в dBFS (−44…−16) | клип из audio_index, отрезок 2–60 с внутри клипа, диапазоны |
@@ -145,6 +147,11 @@ prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) →
   `t` переводится clip-time → timeline-time (`fx_audio.map_clip_cues`), точка в вырезанном куске отбрасывается.
 - `zoom` из плана имеет приоритет над авто-пуш-ином по b-roll (`to_fcpxml.zoom_map` берёт max scale).
 - `music` из плана перекрывает `cfg.fx.audio.music` (трек/гейн/дакинг/фейды).
+- **`teaser` → первые сегменты таймлайна** (до основного материала): `seg["teaser"] = true`, дальше материал
+  идёт как обычно (дубли не вырезаются — тизер это анонс). `hook` при наличии тизера не ставится.
+  Субтитры (`SRT`), маркеры b-roll и clip-time SFX (`sfx_cues`) на тизерные сегменты не распространяются;
+  музыка при тизере входит с 0 с коротким фейд-ином (≤ 0.5 с), на выходе из тизера — whoosh из `fx.json`
+  (`note: "teaser→main"`, ставит `teaser.py`).
 - `hook`, `broll_inserts`, `brand.end_card` становятся сегментами таймлайна (`kind`: `src|insert|still`);
   FCPXML ссылается на 4K-исходники, финальная картинка — на файл из `media/brand`.
 - **`fact_cards` — оверлеи, а не сегменты**: PNG с прозрачным фоном (панель внизу кадра) кладётся поверх

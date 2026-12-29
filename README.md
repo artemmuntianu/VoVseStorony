@@ -43,7 +43,7 @@ python skills/video-edit/scripts/make_proxies.py <episode_id> --sheets
 
 # 2. Полный пайплайн выпуска
 python skills/video-edit/scripts/run_pipeline.py <episode_id>
-#    setup → prep → transcribe → digest → plan → validate → cards → export
+#    setup → prep → transcribe → digest → plan → teaser → validate → cards → export
 #    флаги: --steps prep,digest   --force   --no-llm (только по явной команде пользователя)
 ```
 
@@ -68,6 +68,7 @@ skills/video-edit/
     transcribe.py             Vibe CLI + VAD + фильтры галлюцинаций
     build_digest.py           digest.tsv — единственный вход для LLM
     brainstorm.py             3 раунда брейншторма LLM (структура/визуал/звук) → plan/brainstorm.json|md
+    teaser.py                 тизер (холодное открытие): 4–6 кадров 5–10 с из оставленного материала
     validate_plan.py          snap резов к тишине, анти-«пылесос», plan.resolved.json, edit-plan.md
     to_fcpxml.py              FCPXML 1.9 + SRT + маркеры + манифест
     fx_audio.py               музыкальная подложка с дакингом, эмбиент из исходника, синтез SFX
@@ -99,6 +100,7 @@ episodes/<id>/
   cards/<id>.png                инфо-карточки-оверлеи 1920x1080 RGBA (+ <id>_alpha.mov — ProRes 4444 с альфой для Resolve)
   plan/brainstorm.json|md       3 раунда брейншторма LLM (идеи → промпт шага plan)
   plan/plan.json                план монтажа (ответ LLM, v1.1)
+  plan/teaser.json              тизер: выбранные кадры, логика, модель/usage (шаг teaser)
   plan/plan.resolved.json       после snap к тишине и анти-«пылесоса»
   plan/validation.json          ошибки/предупреждения/гарды
   plan/edit-plan.md             человекочитаемый план: причина каждого реза, Δ в мс
