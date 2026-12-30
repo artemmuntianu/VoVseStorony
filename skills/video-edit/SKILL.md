@@ -71,6 +71,12 @@ prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) →
 | `plan/edit-plan.md` | человекочитаемый план (причина каждого реза, Δ в мс) |
 | `export/<id>.fcpxml` | таймлайн для DaVinci Resolve (FCPXML 1.9) |
 | `export/<id>.srt` | субтитры под YouTube (по оставшейся речи) |
+| `export/<id>_subs_ru.srt` | субтитры по **фактическому** таймлайну Resolve (после ручных правок; `subs_chapters.py`) |
+| `export/chapters_youtube.txt` | главы для описания ролика (`0:00 Название`), YouTube-совместимый блок |
+| `plan/chapters.json` | главы: границы (кадры/секунды), названия, заметки, usage LLM |
+| `export/timeline_dump.json` | карта текущего таймлайна из Resolve (in-points есть только у Resolve) |
+| `export/resolve_dump_timeline.lua` | Lua-дамп таймлайна → меню `vovs_dump_<id>` (только читает) |
+| `export/resolve_subs_chapters.lua` | Lua: жёлтые маркеры-главы + дорожка Subtitle с импортом SRT → меню `vovs_subs_<id>` |
 | `export/<id>_music_bed.wav` | FX: музыкальная подложка (loop, gain, дакинг под речь, fade in/out) → A2 |
 | `export/<id>_sfx.wav` | FX: дорожка SFX по таймкодам (whoosh/pop/ding) → A3 |
 | `export/sfx/*.wav` | FX: синтезированные сэмплы (whoosh / pop / ding) |
@@ -88,6 +94,7 @@ prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) →
 | `brainstorm.py` | **3 раунда брейншторма LLM** (структура / визуал / звук) → `plan/brainstorm.json|md`; идеи уходят в промпт `plan` блоком `BRAINSTORM_IDEAS` | `--rounds N`, `--force` |
 | `teaser.py` | **тизер (холодное открытие)**: 1 вызов DeepSeek по `KEPT_MATERIAL` → `plan/plan.json.teaser` (4–6 кадров, 5–10 с, разные сцены, без спойлеров; `hook` снимается) + `plan/teaser.json` + whoosh на выходе в `fx.json` | `--force` |
 | `validate_plan.py` | схема + snap к тишине + анти-«пылесос» | `--fix`, `--mode`, `--plan` |
+| `subs_chapters.py` | **субтитры RU + главы для отредактированного в Resolve таймлайна**: `--emit-dump` (Lua-дамп) → `export/<id>_subs_ru.srt`, `plan/chapters.json` (1 вызов DeepSeek), `export/chapters_youtube.txt`, Lua-применение (маркеры + дорожка Subtitle). Только добавляет, ничего не двигает | `--emit-dump`, `--force` |
 | `make_cards.py` | инфо-карточки-оверлеи (`fact_cards`) → PNG RGBA 1920x1080 + `<id>_alpha.mov` (ProRes 4444) в `cards/` | `--force` |
 | `to_fcpxml.py` | FCPXML 1.9 + SRT + manifest + маркеры + FX-слой | `--resolved`, `--out` |
 | `render_draft.py` | черновик для отсмотра (480p, прокси по умолчанию; карточки/вставки тоже) | `--from-source`, `--height`, `--crf`, `--preset`, `--out`, `--no-audio-fx`, `--no-zoom`, `--dry-run` |
@@ -219,6 +226,36 @@ B-roll — `<marker>` внутри `asset-clip` + дубль в `export/markers.
   в `SeqContainer/*.xml` нет ни текста, ни zlib-блобов с именами). Поэтому: b-roll-сегменты дополнительно
   красятся синим (`SetClipColor("Blue")`, 6 клипов), а дубль маркеров лежит в `export/markers.csv`.
 - `GetMediaFilePath()` после импорта возвращает пусто → поиск медиа идёт по имени (`GetClipList()`).
+
+## Субтитры и главы после ручных правок в Resolve (`subs_chapters.py`)
+
+Если выпуск доработан руками в Resolve, **источник правды — `media/resolve/<id>.drp`**, а не
+`plan/plan.resolved.json`: пересборка таймлайна из плана уничтожила бы правки. `subs_chapters.py`
+только ДОБАВЛЯЕТ к существующему проекту:
+
+1. `python skills/video-edit/scripts/subs_chapters.py <id> --emit-dump` → Lua `vovs_dump_<id>`
+   (в Resolve: Workspace → Scripts → Utility) → `export/timeline_dump.json`.
+   Зачем: в `.drp` нет in-point'ов кусков (там только стартовый таймкод файла), а Resolve API
+   отдаёт `TimelineItem:GetSourceStartFrame()`. Без дампа скрипт берёт in-point'ы из
+   `export/manifest.json`, если `.drp` 1:1 совпал с манифестом (40 кусков, тот же порядок).
+2. `python skills/video-edit/scripts/subs_chapters.py <id>` → `export/<id>_subs_ru.srt`
+   (те же правила нарезки, что и в `to_fcpxml.build_srt`; тизерные куски — без субтитров),
+   `plan/chapters.json` + `export/chapters_youtube.txt` (1 вызов DeepSeek, границы — только из
+   кандидатов: 0:00 и начала фраз после паузы ≥ 0.6 с; ≥ 10 с на главу; 6–9 глав),
+   `export/resolve_subs_chapters.lua` → меню `vovs_subs_<id>`.
+3. В Resolve скрипт `vovs_subs_<id>`: жёлтые маркеры-главы (`AddMarker`, идемпотентно — повторный
+   запуск не дублирует), дорожка `Subtitle` с именем `RU` и импорт SRT
+   (`MediaPool:ImportMedia` → `AppendToTimeline`); если Resolve не принял SRT скриптом —
+   в логе `export/subs_chapters_apply.log` печатается ручной путь (перетащить SRT в таймлайн).
+
+Цвета маркеров: **синие** — b-roll (ставит `vovs_build_<id>`), **жёлтые** — главы (ставит
+`vovs_subs_<id>`). Маркеры в экспортированный `.drp` не попадают (см. выше) — после
+переоткрытия проекта скрипт можно просто запустить ещё раз.
+
+Главы для YouTube: официально YouTube берёт главы из **описания ролика** — вставить блок из
+`export/chapters_youtube.txt` (первая строка `0:00`, ≥ 3 глав, каждая ≥ 10 с — выполнено
+валидацией). Субтитры для картинки: Deliver → Subtitles → `Export Subtitle: Burn into video`
+(или `Embedded captions` / загрузить `*_subs_ru.srt` в YouTube отдельно).
 
 ## FX-слой (как в лайфстайл-влогах) — `cfg["fx"]`
 

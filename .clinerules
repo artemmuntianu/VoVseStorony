@@ -152,7 +152,27 @@ DeepSeek решает ВЕСЬ монтаж: резы, b-roll, музыку, SFX
 `llm.max_tokens` в `tooling/pipeline.config.json` = **8192**: полный план v1.1 не влезает в 4096 (ответ
 обрезался, `finish_reason=length` → невалидный JSON). `run_pipeline.py` теперь сообщает про обрезание явно.
 
+## 0.9 Правки пользователя в Resolve: субтитры и главы (`subs_chapters.py`)
+
+- Если выпуск доработан руками в Resolve, **источник правды — `media/resolve/<id>.drp`**, а не
+  `plan/plan.resolved.json`: пересобирать таймлайн из плана НЕЛЬЗЯ (правки потеряются).
+  Задача ставится как «только добавлять»: ничего не двигать и не удалять.
+- `subs_chapters.py <id> --emit-dump` → Lua в меню `vovs_dump_<id>` (запускает пользователь внутри
+  Resolve, Workspace → Scripts → Utility) → `export/timeline_dump.json`. In-point'ов кусков в `.drp`
+  нет (там только стартовый таймкод файла), их отдаёт Resolve API (`TimelineItem:GetSourceStartFrame`).
+  Без дампа скрипт берёт in-point'ы из `export/manifest.json`, если `.drp` совпал с ним 1:1.
+- `subs_chapters.py <id>` → `export/<id>_subs_ru.srt` (тизер — без субтитров), `plan/chapters.json`
+  (1 вызов DeepSeek, границы только из кандидатов: 0:00 + начала фраз после паузы ≥ 0.6 с; 6–9 глав,
+  ≥ 10 с каждая), `export/chapters_youtube.txt`, `export/resolve_subs_chapters.lua` → меню `vovs_subs_<id>`.
+- В Resolve: **жёлтые** маркеры = главы (главы `vovs_subs_<id>`), **синие** = b-ролл (`vovs_build_<id>`);
+  дорожка `Subtitle` с именем `RU` импортируется из SRT. Маркеры в экспортированный `.drp` не попадают —
+  после переоткрытия проекта скрипт просто запускается ещё раз (идемпотентно).
+- Главы для YouTube — блок таймкодов в **описании ролика** (`export/chapters_youtube.txt`): первая
+  строка `0:00`, ≥ 3 глав, каждая ≥ 10 с. Субтитры «в картинку»: Deliver → Subtitles → Burn into video
+  (или `Embedded captions` / загрузить SRT отдельно).
+
 ## 1. Рабочий цикл выпуска (только через скрипты)
+
 
 ```
 python skills/video-edit/scripts/run_pipeline.py <episode_id>
@@ -179,6 +199,11 @@ episodes/<id>/
   transcript/digest.meta.json
   plan/plan.json                # ответ LLM (схема schema.edit-plan.json)
   plan/teaser.json              # тизер: что выбрано, модель/usage, суммарная длина (шаг teaser)
+  plan/chapters.json            # главы ролика: границы, названия, usage (subs_chapters.py; 1 вызов DeepSeek)
+  export/<id>_subs_ru.srt       # субтитры RU по фактическому таймлайну Resolve (после ручных правок)
+  export/chapters_youtube.txt   # блок таймкодов для описания ролика (главы YouTube)
+  export/timeline_dump.json     # карта таймлайна из Resolve (in-points; Lua vovs_dump_<id>)
+  export/resolve_subs_chapters.lua  # Lua: жёлтые маркеры-главы + дорожка Subtitle (меню vovs_subs_<id>)
   plan/plan.resolved.json       # после snap к тишине + анти-«пылесос»
   plan/validation.json          # ошибки/предупреждения/гарды
   plan/edit-plan.md             # человекочитаемый план: причина каждого реза, Δ в мс

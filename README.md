@@ -69,6 +69,7 @@ skills/video-edit/
     build_digest.py           digest.tsv — единственный вход для LLM
     brainstorm.py             3 раунда брейншторма LLM (структура/визуал/звук) → plan/brainstorm.json|md
     teaser.py                 тизер (холодное открытие): 4–6 кадров 5–10 с из оставленного материала
+    subs_chapters.py          субтитры RU + главы для таймлайна, отредактированного в Resolve (Lua: маркеры + Subtitle)
     validate_plan.py          snap резов к тишине, анти-«пылесос», plan.resolved.json, edit-plan.md
     to_fcpxml.py              FCPXML 1.9 + SRT + маркеры + манифест
     fx_audio.py               музыкальная подложка с дакингом, эмбиент из исходника, синтез SFX
@@ -106,6 +107,11 @@ episodes/<id>/
   plan/edit-plan.md             человекочитаемый план: причина каждого реза, Δ в мс
   export/<id>.fcpxml            таймлайн для DaVinci Resolve
   export/<id>.srt               субтитры под YouTube
+  export/<id>_subs_ru.srt       субтитры RU по таймлайну после ручных правок в Resolve (subs_chapters.py)
+  export/chapters_youtube.txt   главы для описания ролика (0:00 Название …) — их подхватывает YouTube
+  plan/chapters.json            главы: границы, названия, usage LLM
+  export/timeline_dump.json     карта текущего таймлайна из Resolve (in-points; Lua vovs_dump_<id>)
+  export/resolve_subs_chapters.lua  Lua: жёлтые маркеры-главы + дорожка Subtitle (меню vovs_subs_<id>)
   export/manifest.json          сегменты, кадры, sha256, маркеры, версии
   export/markers.csv            B-roll маркеры
   export/fx.json                отчёт FX-слоя
