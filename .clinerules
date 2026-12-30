@@ -171,7 +171,23 @@ DeepSeek решает ВЕСЬ монтаж: резы, b-roll, музыку, SFX
   строка `0:00`, ≥ 3 глав, каждая ≥ 10 с. Субтитры «в картинку»: Deliver → Subtitles → Burn into video
   (или `Embedded captions` / загрузить SRT отдельно).
 
+## 0.10 Правим `.drp` напрямую (FCPXML — лишний слой, правило пользователя 2026-12-30)
+
+- Источник правды — `media/resolve/<id>.drp`. FCPXML (`export/<id>.fcpxml`) больше НЕ используем как
+  способ правки таймлайна: «с этим fsxml выходит лажа и это лишний слой».
+- `drp_edit.py <episode> list|cut|selftest` правит `.drp` как zip+XML (перед записью делает `.bak`):
+  * таймлайн — `SeqContainer/<uuid>.xml`: `VideoTrackVec`/`AudioTrackVec` → `Sm2TiTrack` → `Items` →
+    `Element` → `Sm2TiVideoClip|Sm2TiAudioClip|Sm2TiTransition` (`Name`, `Start`, `Duration`, `In`);
+  * **in-point куска = `<In>N|HEX</In>`**: N — целая часть кадра, HEX — 8 байт LE double с дробной
+    частью (обычно ~1e-10 ≈ 0; `855|0.99999994` = 856). Пустой `<In/>` = вход с кадра 0;
+  * `MediaStartTime` — стартовый ТАЙМКОД ФАЙЛА (одинаков у всех кусков клипа), НЕ точка входа;
+  * разрез куска = клон элемента с новым `DbId` + новый GUID внутри zstd-блоба `FieldsBlob`;
+  * переходы — отдельные элементы; при резе их надо снимать/сдвигать.
+- «Глаза»: `review.py <episode>` рендерит подписанные контактные листы (`review/sheet_XX.jpg`) —
+  смотреть монтаж по кадрам, а не по расшифровке.
+
 ## 1. Рабочий цикл выпуска (только через скрипты)
+
 
 
 ```

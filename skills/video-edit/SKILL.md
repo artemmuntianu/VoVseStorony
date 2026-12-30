@@ -94,6 +94,8 @@ prep → transcribe → digest → brainstorm(3×LLM, опц.) → plan(LLM) →
 | `brainstorm.py` | **3 раунда брейншторма LLM** (структура / визуал / звук) → `plan/brainstorm.json|md`; идеи уходят в промпт `plan` блоком `BRAINSTORM_IDEAS` | `--rounds N`, `--force` |
 | `teaser.py` | **тизер (холодное открытие)**: 1 вызов DeepSeek по `KEPT_MATERIAL` → `plan/plan.json.teaser` (4–6 кадров, 5–10 с, разные сцены, без спойлеров; `hook` снимается) + `plan/teaser.json` + whoosh на выходе в `fx.json` | `--force` |
 | `validate_plan.py` | схема + snap к тишине + анти-«пылесос» | `--fix`, `--mode`, `--plan` |
+| `drp_edit.py` | **прямая правка таймлайна в `.drp`** (без FCPXML и без Resolve-скриптов): `list`, `cut --from --to` (ripple-рез: обрезка/удаление/разрез куска клоном с новым DbId+GUID, снятие переходов, сдвиг), `selftest` (round-trip XML канонически совпадает). `<In>N\\|HEX</In>` = целая часть кадра + дробная (double LE) — in-point куска |
+| `review.py` | **«глаза»**: кадры ролика/прокси → подписанные контактные листы `review/sheet_XX.jpg` + `index.md` (`--step`, `--range`, `--times`, `--tile`, `--src draft\\|proxy\\|PATH`) |
 | `subs_chapters.py` | **субтитры RU + главы для отредактированного в Resolve таймлайна**: `--emit-dump` (Lua-дамп) → `export/<id>_subs_ru.srt`, `plan/chapters.json` (1 вызов DeepSeek), `export/chapters_youtube.txt`, Lua-применение (маркеры + дорожка Subtitle). Только добавляет, ничего не двигает | `--emit-dump`, `--force` |
 | `make_cards.py` | инфо-карточки-оверлеи (`fact_cards`) → PNG RGBA 1920x1080 + `<id>_alpha.mov` (ProRes 4444) в `cards/` | `--force` |
 | `to_fcpxml.py` | FCPXML 1.9 + SRT + manifest + маркеры + FX-слой | `--resolved`, `--out` |
